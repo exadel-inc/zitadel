@@ -7,12 +7,16 @@ on:
         required: true
         type: string
     secrets:
+      # Optional: without it the coverage upload steps are skipped.
       CODECOV_TOKEN:
-        required: true
+        required: false
 
 jobs:
   lint_test_build:
     name: Lint, Test and Build
+    env:
+      # A step condition cannot read the secrets context, so the steps test this variable.
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
     # GitHub's 32-core arm64 runner (the 32-arm-linux runner group).
     runs-on:
       group: 32-arm-linux
@@ -144,6 +148,7 @@ jobs:
       - name: Check for uncommitted changes (Codegen mismatch)
         run: git diff --exit-code
       - name: Publish API Unit Test Coverage
+        if: ${{ env.CODECOV_TOKEN != '' }}
         uses: codecov/codecov-action@v4.3.0
         with:
           file: profile.api.test-unit.cov
@@ -151,6 +156,7 @@ jobs:
           flags: api-test-unit
           token: ${{ secrets.CODECOV_TOKEN }}
       - name: Publish API Integration Test Coverage
+        if: ${{ env.CODECOV_TOKEN != '' }}
         uses: codecov/codecov-action@v4.3.0
         with:
           file: profile.api.test-integration.cov
