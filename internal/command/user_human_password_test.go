@@ -1091,6 +1091,50 @@ func TestCommandSide_ChangePassword(t *testing.T) {
 			},
 		},
 		{
+			name: "new password equals old password, precondition error without failed check",
+			fields: fields{
+				userPasswordHasher: mockPasswordHasher("x"),
+				tarpit:             expectTarpit(0),
+			},
+			args: args{
+				ctx:           context.Background(),
+				userID:        "user1",
+				oldPassword:   "password",
+				newPassword:   "password",
+				resourceOwner: "org1",
+			},
+			expect: []expect{
+				expectFilter(), // password check reset
+				expectFilter(
+					eventFromEventPusher(
+						user.NewHumanAddedEvent(context.Background(),
+							&user.NewAggregate("user1", "org1").Aggregate,
+							"username",
+							"firstname",
+							"lastname",
+							"nickname",
+							"displayname",
+							language.German,
+							domain.GenderUnspecified,
+							"email@test.ch",
+							true,
+						),
+					),
+					eventFromEventPusher(
+						user.NewHumanPasswordChangedEvent(context.Background(),
+							&user.NewAggregate("user1", "org1").Aggregate,
+							"$plain$x$password",
+							false,
+							"")),
+				),
+			},
+			res: res{
+				err: func(err error) bool {
+					return errors.Is(err, zerrors.ThrowPreconditionFailed(nil, "COMMAND-Aesh5", "Errors.User.Password.NotChanged"))
+				},
+			},
+		},
+		{
 			name: "change password, ok",
 			fields: fields{
 				userPasswordHasher: mockPasswordHasher("x"),

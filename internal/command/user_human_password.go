@@ -436,6 +436,11 @@ func verifyPasswordWithLockoutPolicy(
 	ctx, spanPasswordComparison := tracing.NewNamedSpan(ctx, "passwap.Verify")
 	updated, err := verify(wm.GetEncodedHash(), password)
 	spanPasswordComparison.EndWithError(err)
+	// the current password was verified, but the new password equals it,
+	// so it must neither be reported as an internal error nor counted as a failed check
+	if errors.Is(err, passwap.ErrPasswordNoChange) {
+		return nil, "", err
+	}
 	err = convertLoginPasswapErr(wm.GetPasswordCheckFailedCount()+1, err)
 	commands := make([]eventstore.Command, 0, 2)
 
