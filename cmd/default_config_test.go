@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"bytes"
+	"strings"
 	"testing"
 
 	"github.com/spf13/viper"
@@ -72,4 +73,25 @@ func TestLoadDefaultConfig_FIPSVerifierKeysEmpty(t *testing.T) {
 	require.NoError(t, applyFipsDefaultOverlay(v))
 	assert.Empty(t, v.GetStringSlice("SystemDefaults.PasswordHasher.Verifiers"))
 	assert.Empty(t, v.GetStringSlice("SystemDefaults.SecretHasher.Verifiers"))
+}
+
+func TestLoadDefaultConfig_LoginPolicyDisableLoginWithEmailAndPhoneFromEnv(t *testing.T) {
+	t.Setenv("ZITADEL_DEFAULTINSTANCE_LOGINPOLICY_DISABLELOGINWITHEMAIL", "true")
+	t.Setenv("ZITADEL_DEFAULTINSTANCE_LOGINPOLICY_DISABLELOGINWITHPHONE", "true")
+	v := testViper(t)
+	v.AutomaticEnv()
+	v.SetEnvPrefix("ZITADEL")
+	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
+	loadBaseDefaultConfig(t, v)
+	var cfg struct {
+		DefaultInstance struct {
+			LoginPolicy struct {
+				DisableLoginWithEmail bool
+				DisableLoginWithPhone bool
+			}
+		}
+	}
+	require.NoError(t, v.Unmarshal(&cfg))
+	assert.True(t, cfg.DefaultInstance.LoginPolicy.DisableLoginWithEmail)
+	assert.True(t, cfg.DefaultInstance.LoginPolicy.DisableLoginWithPhone)
 }
