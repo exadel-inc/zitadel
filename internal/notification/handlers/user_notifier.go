@@ -712,7 +712,7 @@ func (u *userNotifier) reducePasswordChanged(event eventstore.Event) (*handler.S
 				EventType:                     e.EventType,
 				NotificationType:              domain.NotificationTypeEmail,
 				MessageType:                   domain.PasswordChangeMessageType,
-				URLTemplate:                   console.LoginHintLink(origin, "{{.PreferredLoginName}}"),
+				URLTemplate:                   console.LoginHintLinkTemplate(origin),
 				UnverifiedNotificationChannel: true,
 			},
 			queue.WithQueueName(notification.QueueName),

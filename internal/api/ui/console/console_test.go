@@ -4,12 +4,14 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/zitadel/zitadel/internal/api/http/middleware"
+	"github.com/zitadel/zitadel/internal/domain"
 	"github.com/zitadel/zitadel/internal/logstore"
 	"github.com/zitadel/zitadel/internal/logstore/record"
 )
@@ -80,4 +82,14 @@ func TestStart_environmentJSON(t *testing.T) {
 			assert.Equal(t, tt.wantAPI, env.API)
 		})
 	}
+}
+
+func TestLoginHintLink(t *testing.T) {
+	want := "https://zitadel.example.com/ui/console?login_hint=something%2Btag%40email.com"
+	assert.Equal(t, want, LoginHintLink("https://zitadel.example.com", "something+tag@email.com"))
+
+	var buf strings.Builder
+	err := domain.RenderURLTemplate(&buf, LoginHintLinkTemplate("https://zitadel.example.com"), map[string]any{"PreferredLoginName": "something+tag@email.com"})
+	require.NoError(t, err)
+	assert.Equal(t, want, buf.String())
 }
