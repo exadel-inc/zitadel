@@ -345,4 +345,23 @@ describe("sendPassword", () => {
       undefined,
     );
   });
+
+  test("searches the user with the same context settings as the loginname step when there is no org scope", async () => {
+    const instanceSettings = { allowLocalAuthentication: true, disableLoginWithEmail: false };
+    const defaultOrgSettings = { allowLocalAuthentication: true, disableLoginWithEmail: true };
+    mockGetSessionCookieByLoginName.mockResolvedValue(null);
+    mockGetLoginSettings.mockImplementation(async ({ organization }: { organization?: string }) =>
+      organization === "defaultOrg" ? defaultOrgSettings : instanceSettings,
+    );
+    mockSearchUsers.mockResolvedValue({ result: [] });
+
+    await sendPassword({
+      loginName: "alice@example.com",
+      defaultOrganization: "defaultOrg",
+      checks: create(ChecksSchema, { password: { password: "password123" } }),
+    });
+
+    expect(mockSearchUsers).toHaveBeenCalledWith(expect.objectContaining({ loginSettings: instanceSettings }));
+    expect(mockGetLoginSettings).not.toHaveBeenCalledWith(expect.objectContaining({ organization: "defaultOrg" }));
+  });
 });
