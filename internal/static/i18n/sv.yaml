@@ -70,6 +70,8 @@ Errors:
     AlreadyExists: "SMTP-konfiguration finns redan"
     AlreadyDeactivated: "SMTP-konfiguration redan avaktiverad"
     SenderAdressNotCustomDomain: "Avsändaradressen måste sättas som kundanpassad domän på instansen."
+    SenderAddressMissing: "Avsändaradressen saknas."
+    HostAndPortInvalid: "SMTP-värden måste anges som värd:port, t.ex. smtp.example.com:587."
     TestEmailNotFound: "E-postadressen för testet hittades inte"
   Notification:
     NoDomain: "Ingen domän hittades för meddelandet"

@@ -576,6 +576,45 @@ func TestCommandSide_AddSMTPConfig(t *testing.T) {
 	}
 }
 
+func TestCommandSide_prepareAddAndActivateSMTPConfig(t *testing.T) {
+	tests := []struct {
+		name        string
+		from        string
+		hostAndPort string
+		wantErr     error
+	}{
+		{
+			name:        "sender address missing",
+			from:        " ",
+			hostAndPort: "mailpit:1025",
+			wantErr:     zerrors.ThrowInvalidArgument(nil, "INST-mruNY", "Errors.SMTPConfig.SenderAddressMissing"),
+		},
+		{
+			name:        "host without port",
+			from:        "zitadel@localhost",
+			hostAndPort: "mailpit",
+			wantErr:     zerrors.ThrowInvalidArgument(nil, "INST-9JdRe", "Errors.SMTPConfig.HostAndPortInvalid"),
+		},
+		{
+			name:        "valid",
+			from:        "zitadel@localhost",
+			hostAndPort: " mailpit:1025 ",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := &Commands{}
+			validation := c.prepareAddAndActivateSMTPConfig(instance.NewAggregate("INSTANCE"), "", tt.from, "", "", tt.hostAndPort, "", nil, false)
+			_, err := validation()
+			if tt.wantErr == nil {
+				assert.NoError(t, err)
+				return
+			}
+			assert.ErrorIs(t, err, tt.wantErr)
+		})
+	}
+}
+
 func TestCommandSide_ChangeSMTPConfig(t *testing.T) {
 	type fields struct {
 		eventstore func(t *testing.T) *eventstore.Eventstore

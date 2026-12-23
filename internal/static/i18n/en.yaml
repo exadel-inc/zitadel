@@ -72,6 +72,8 @@ Errors:
     AlreadyExists: "SMTP configuration already exists"
     AlreadyDeactivated: "SMTP configuration already deactivated"
     SenderAdressNotCustomDomain: "The sender address must be configured as Custom Domain on the instance."
+    SenderAddressMissing: "The sender address is missing."
+    HostAndPortInvalid: "The SMTP host must be given as host:port, e.g. smtp.example.com:587."
     TestEmailNotFound: "Email address for test not found"
   Notification:
     NoDomain: "No Domain found for message"
