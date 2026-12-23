@@ -79,6 +79,11 @@ These environment variables are used as a proxy URL.
 To exclude specific hosts from proxying, set the `NO_PROXY` environment variable: The value is interpreted as a comma-separated string.
 For more information on the `NO_PROXY` environment variable, read the [`httpproxy` Go doc](https://pkg.go.dev/golang.org/x/net/http/httpproxy#Config).
 
+### Time zone
+
+The `zitadel` binary embeds the IANA time zone database, so the time zone can be configured using the `TZ` environment variable even in minimal container images without `/usr/share/zoneinfo`, for example `TZ=Europe/Zurich`.
+If `TZ` is not set, the operating system's local time zone is used, which is UTC in the official container image.
+
 ## Masterkey
 
 The masterkey is used to AES256-encrypt other generated encryption keys.

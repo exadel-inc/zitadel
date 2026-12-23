@@ -8,6 +8,8 @@ import (
 	"errors"
 	"io"
 	"strings"
+	// embed the time zone database so the TZ environment variable works in images without zoneinfo, e.g. scratch
+	_ "time/tzdata"
 
 	"github.com/spf13/cobra"
 	"github.com/spf13/viper"
