@@ -3666,10 +3666,10 @@ message ListKeysRequest {
       default: "\"KEY_FIELD_NAME_CREATED_DATE\""
     }
   ];
-  // Define the criteria to query for.
+  // Define the criteria to query for. All filters must match (they are combined with AND).
   repeated KeysSearchFilter filters = 3;
   option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_schema) = {
-    example: "{\"pagination\":{\"offset\":0,\"limit\":10,\"asc\":false},\"sortingColumn\":\"KEY_FIELD_NAME_CREATED_DATE\",\"filters\":[{\"andFilter\":{\"filters\":[{\"organizationIdFilter\":{\"organizationId\":\"163840776835432345\",\"method\":\"TEXT_FILTER_METHOD_EQUALS\"}},{\"notFilter\":{\"filter\":{\"userIdFilter\":{\"userId\":\"163840776835432345\",\"method\":\"TEXT_FILTER_METHOD_EQUALS\"}}}},{\"orFilter\":{\"filters\":[{\"keyIdFilter\":{\"keyId\":\"163840776835432345\",\"method\":\"TEXT_FILTER_METHOD_EQUALS\"}},{\"keyIdFilter\":{\"keyId\":\"163840776835432345\",\"method\":\"TEXT_FILTER_METHOD_EQUALS\"}}]}}]}}]}";
+    example: "{\"pagination\":{\"offset\":0,\"limit\":10,\"asc\":false},\"sortingColumn\":\"KEY_FIELD_NAME_CREATED_DATE\",\"filters\":[{\"organizationIdFilter\":{\"id\":\"163840776835432345\"}},{\"userIdFilter\":{\"id\":\"163840776835432345\"}},{\"createdDateFilter\":{\"timestamp\":\"2024-12-18T07:50:47.492Z\",\"method\":\"TIMESTAMP_FILTER_METHOD_AFTER\"}}]}";
   };
 }
 
@@ -3757,10 +3757,10 @@ message ListPersonalAccessTokensRequest {
       default: "\"PERSONAL_ACCESS_TOKEN_FIELD_NAME_CREATED_DATE\""
     }
   ];
-  // Define the criteria to query for.
+  // Define the criteria to query for. All filters must match (they are combined with AND).
   repeated PersonalAccessTokensSearchFilter filters = 3;
   option (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_schema) = {
-    example: "{\"pagination\":{\"offset\":0,\"limit\":10,\"asc\":false},\"sortingColumn\":\"PERSONAL_ACCESS_TOKEN_FIELD_NAME_CREATED_DATE\",\"filters\":[{\"andFilter\":{\"filters\":[{\"organizationIdFilter\":{\"organizationId\":\"163840776835432345\",\"method\":\"TEXT_FILTER_METHOD_EQUALS\"}},{\"notFilter\":{\"filter\":{\"userIdFilter\":{\"userId\":\"163840776835432345\",\"method\":\"TEXT_FILTER_METHOD_EQUALS\"}}}},{\"orFilter\":{\"filters\":[{\"personalAccessTokenIdFilter\":{\"personalAccessTokenId\":\"163840776835432345\",\"method\":\"TEXT_FILTER_METHOD_EQUALS\"}},{\"personalAccessTokenIdFilter\":{\"personalAccessTokenId\":\"163840776835432345\",\"method\":\"TEXT_FILTER_METHOD_EQUALS\"}}]}}]}}]}";
+    example: "{\"pagination\":{\"offset\":0,\"limit\":10,\"asc\":false},\"sortingColumn\":\"PERSONAL_ACCESS_TOKEN_FIELD_NAME_CREATED_DATE\",\"filters\":[{\"organizationIdFilter\":{\"id\":\"163840776835432345\"}},{\"userIdFilter\":{\"id\":\"163840776835432345\"}},{\"createdDateFilter\":{\"timestamp\":\"2024-12-18T07:50:47.492Z\",\"method\":\"TIMESTAMP_FILTER_METHOD_AFTER\"}}]}";
   };
 }
 

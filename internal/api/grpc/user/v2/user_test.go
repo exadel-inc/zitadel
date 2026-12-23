@@ -4,10 +4,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/grpc-ecosystem/grpc-gateway/v2/protoc-gen-openapiv2/options"
 	"github.com/muhlemmer/gu"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"go.uber.org/mock/gomock"
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/structpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -409,6 +412,27 @@ func Test_authMethodTypeToPb(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			assert.Equalf(t, tt.want, authMethodTypeToPb(tt.methodType), "authMethodTypeToPb(%v)", tt.methodType)
+		})
+	}
+}
+
+// The OpenAPI examples of the list requests are shown in the API docs and must be valid requests.
+func Test_listRequestOpenAPIExamples(t *testing.T) {
+	tests := []struct {
+		name string
+		req  interface {
+			proto.Message
+			Validate() error
+		}
+	}{
+		{name: "ListPersonalAccessTokensRequest", req: &user.ListPersonalAccessTokensRequest{}},
+		{name: "ListKeysRequest", req: &user.ListKeysRequest{}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			schema := proto.GetExtension(tt.req.ProtoReflect().Descriptor().Options(), options.E_Openapiv2Schema).(*options.Schema)
+			require.NoError(t, protojson.Unmarshal([]byte(schema.GetExample()), tt.req))
+			require.NoError(t, tt.req.Validate())
 		})
 	}
 }
