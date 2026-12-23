@@ -8,6 +8,7 @@ import (
 	"html/template"
 	"io/fs"
 	"net/http"
+	"net/url"
 	"os"
 	"path"
 	"strings"
@@ -62,7 +63,12 @@ var (
 )
 
 func LoginHintLink(origin, username string) string {
-	return origin + console_path.HandlerPrefix + "?login_hint=" + username
+	return origin + console_path.HandlerPrefix + "?login_hint=" + url.QueryEscape(username)
+}
+
+// LoginHintLinkTemplate returns a URL template which query escapes the PreferredLoginName as login_hint.
+func LoginHintLinkTemplate(origin string) string {
+	return origin + console_path.HandlerPrefix + "?login_hint={{urlquery .PreferredLoginName}}"
 }
 
 func (i *spaHandler) Open(name string) (http.File, error) {
