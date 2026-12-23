@@ -267,6 +267,7 @@ describe("auth-utils", () => {
   describe("isAllowedLoginName", () => {
     const user = {
       preferredLoginName: "jane@org.example",
+      loginNames: ["jane@org.example", "jane@org.id.example"],
       type: {
         case: "human",
         value: { email: { email: "Jane@mail.example" }, phone: { phone: "+41791234567" } },
@@ -297,6 +298,12 @@ describe("auth-utils", () => {
       const settings = { disableLoginWithPhone: true };
       expect(check("+41791234567", settings)).toBe(false);
       expect(check("jane@mail.example", settings)).toBe(true);
+    });
+
+    it("should allow any of the user's login names when email and phone are disabled", () => {
+      const settings = { disableLoginWithEmail: true, disableLoginWithPhone: true };
+      expect(check("Jane@org.id.example", settings)).toBe(true);
+      expect(check("jane@other.example", settings)).toBe(false);
     });
 
     it("should compare the preferred login name with the suffixed name", () => {
