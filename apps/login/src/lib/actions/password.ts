@@ -181,7 +181,8 @@ export async function sendPassword(
   // Perform policy check on context settings first if available, or fetch them if needed
   if (!sessionCookie) {
     if (!loginSettingsByContext) {
-      loginSettingsByContext = await loadLoginSettings(command.organization ?? command.defaultOrganization);
+      // same context as sendLoginname: the request's org scope, else the instance settings
+      loginSettingsByContext = await loadLoginSettings(command.organization);
     }
 
     if (loginSettingsByContext && !loginSettingsByContext.allowLocalAuthentication) {
@@ -234,7 +235,7 @@ export async function sendPassword(
 
   if (!sessionCookie) {
     if (!loginSettingsByContext) {
-      loginSettingsByContext = await loadLoginSettings(command.organization ?? command.defaultOrganization);
+      loginSettingsByContext = await loadLoginSettings(command.organization);
     }
 
     // Force fallback if settings can't be loaded
