@@ -70,6 +70,8 @@ Errors:
     AlreadyExists: "SMTP konfiguráció már létezik"
     AlreadyDeactivated: "SMTP konfiguráció már inaktiválva lett"
     SenderAdressNotCustomDomain: "A küldő címét egyéni domain névként kell beállítani az instanciánál."
+    SenderAddressMissing: "A feladó címe hiányzik."
+    HostAndPortInvalid: "Az SMTP-gazdagépet host:port formában kell megadni, pl. smtp.example.com:587."
     TestEmailNotFound: "Teszt email cím nem található"
   Notification:
     NoDomain: "Nem található domain az üzenethez"

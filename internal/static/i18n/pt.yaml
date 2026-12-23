@@ -70,6 +70,8 @@ Errors:
     AlreadyExists: "Configuração de SMTP já existe"
     AlreadyDeactivated: "Configuração SMTP já desativada"
     SenderAdressNotCustomDomain: "O endereço do remetente deve ser configurado como um domínio personalizado na instância."
+    SenderAddressMissing: "O endereço do remetente está ausente."
+    HostAndPortInvalid: "O host SMTP deve ser informado como host:porta, ex. smtp.example.com:587."
     TestEmailNotFound: "Endereço de e-mail para teste não encontrado"
   Notification:
     NoDomain: "Nenhum domínio encontrado para a mensagem"

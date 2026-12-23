@@ -70,6 +70,8 @@ Errors:
     AlreadyExists: "Конфигурация SMTP уже существует"
     AlreadyDeactivated: "Конфигурация SMTP уже деактивирована"
     SenderAdressNotCustomDomain: "Адрес отправителя должен быть настроен как личный домен на экземпляре."
+    SenderAddressMissing: "Отсутствует адрес отправителя."
+    HostAndPortInvalid: "SMTP-хост должен быть указан в формате хост:порт, например smtp.example.com:587."
     TestEmailNotFound: "Адрес электронной почты для теста не найден"
   Notification:
     NoDomain: "Домен не найден"

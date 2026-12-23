@@ -71,6 +71,8 @@ Errors:
     AlreadyExists: "SMTP yapılandırması zaten mevcut"
     AlreadyDeactivated: "SMTP yapılandırması zaten devre dışı"
     SenderAdressNotCustomDomain: "Gönderen adresi instance üzerinde özel domain olarak yapılandırılmalı."
+    SenderAddressMissing: "Gönderen adresi eksik."
+    HostAndPortInvalid: "SMTP sunucusu host:port biçiminde belirtilmelidir, örn. smtp.example.com:587."
     TestEmailNotFound: "Test için e-posta adresi bulunamadı"
   Notification:
     NoDomain: "Mesaj için Domain bulunamadı"

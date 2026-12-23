@@ -648,14 +648,14 @@ func (c *Commands) getSMTPConfig(ctx context.Context, instanceID, id, domain str
 func (c *Commands) prepareAddAndActivateSMTPConfig(a *instance.Aggregate, description, from, name, replyTo, hostAndPort, user string, password []byte, tls bool) preparation.Validation {
 	return func() (preparation.CreateCommands, error) {
 		if from = strings.TrimSpace(from); from == "" {
-			return nil, zerrors.ThrowInvalidArgument(nil, "INST-mruNY", "Errors.Invalid.Argument")
+			return nil, zerrors.ThrowInvalidArgument(nil, "INST-mruNY", "Errors.SMTPConfig.SenderAddressMissing")
 		}
 
 		replyTo = strings.TrimSpace(replyTo)
 
 		hostAndPort = strings.TrimSpace(hostAndPort)
 		if _, _, err := net.SplitHostPort(hostAndPort); err != nil {
-			return nil, zerrors.ThrowInvalidArgument(nil, "INST-9JdRe", "Errors.Invalid.Argument")
+			return nil, zerrors.ThrowInvalidArgument(err, "INST-9JdRe", "Errors.SMTPConfig.HostAndPortInvalid")
 		}
 		return func(ctx context.Context, filter preparation.FilterToQueryReducer) ([]eventstore.Command, error) {
 			id, err := c.idGenerator.Next()

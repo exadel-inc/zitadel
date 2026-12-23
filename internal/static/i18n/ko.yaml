@@ -71,6 +71,8 @@ Errors:
     AlreadyExists: "SMTP 구성이 이미 존재합니다"
     AlreadyDeactivated: "SMTP 구성이 이미 비활성화되었습니다"
     SenderAdressNotCustomDomain: "발신자 주소는 인스턴스에서 사용자 정의 도메인으로 구성되어야 합니다"
+    SenderAddressMissing: "발신자 주소가 없습니다."
+    HostAndPortInvalid: "SMTP 호스트는 host:port 형식으로 지정해야 합니다(예: smtp.example.com:587)."
     TestEmailNotFound: "테스트할 이메일 주소가 없습니다"
   Notification:
     NoDomain: "메시지에 대한 도메인을 찾을 수 없습니다"

@@ -70,6 +70,8 @@ Errors:
     AlreadyExists: "Konfigurace SMTP již existuje"
     AlreadyDeactivated: "Konfigurace SMTP je již deaktivována"
     SenderAdressNotCustomDomain: "Adresa odesílatele musí být nakonfigurována jako vlastní doména na instanci."
+    SenderAddressMissing: "Chybí adresa odesílatele."
+    HostAndPortInvalid: "SMTP hostitel musí být zadán ve tvaru host:port, např. smtp.example.com:587."
     TestEmailNotFound: "E-mailová adresa pro test nebyla nalezena"
   Notification:
     NoDomain: "Pro zprávu nebyla nalezena žádná doména"

@@ -71,6 +71,8 @@ Errors:
     AlreadyExists: "Configurația SMTP există deja"
     AlreadyDeactivated: "Configurația SMTP este deja dezactivată"
     SenderAdressNotCustomDomain: "Adresa expeditorului trebuie configurată ca domeniu personalizat pe instanță."
+    SenderAddressMissing: "Adresa expeditorului lipsește."
+    HostAndPortInvalid: "Gazda SMTP trebuie specificată ca gazdă:port, de ex. smtp.example.com:587."
     TestEmailNotFound: "Adresa de e-mail pentru test nu a fost găsită"
   Notification:
     NoDomain: "Niciun domeniu găsit pentru mesaj"

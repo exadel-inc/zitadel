@@ -70,6 +70,8 @@ Errors:
     AlreadyExists: "SMTP-configuratie bestaat al"
     AlreadyDeactivated: "SMTP-configuratie al gedeactiveerd"
     SenderAdressNotCustomDomain: "Het afzenderadres moet worden geconfigureerd als aangepaste domein op de instantie."
+    SenderAddressMissing: "Het afzenderadres ontbreekt."
+    HostAndPortInvalid: "De SMTP-host moet worden opgegeven als host:poort, bijv. smtp.example.com:587."
     TestEmailNotFound: "E-mailadres voor test niet gevonden"
   Notification:
     NoDomain: "Geen domein gevonden voor bericht"

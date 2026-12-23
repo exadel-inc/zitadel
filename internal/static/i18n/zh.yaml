@@ -71,6 +71,8 @@ Errors:
     AlreadyExists: "SMTP 配置已存在"
     AlreadyDeactivated: "SMTP 配置已停用"
     SenderAdressNotCustomDomain: "发件人地址必须在在实例的域名设置中验证。"
+    SenderAddressMissing: "缺少发件人地址。"
+    HostAndPortInvalid: "SMTP 主机必须以 host:port 格式提供，例如 smtp.example.com:587。"
     TestEmailNotFound: "找不到用于测试的电子邮件地址"
   Notification:
     NoDomain: "未找到对应的域名"

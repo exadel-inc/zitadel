@@ -70,6 +70,8 @@ Errors:
     AlreadyExists: "SMTP конфигурация вече съществува"
     AlreadyDeactivated: "SMTP конфигурацията вече е деактивирана"
     SenderAdressNotCustomDomain: "Адресът на изпращача трябва да бъде конфигуриран като персонализиран домейн в екземпляра."
+    SenderAddressMissing: "Липсва адрес на подателя."
+    HostAndPortInvalid: "SMTP хостът трябва да бъде зададен като хост:порт, напр. smtp.example.com:587."
     TestEmailNotFound: "Имейл адресът за теста не е намерен"
   Notification:
     NoDomain: "Няма намерен домейн за съобщение"
