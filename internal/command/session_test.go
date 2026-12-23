@@ -305,8 +305,9 @@ func TestCommands_CreateSession(t *testing.T) {
 
 func TestCommands_UpdateSession(t *testing.T) {
 	type fields struct {
-		eventstore      func(*testing.T) *eventstore.Eventstore
-		checkPermission domain.PermissionCheck
+		eventstore          func(*testing.T) *eventstore.Eventstore
+		checkPermission     domain.PermissionCheck
+		sessionTokenCreator func(sessionID string) (string, string, error)
 	}
 	type args struct {
 		ctx       context.Context
@@ -405,13 +406,65 @@ func TestCommands_UpdateSession(t *testing.T) {
 				},
 			},
 		},
+		{
+			"remove existing metadata key",
+			fields{
+				eventstore: expectEventstore(
+					expectFilter(
+						eventFromEventPusher(
+							session.NewAddedEvent(context.Background(),
+								&session.NewAggregate("sessionID", "instance1").Aggregate,
+								&domain.UserAgent{
+									FingerprintID: gu.Ptr("fp1"),
+									IP:            net.ParseIP("1.2.3.4"),
+									Description:   gu.Ptr("firefox"),
+									Header:        http.Header{"foo": []string{"bar"}},
+								},
+							)),
+						eventFromEventPusher(
+							session.NewMetadataSetEvent(context.Background(), &session.NewAggregate("sessionID", "instance1").Aggregate,
+								map[string][]byte{"key": []byte("value"), "other": []byte("keep")})),
+						eventFromEventPusher(
+							session.NewTokenSetEvent(context.Background(), &session.NewAggregate("sessionID", "instance1").Aggregate,
+								"tokenID")),
+					),
+					expectPush(
+						session.NewMetadataSetEvent(context.Background(), &session.NewAggregate("sessionID", "instance1").Aggregate,
+							map[string][]byte{"other": []byte("keep")}),
+						session.NewTokenSetEvent(context.Background(), &session.NewAggregate("sessionID", "instance1").Aggregate,
+							"tokenID2"),
+					),
+				),
+				checkPermission: newMockPermissionCheckAllowed(),
+				sessionTokenCreator: func(sessionID string) (string, string, error) {
+					return "tokenID2", "token2", nil
+				},
+			},
+			args{
+				ctx:       authz.NewMockContext("instance1", "", ""),
+				sessionID: "sessionID",
+				metadata: map[string][]byte{
+					"key": nil,
+				},
+			},
+			res{
+				want: &SessionChanged{
+					ObjectDetails: &domain.ObjectDetails{
+						ResourceOwner: "instance1",
+					},
+					ID:       "sessionID",
+					NewToken: "token2",
+				},
+			},
+		},
 		// the rest is tested in the Test_updateSession
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			c := &Commands{
-				eventstore:      tt.fields.eventstore(t),
-				checkPermission: tt.fields.checkPermission,
+				eventstore:          tt.fields.eventstore(t),
+				checkPermission:     tt.fields.checkPermission,
+				sessionTokenCreator: tt.fields.sessionTokenCreator,
 			}
 			got, err := c.UpdateSession(tt.args.ctx, tt.args.sessionID, tt.args.checks, tt.args.metadata, tt.args.lifetime)
 			require.ErrorIs(t, err, tt.res.err)
