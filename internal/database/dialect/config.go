@@ -62,7 +62,15 @@ func Register(matcher Matcher, config Connector, isDefault bool) {
 	dialects = append(dialects, d)
 }
 
+// SelectByConfig returns the dialect configured in config.
+// The default dialect takes precedence as soon as any of its values is set,
+// even if other dialects are configured as well (e.g. by default values).
 func SelectByConfig(config map[string]interface{}) *Dialect {
+	for key, value := range config {
+		if defaultDialect != nil && defaultDialect.Matcher.MatchName(key) && isSet(value) {
+			return defaultDialect
+		}
+	}
 	for key := range config {
 		for _, d := range dialects {
 			if d.Matcher.MatchName(key) {
@@ -72,4 +80,23 @@ func SelectByConfig(config map[string]interface{}) *Dialect {
 	}
 
 	return defaultDialect
+}
+
+// isSet reports whether value or any of its nested values is non-empty.
+func isSet(value any) bool {
+	switch v := value.(type) {
+	case nil:
+		return false
+	case string:
+		return v != ""
+	case map[string]any:
+		for _, nested := range v {
+			if isSet(nested) {
+				return true
+			}
+		}
+		return false
+	default:
+		return true
+	}
 }

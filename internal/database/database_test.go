@@ -4,11 +4,13 @@ import (
 	"context"
 	"database/sql"
 	"database/sql/driver"
+	"reflect"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/zitadel/zitadel/internal/database/dialect"
 	"github.com/zitadel/zitadel/internal/database/mock"
 	"github.com/zitadel/zitadel/internal/zerrors"
 )
@@ -82,6 +84,39 @@ func TestQueryJSONObject(t *testing.T) {
 			got, err := QueryJSONObject[dst](context.Background(), db, query, arg)
 			require.ErrorIs(t, err, tt.wantErr)
 			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
+func TestDecodeHook_selectsDialect(t *testing.T) {
+	cockroachDefaults := map[string]any{"Host": "localhost", "Port": 26257}
+	tests := []struct {
+		name   string
+		config map[string]any
+		want   dialect.DatabaseType
+	}{
+		{
+			name: "postgres values set take precedence over cockroach defaults",
+			config: map[string]any{
+				"cockroach": cockroachDefaults,
+				"postgres":  map[string]any{"DSN": "", "Host": "db", "User": map[string]any{"Username": nil}},
+			},
+			want: dialect.DatabaseTypePostgres,
+		},
+		{
+			name: "cockroach used if postgres values are empty",
+			config: map[string]any{
+				"cockroach": cockroachDefaults,
+				"postgres":  map[string]any{"DSN": "", "Host": nil, "User": map[string]any{"Username": nil}},
+			},
+			want: dialect.DatabaseTypeCockroach,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := DecodeHook(true)(reflect.ValueOf(tt.config), reflect.ValueOf(Config{}))
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, got.(*Config).Type())
 		})
 	}
 }
