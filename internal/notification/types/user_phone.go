@@ -4,8 +4,7 @@ import (
 	"context"
 	"strings"
 
-	"github.com/zitadel/logging"
-
+	"github.com/zitadel/zitadel/backend/v3/instrumentation/logging"
 	"github.com/zitadel/zitadel/internal/eventstore"
 	zchannels "github.com/zitadel/zitadel/internal/notification/channels"
 	"github.com/zitadel/zitadel/internal/notification/messages"
@@ -34,7 +33,12 @@ func generateSms(
 	generatorInfo *senders.CodeGeneratorInfo,
 ) error {
 	smsChannels, config, err := channels.SMS(ctx)
-	logging.OnError(err).Error("could not create sms channel")
+	if zerrors.IsNotFound(err) {
+		// no SMS provider is configured, which is a valid setup and must not flood the logs
+		logging.Debug(ctx, "no sms provider configured, sms not sent", "event_type", triggeringEventType)
+	} else {
+		logging.OnError(ctx, err).Error("could not create sms channel")
+	}
 	if smsChannels == nil || smsChannels.Len() == 0 {
 		return zchannels.NewCancelError(
 			zerrors.ThrowPreconditionFailed(nil, "PHONE-w8nfow", "Errors.Notification.Channels.NotPresent"),

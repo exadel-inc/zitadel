@@ -1,9 +1,11 @@
 package types
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"errors"
+	"log/slog"
 	"os"
 	"testing"
 	"time"
@@ -12,6 +14,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/text/language"
 
+	"github.com/zitadel/zitadel/backend/v3/instrumentation/logging"
 	"github.com/zitadel/zitadel/internal/domain"
 	"github.com/zitadel/zitadel/internal/eventstore"
 	"github.com/zitadel/zitadel/internal/i18n"
@@ -41,6 +44,8 @@ type testChannels struct {
 	noChain     bool
 	emailConfig *email.Config
 	rule        smtp.Rule
+	// smsErr is returned when the SMS channel is requested
+	smsErr error
 
 	// sentEmails is the amount of emails already sent through the provider
 	sentEmails    uint64
@@ -76,6 +81,9 @@ func (c *testChannels) Email(context.Context, *email.Config) (*senders.Chain, er
 }
 
 func (c *testChannels) SMS(context.Context) (*senders.Chain, *sms.Config, error) {
+	if c.smsErr != nil {
+		return nil, nil, c.smsErr
+	}
 	return c.chain(), nil, nil
 }
 
@@ -568,6 +576,40 @@ func TestSendEmail(t *testing.T) {
 			if tt.wantMessage != nil {
 				assert.Equal(t, tt.wantMessage, tt.channels.messages[0])
 			}
+		})
+	}
+}
+
+func TestSendSMS_ChannelNotAvailable(t *testing.T) {
+	tests := []struct {
+		name      string
+		smsErr    error
+		wantLevel string
+	}{
+		{
+			name:      "no provider configured, logged at debug",
+			smsErr:    zerrors.ThrowNotFound(nil, "QUERY-fn99w", "Errors.SMSConfig.NotExisting"),
+			wantLevel: `"level":"DEBUG"`,
+		},
+		{
+			name:      "provider lookup fails, logged at error",
+			smsErr:    zerrors.ThrowInternal(nil, "QUERY-test", "Errors.Internal"),
+			wantLevel: `"level":"ERROR"`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var buf bytes.Buffer
+			ctx := logging.ToCtx(t.Context(), slog.New(slog.NewJSONHandler(&buf, &slog.HandlerOptions{Level: slog.LevelDebug})))
+			channels := &testChannels{smsErr: tt.smsErr}
+
+			translator := i18n.NewNotificationTranslator(language.English, nil)
+			err := SendSMS(ctx, channels, translator, &query.NotifyUser{ID: "user1"}, &query.LabelPolicy{}, "event", "instance1", "job1", nil)("", nil, "", false)
+
+			assert.ErrorIs(t, err, new(zchannels.CancelError))
+			assert.Empty(t, channels.messages)
+			assert.Contains(t, buf.String(), tt.wantLevel)
+			assert.Equal(t, 1, bytes.Count(buf.Bytes(), []byte(`"level"`)))
 		})
 	}
 }
