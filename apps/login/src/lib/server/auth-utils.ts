@@ -29,6 +29,7 @@ export function equalsIgnoreCase(a: string | undefined, b: string | undefined): 
  * The user search also matches email and phone. The login settings of the user's organization
  * decide which of them count, so a user found by a disabled identifier is treated as not found.
  * `preferredLoginName` is the entered name including an organization suffix, if there is one.
+ * It may match the user's preferred login name or any of the user's other login names.
  */
 export function isAllowedLoginName({
   user,
@@ -49,6 +50,7 @@ export function isAllowedLoginName({
 
   return (
     equalsIgnoreCase(user.preferredLoginName, preferredLoginName) ||
+    user.loginNames.some((name) => equalsIgnoreCase(name, preferredLoginName)) ||
     (!loginSettings.disableLoginWithPhone && equalsIgnoreCase(human?.phone?.phone, loginName)) ||
     (!loginSettings.disableLoginWithEmail && equalsIgnoreCase(human?.email?.email, loginName))
   );
