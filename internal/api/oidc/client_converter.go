@@ -241,9 +241,14 @@ func clientIDFromCredentials(ctx context.Context, cc *op.ClientCredentials) (cli
 		if _, err := oidc.ParseToken(cc.ClientAssertion, claims); err != nil {
 			return "", false, oidc.ErrInvalidClient().WithParent(err).WithReturnParentToClient(authz.GetFeatures(ctx).DebugOIDCParentError)
 		}
-		return claims.Issuer, true, nil
+		clientID, assertion = claims.Issuer, true
+	} else {
+		clientID = cc.ClientID
 	}
-	return cc.ClientID, false, nil
+	if strings.ContainsRune(clientID, 0) {
+		return "", false, oidc.ErrInvalidClient().WithDescription("invalid client_id")
+	}
+	return clientID, assertion, nil
 }
 
 func isScopeAllowed(scope string, allowedScopes ...string) bool {
