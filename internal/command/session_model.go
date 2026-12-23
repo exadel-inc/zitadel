@@ -1,6 +1,7 @@
 package command
 
 import (
+	"maps"
 	"time"
 
 	"golang.org/x/text/language"
@@ -104,6 +105,8 @@ func (wm *SessionWriteModel) Reduce() error {
 			wm.reduceOTPEmailChecked(e)
 		case *session.TokenSetEvent:
 			wm.reduceTokenSet(e)
+		case *session.MetadataSetEvent:
+			wm.reduceMetadataSet(e)
 		case *session.LifetimeSetEvent:
 			wm.reduceLifetimeSet(e)
 		case *session.TerminateEvent:
@@ -220,6 +223,13 @@ func (wm *SessionWriteModel) reduceOTPEmailChecked(e *session.OTPEmailCheckedEve
 
 func (wm *SessionWriteModel) reduceTokenSet(e *session.TokenSetEvent) {
 	wm.TokenID = e.TokenID
+}
+
+func (wm *SessionWriteModel) reduceMetadataSet(e *session.MetadataSetEvent) {
+	wm.Metadata = maps.Clone(e.Metadata)
+	if wm.Metadata == nil {
+		wm.Metadata = make(map[string][]byte)
+	}
 }
 
 func (wm *SessionWriteModel) reduceLifetimeSet(e *session.LifetimeSetEvent) {
