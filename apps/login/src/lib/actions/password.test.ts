@@ -780,6 +780,25 @@ describe("resetPassword", () => {
     expect(mockGetLoginSettings).toHaveBeenCalledTimes(2);
   });
 
+  test("should return the organization of the user when the link was sent and ignoreUnknownUsernames is false", async () => {
+    mockGetLoginSettings.mockResolvedValue({ ignoreUnknownUsernames: false });
+    mockSearchUsers.mockResolvedValue({
+      result: [
+        {
+          userId: "user123",
+          preferredLoginName: "user@example.com",
+          details: { resourceOwner: "orgA" },
+          type: { case: "human", value: {} },
+        },
+      ],
+    });
+    mockPasswordReset.mockResolvedValue({});
+
+    expect(await resetPassword({ loginName: "user@example.com", defaultOrganization: "default" })).toEqual({
+      organization: "orgA",
+    });
+  });
+
   test("should return an error when sending the link fails and ignoreUnknownUsernames is false", async () => {
     mockGetLoginSettings.mockResolvedValue({ ignoreUnknownUsernames: false });
     mockSearchUsers.mockResolvedValue({

@@ -50,7 +50,7 @@ const PROTECTED_RESET_DURATION_MS = 2000;
 // Covers a failed attempt to set a password by login name.
 const PROTECTED_SET_DURATION_MS = 1000;
 
-export async function resetPassword(command: ResetPasswordCommand): Promise<{ error?: string }> {
+export async function resetPassword(command: ResetPasswordCommand): Promise<{ error?: string; organization?: string }> {
   const start = Date.now();
   const _headers = await headers();
   const { serviceConfig } = getServiceConfig(_headers);
@@ -79,12 +79,17 @@ export async function resetPassword(command: ResetPasswordCommand): Promise<{ er
 
   // While enumeration protection applies, the caller gets the same empty answer after the same
   // time, whether a link was sent, the user is unknown or sending failed.
-  const done = async (sent: boolean) => {
+  // Without that protection the caller also learns the organization of the user, so the set password
+  // page can show that organization's complexity rules.
+  const done = async (sent: boolean, organization?: string) => {
     if (ignoreUnknownUsernames) {
       await waitUntilElapsed(start, PROTECTED_RESET_DURATION_MS);
       return {};
     }
-    return sent ? {} : { error: t("errors.couldNotSendResetLink") };
+    if (!sent) {
+      return { error: t("errors.couldNotSendResetLink") };
+    }
+    return organization ? { organization } : {};
   };
 
   const searchResult = await searchUsers({
@@ -133,7 +138,7 @@ export async function resetPassword(command: ResetPasswordCommand): Promise<{ er
       return false;
     });
 
-  return done(sent);
+  return done(sent, user.details?.resourceOwner);
 }
 
 export type UpdateSessionCommand = {
