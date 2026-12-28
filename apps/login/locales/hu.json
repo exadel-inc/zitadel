@@ -50,7 +50,8 @@
       "localAuthenticationNotAllowed": "A helyi hitelesítés nem engedélyezett! További információért fordulj a rendszergazdához.",
       "passkeysNotAllowed": "A jelkulcsok nem engedélyezettek! További információért fordulj a rendszergazdához.",
       "couldNotFindIdentityProvider": "Nem található azonosítószolgáltató.",
-      "userNotActive": "A felhasználó nem aktív. További információért fordulj a rendszergazdához."
+      "userNotActive": "A felhasználó nem aktív. További információért fordulj a rendszergazdához.",
+      "requestExpired": "A bejelentkezés lejárt. Kérjük, jelentkezz be újra."
     }
   },
   "zitadel": {

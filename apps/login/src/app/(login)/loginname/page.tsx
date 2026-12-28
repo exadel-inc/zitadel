@@ -1,3 +1,4 @@
+import { Alert } from "@/components/alert";
 import { DynamicTheme } from "@/components/dynamic-theme";
 import { SignInWithIdp } from "@/components/sign-in-with-idp";
 import { Translated } from "@/components/translated";
@@ -22,6 +23,7 @@ export default async function Page(props: { searchParams: Promise<Record<string 
   const organization = searchParams?.organization;
   const orgDomain = searchParams?.orgDomain;
   const submit: boolean = searchParams?.submit === "true";
+  const requestExpired: boolean = searchParams?.requestExpired === "true";
 
   // With an org domain suffix the login name may only be the local part (the
   // form shows the suffix separately), so put it back together for the IdP
@@ -62,6 +64,14 @@ export default async function Page(props: { searchParams: Promise<Record<string 
       </div>
 
       <div className="w-full">
+        {requestExpired && (
+          <div className="pb-4">
+            <Alert>
+              <Translated i18nKey="errors.requestExpired" namespace="loginname" />
+            </Alert>
+          </div>
+        )}
+
         {loginSettings?.allowLocalAuthentication && (
           <UsernameForm
             loginName={loginName}

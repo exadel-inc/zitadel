@@ -13,7 +13,7 @@ vi.mock("@/lib/server/grpc/interceptors/error-classification", () => ({
 }));
 
 vi.mock("@zitadel/client", () => ({
-  Code: { FailedPrecondition: 9 },
+  Code: { FailedPrecondition: 9, NotFound: 5 },
   create: vi.fn(),
 }));
 
@@ -112,5 +112,23 @@ describe("loginWithSAMLAndSession", () => {
     expect(result).toEqual({ error: "Session not found or invalid" });
     expect(loginnameModule.sendLoginname).not.toHaveBeenCalled();
     expect(zitadelModule.createResponse).not.toHaveBeenCalled();
+  });
+
+  it("should restart sign-in at /loginname when the request no longer exists (not found)", async () => {
+    vi.mocked(sessionModule.isSessionValid).mockResolvedValue(true);
+    vi.mocked(zitadelModule.createResponse).mockRejectedValue({ code: 5, message: "Auth Request does not exist" });
+
+    const result = await loginWithSAMLAndSession({
+      serviceConfig: mockServiceConfig,
+      samlRequest: mockSamlRequest,
+      sessionId: mockSessionId,
+      sessions: mockSessions,
+      sessionCookies: mockCookies,
+    });
+
+    expect(result).toEqual({
+      redirect: "/loginname?requestExpired=true&loginName=test%40example.com&organization=org-123",
+    });
+    expect(zitadelModule.getLoginSettings).not.toHaveBeenCalled();
   });
 });
