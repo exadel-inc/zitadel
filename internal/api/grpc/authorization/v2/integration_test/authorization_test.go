@@ -46,6 +46,25 @@ func TestServer_CreateAuthorization(t *testing.T) {
 			},
 		},
 		{
+			name: "add authorization, project owned, PROJECT_OWNER, inactive, ok",
+			args: args{
+				func(t *testing.T, request *authorization.CreateAuthorizationRequest) context.Context {
+					selfOrgId := Instance.CreateOrganization(IAMCTX, integration.OrganizationName(), integration.Email()).OrganizationId
+					request.OrganizationId = selfOrgId
+					request.ProjectId = Instance.CreateProject(IAMCTX, t, selfOrgId, integration.ProjectName(), false, false).Id
+					request.RoleKeys = []string{integration.RoleKey()}
+					Instance.AddProjectRole(IAMCTX, t, request.ProjectId, request.RoleKeys[0], integration.RoleDisplayName(), "")
+					request.UserId = Instance.Users.Get(integration.UserTypeIAMOwner).ID
+					request.State = authorization.State_STATE_INACTIVE
+					callingUser := Instance.CreateUserTypeMachine(IAMCTX, selfOrgId)
+					Instance.CreateProjectMembership(t, IAMCTX, request.ProjectId, callingUser.Id)
+					token, err := Instance.Client.UserV2.AddPersonalAccessToken(IAMCTX, &user.AddPersonalAccessTokenRequest{UserId: callingUser.Id, ExpirationDate: timestamppb.New(time.Now().Add(24 * time.Hour))})
+					require.NoError(t, err)
+					return integration.WithAuthorizationToken(EmptyCTX, token.Token)
+				},
+			},
+		},
+		{
 			name: "add authorization, project owned, PROJECT_OWNER, no org id, error",
 			args: args{
 				func(t *testing.T, request *authorization.CreateAuthorizationRequest) context.Context {
