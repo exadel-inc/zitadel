@@ -27,11 +27,16 @@ func (s *Server) JWTProfile(ctx context.Context, r *op.Request[oidc.JWTProfileGr
 		return nil, err
 	}
 
+	idTokenLifetime, err := s.serviceUserIDTokenLifetime(ctx)
+	if err != nil {
+		return nil, err
+	}
 	client := &clientCredentialsClient{
-		clientID:      user.Username,
-		userID:        user.UserID,
-		resourceOwner: user.ResourceOwner,
-		tokenType:     user.TokenType,
+		clientID:        user.Username,
+		userID:          user.UserID,
+		resourceOwner:   user.ResourceOwner,
+		tokenType:       user.TokenType,
+		idTokenLifeTime: idTokenLifetime,
 	}
 	scope, err := op.ValidateAuthReqScopes(client, r.Data.Scope)
 	if err != nil {
