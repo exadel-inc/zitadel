@@ -745,6 +745,7 @@ export const guidesSidebar: readonly SidebarItem[] = [
                 items: [
                   "self-hosting/manage/configure/configure",
                   "self-hosting/manage/custom-domain",
+                  "self-hosting/manage/http-headers",
                   "self-hosting/manage/tls_modes",
                   "self-hosting/manage/http2",
                   "self-hosting/manage/login-client",
