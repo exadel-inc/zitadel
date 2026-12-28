@@ -16,6 +16,7 @@ import (
 type SetLimits struct {
 	AuditLogRetention *time.Duration
 	Block             *bool
+	LDAPIDPs          *limits.Limit
 }
 
 // SetLimits creates new limits or updates existing limits.
@@ -144,7 +145,7 @@ func (c *Commands) getBulkInstanceLimitsWriteModel(ctx context.Context, target [
 
 func (c *Commands) SetLimitsCommand(a *limits.Aggregate, wm *limitsWriteModel, setLimits *SetLimits) preparation.Validation {
 	return func() (preparation.CreateCommands, error) {
-		if setLimits == nil || (setLimits.AuditLogRetention == nil && setLimits.Block == nil) {
+		if setLimits == nil || (setLimits.AuditLogRetention == nil && setLimits.Block == nil && setLimits.LDAPIDPs == nil) {
 			return nil, zerrors.ThrowInvalidArgument(nil, "COMMAND-4M9vs", "Errors.Limits.NoneSpecified")
 		}
 		return func(ctx context.Context, _ preparation.FilterToQueryReducer) ([]eventstore.Command, error) {

@@ -4,6 +4,7 @@ import (
 	"github.com/muhlemmer/gu"
 
 	"github.com/zitadel/zitadel/internal/command"
+	"github.com/zitadel/zitadel/internal/repository/limits"
 	"github.com/zitadel/zitadel/pkg/grpc/system"
 )
 
@@ -13,6 +14,12 @@ func setInstanceLimitsPbToCommand(req *system.SetLimitsRequest) *command.SetLimi
 		setLimits.AuditLogRetention = gu.Ptr(req.AuditLogRetention.AsDuration())
 	}
 	setLimits.Block = req.Block
+	if req.LdapIdps != nil {
+		setLimits.LDAPIDPs = &limits.Limit{
+			ResourceDisabled: req.LdapIdps.GetResourceDisabled(),
+			Limit:            req.LdapIdps.GetLimit(),
+		}
+	}
 	return setLimits
 }
 

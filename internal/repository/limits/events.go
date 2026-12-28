@@ -18,6 +18,14 @@ type SetEvent struct {
 	*eventstore.BaseEvent `json:"-"`
 	AuditLogRetention     *time.Duration `json:"auditLogRetention,omitempty"`
 	Block                 *bool          `json:"block,omitempty"`
+	LDAPIDPs              *Limit         `json:"ldapIdps,omitempty"`
+}
+
+// Limit limits the number of a resource.
+// If ResourceDisabled is false and Limit is 0, no limit is applied.
+type Limit struct {
+	ResourceDisabled bool   `json:"resourceDisabled,omitempty"`
+	Limit            uint32 `json:"limit,omitempty"`
 }
 
 func (e *SetEvent) Payload() any {
@@ -56,6 +64,12 @@ func ChangeAuditLogRetention(auditLogRetention *time.Duration) LimitsChange {
 func ChangeBlock(block *bool) LimitsChange {
 	return func(e *SetEvent) {
 		e.Block = block
+	}
+}
+
+func ChangeLDAPIDPs(ldapIDPs *Limit) LimitsChange {
+	return func(e *SetEvent) {
+		e.LDAPIDPs = ldapIDPs
 	}
 }
 
