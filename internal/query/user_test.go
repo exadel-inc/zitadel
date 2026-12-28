@@ -213,10 +213,12 @@ var (
 		` projections.users14_notifications.last_phone,` +
 		` projections.users14_notifications.verified_phone,` +
 		` projections.users14_notifications.password_set,` +
+		` projections.orgs1.name,` +
 		` COUNT(*) OVER ()` +
 		` FROM projections.users14` +
 		` LEFT JOIN projections.users14_humans ON projections.users14.id = projections.users14_humans.user_id AND projections.users14.instance_id = projections.users14_humans.instance_id` +
 		` LEFT JOIN projections.users14_notifications ON projections.users14.id = projections.users14_notifications.user_id AND projections.users14.instance_id = projections.users14_notifications.instance_id` +
+		` LEFT JOIN projections.orgs1 ON projections.users14.resource_owner = projections.orgs1.id AND projections.users14.instance_id = projections.orgs1.instance_id` +
 		` LEFT JOIN LATERAL (SELECT ARRAY_AGG(ln.login_name ORDER BY ln.login_name) AS login_names, MAX(CASE WHEN ln.is_primary THEN ln.login_name ELSE NULL END) AS preferred_login_name FROM projections.login_names3 AS ln WHERE ln.user_id = projections.users14.id AND ln.instance_id = projections.users14.instance_id) AS login_names ON TRUE`
 	notifyUserCols = []string{
 		"id",
@@ -245,6 +247,7 @@ var (
 		"last_phone",
 		"verified_phone",
 		"password_set",
+		"name",
 		"count",
 	}
 	usersQuery = `SELECT projections.users14.id,` +
@@ -741,6 +744,7 @@ func Test_UserPrepares(t *testing.T) {
 						"lastPhone",
 						"verifiedPhone",
 						true,
+						"org_name",
 						1,
 					},
 				),
@@ -768,6 +772,7 @@ func Test_UserPrepares(t *testing.T) {
 				LastPhone:          "lastPhone",
 				VerifiedPhone:      "verifiedPhone",
 				PasswordSet:        true,
+				OrgName:            "org_name",
 			},
 		},
 		{
@@ -797,6 +802,7 @@ func Test_UserPrepares(t *testing.T) {
 						"de",
 						domain.GenderUnspecified,
 						"avatar_key",
+						nil,
 						nil,
 						nil,
 						nil,

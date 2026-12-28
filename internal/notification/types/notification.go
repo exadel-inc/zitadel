@@ -93,6 +93,8 @@ func SendEmail(
 			return err
 		}
 		data := GetTemplateData(ctx, translator, args, url, messageType, user.PreferredLanguage.String(), colors)
+		// The org name is escaped like the arguments, as the rendered email is unescaped once.
+		data.OrgName = html.EscapeString(user.OrgName)
 		if rule.RestrictCustomHTML {
 			// The texts contain the custom message texts of the instance / org with the already escaped arguments.
 			// Only the texts are restricted, the arguments remain escaped and are never rendered.

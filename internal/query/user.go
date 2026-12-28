@@ -123,6 +123,7 @@ type NotifyUser struct {
 	LastPhone          string
 	VerifiedPhone      string
 	PasswordSet        bool
+	OrgName            string
 }
 
 func userPermissionCheckV2(ctx context.Context, query sq.SelectBuilder, enabled bool, filters []SearchQuery) sq.SelectBuilder {
@@ -1188,11 +1189,13 @@ func prepareNotifyUserQuery() (sq.SelectBuilder, func(*sql.Row) (*NotifyUser, er
 			NotifyPhoneCol.identifier(),
 			NotifyVerifiedPhoneCol.identifier(),
 			NotifyPasswordSetCol.identifier(),
+			OrgColumnName.identifier(),
 			countColumn.identifier(),
 		).
 			From(userTable.identifier()).
 			LeftJoin(join(HumanUserIDCol, UserIDCol)).
 			LeftJoin(join(NotifyUserIDCol, UserIDCol)).
+			LeftJoin(join(OrgColumnID, UserResourceOwnerCol)).
 			JoinClause(joinLoginNames).
 			PlaceholderFormat(sq.Dollar),
 		scanNotifyUser
@@ -1219,6 +1222,7 @@ func scanNotifyUser(row *sql.Row) (*NotifyUser, error) {
 	notifyPhone := sql.NullString{}
 	notifyVerifiedPhone := sql.NullString{}
 	notifyPasswordSet := sql.NullBool{}
+	orgName := sql.NullString{}
 
 	err := row.Scan(
 		&u.ID,
@@ -1245,6 +1249,7 @@ func scanNotifyUser(row *sql.Row) (*NotifyUser, error) {
 		&notifyPhone,
 		&notifyVerifiedPhone,
 		&notifyPasswordSet,
+		&orgName,
 		&count,
 	)
 
@@ -1277,6 +1282,7 @@ func scanNotifyUser(row *sql.Row) (*NotifyUser, error) {
 	u.LastPhone = notifyPhone.String
 	u.VerifiedPhone = notifyVerifiedPhone.String
 	u.PasswordSet = notifyPasswordSet.Bool
+	u.OrgName = orgName.String
 
 	return u, nil
 }

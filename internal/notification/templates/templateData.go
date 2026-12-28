@@ -3,6 +3,8 @@ package templates
 import (
 	"fmt"
 
+	"golang.org/x/text/language"
+
 	"github.com/zitadel/zitadel/internal/domain"
 	"github.com/zitadel/zitadel/internal/i18n"
 )
@@ -15,6 +17,8 @@ const (
 )
 
 type TemplateData struct {
+	Lang            string `json:"lang,omitempty"`
+	OrgName         string `json:"orgName,omitempty"`
 	Title           string `json:"title,omitempty"`
 	PreHeader       string `json:"preHeader,omitempty"`
 	Subject         string `json:"subject,omitempty"`
@@ -35,7 +39,11 @@ type TemplateData struct {
 }
 
 func (data *TemplateData) Translate(translator *i18n.Translator, msgType string, args map[string]interface{}, langs ...string) {
-	data.Title = translator.Localize(fmt.Sprintf("%s.%s", msgType, domain.MessageTitle), args, langs...)
+	var lang language.Tag
+	data.Title, lang = translator.LocalizeWithLanguage(fmt.Sprintf("%s.%s", msgType, domain.MessageTitle), args, langs...)
+	if lang != language.Und {
+		data.Lang = lang.String()
+	}
 	data.PreHeader = translator.Localize(fmt.Sprintf("%s.%s", msgType, domain.MessagePreHeader), args, langs...)
 	data.Subject = translator.Localize(fmt.Sprintf("%s.%s", msgType, domain.MessageSubject), args, langs...)
 	data.Greeting = translator.Localize(fmt.Sprintf("%s.%s", msgType, domain.MessageGreeting), args, langs...)

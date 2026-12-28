@@ -102,6 +102,20 @@ func (t *Translator) LocalizeWithoutArgs(id string, langs ...string) string {
 	return localize(t.localizer(langs...), id, map[string]interface{}{})
 }
 
+// LocalizeWithLanguage localizes the message like [Translator.Localize]
+// and additionally returns the language of the localized message, or [language.Und] if the message is not found.
+func (t *Translator) LocalizeWithLanguage(id string, args map[string]interface{}, langs ...string) (string, language.Tag) {
+	s, tag, err := t.localizer(langs...).LocalizeWithTag(&i18n.LocalizeConfig{
+		MessageID:    id,
+		TemplateData: args,
+	})
+	if err != nil {
+		logging.WithFields("id", id, "args", args).WithError(err).Warnf("missing translation")
+		return id, language.Und
+	}
+	return s, tag
+}
+
 func (t *Translator) Lang(r *http.Request) language.Tag {
 	matcher := language.NewMatcher(t.allowedLanguages)
 	tag, _ := language.MatchStrings(matcher, t.langsFromRequest(r)...)
