@@ -10,6 +10,8 @@ import (
 	"slices"
 	"testing"
 
+	sq "github.com/Masterminds/squirrel"
+	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/zitadel/zitadel/internal/api/authz"
@@ -306,6 +308,38 @@ func Test_IDPUserLinkPrepares(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			assertPrepare(t, tt.prepare, tt.object, tt.want.sqlExpectations, tt.want.err)
+		})
+	}
+}
+
+func TestNewUserIDPLinkSearchQuery(t *testing.T) {
+	tests := []struct {
+		name                            string
+		idpID, externalID, externalName string
+		wantSQL                         string
+		wantArgs                        []any
+	}{
+		{
+			name:  "idp and external user id",
+			idpID: "idp-id", externalID: "ext-id",
+			wantSQL:  "SELECT id FROM users WHERE projections.users14.id IN ( SELECT projections.idp_user_links3.user_id FROM projections.idp_user_links3 WHERE projections.idp_user_links3.instance_id = projections.users14.instance_id AND projections.idp_user_links3.owner_removed = ? AND projections.idp_user_links3.idp_id = ? AND LOWER(projections.idp_user_links3.external_user_id) = ? )",
+			wantArgs: []any{false, "idp-id", "ext-id"},
+		},
+		{
+			name:  "idp and external user name",
+			idpID: "idp-id", externalName: "user@external.com",
+			wantSQL:  "SELECT id FROM users WHERE projections.users14.id IN ( SELECT projections.idp_user_links3.user_id FROM projections.idp_user_links3 WHERE projections.idp_user_links3.instance_id = projections.users14.instance_id AND projections.idp_user_links3.owner_removed = ? AND projections.idp_user_links3.idp_id = ? AND projections.idp_user_links3.display_name = ? )",
+			wantArgs: []any{false, "idp-id", "user@external.com"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			qry, err := NewUserIDPLinkSearchQuery(tt.idpID, tt.externalID, tt.externalName)
+			require.NoError(t, err)
+			gotSQL, gotArgs, err := qry.toQuery(sq.Select("id").From("users")).ToSql()
+			require.NoError(t, err)
+			assert.Equal(t, tt.wantSQL, gotSQL)
+			assert.Equal(t, tt.wantArgs, gotArgs)
 		})
 	}
 }

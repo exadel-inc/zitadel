@@ -181,6 +181,43 @@ func NewIDPUserLinksExternalIDSearchQuery(value string) (SearchQuery, error) {
 	return NewTextQuery(IDPUserLinkExternalUserIDCol, value, TextEqualsIgnoreCase)
 }
 
+// NewUserIDPLinkSearchQuery filters users which are linked to the given identity provider.
+// The external user ID and user name are only filtered if they are not empty.
+func NewUserIDPLinkSearchQuery(idpID, externalUserID, externalUserName string) (SearchQuery, error) {
+	instanceQuery, err := NewColumnComparisonQuery(IDPUserLinkInstanceIDCol, UserInstanceIDCol, ColumnEquals)
+	if err != nil {
+		return nil, err
+	}
+	ownerRemovedQuery, err := NewBoolQuery(IDPUserLinkOwnerRemovedCol, false)
+	if err != nil {
+		return nil, err
+	}
+	idpQuery, err := NewIDPUserLinkIDPIDSearchQuery(idpID)
+	if err != nil {
+		return nil, err
+	}
+	queries := []SearchQuery{instanceQuery, ownerRemovedQuery, idpQuery}
+	if externalUserID != "" {
+		externalIDQuery, err := NewIDPUserLinksExternalIDSearchQuery(externalUserID)
+		if err != nil {
+			return nil, err
+		}
+		queries = append(queries, externalIDQuery)
+	}
+	if externalUserName != "" {
+		externalNameQuery, err := NewTextQuery(IDPUserLinkDisplayNameCol, externalUserName, TextEquals)
+		if err != nil {
+			return nil, err
+		}
+		queries = append(queries, externalNameQuery)
+	}
+	subSelect, err := NewSubSelect(IDPUserLinkUserIDCol, queries)
+	if err != nil {
+		return nil, err
+	}
+	return NewListQuery(UserIDCol, subSelect, ListIn)
+}
+
 func prepareIDPUserLinksQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPUserLinks, error)) {
 	return sq.Select(
 			IDPUserLinkIDPIDCol.identifier(),

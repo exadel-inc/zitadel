@@ -914,6 +914,53 @@ func TestServer_ListUsers(t *testing.T) {
 			},
 		},
 		{
+			name: "list user idp link, ok",
+			args: args{
+				iamOwnerCtx,
+				&user.ListUsersRequest{},
+				func(ctx context.Context, request *user.ListUsersRequest) userAttrs {
+					info := createUser(ctx, InstancePermissionV2, orgResp.OrganizationId, false)
+					request.Queries = []*user.SearchQuery{}
+					request.Queries = append(request.Queries, OrganizationIdQuery(orgResp.OrganizationId))
+					idpID := InstancePermissionV2.AddGenericOAuthProvider(iamOwnerCtx, integration.IDPName()).GetId()
+					_, err := InstancePermissionV2.CreateUserIDPlink(iamOwnerCtx, info.UserID, "external-"+info.UserID, idpID, info.Username)
+					require.NoError(t, err)
+					request.Queries = append(request.Queries, IDPLinkQuery(idpID, "external-"+info.UserID))
+					return []userAttr{info}
+				},
+			},
+			want: &user.ListUsersResponse{
+				Details: &object.ListDetails{
+					TotalResult: 1,
+					Timestamp:   timestamppb.Now(),
+				},
+				SortingColumn: 0,
+				Result: []*user.User{
+					{
+						State: user.UserState_USER_STATE_ACTIVE,
+						Type: &user.User_Human{
+							Human: &user.HumanUser{
+								Profile: &user.HumanProfile{
+									GivenName:         "Mickey",
+									FamilyName:        "Mouse",
+									NickName:          gu.Ptr("Mickey"),
+									DisplayName:       gu.Ptr("Mickey Mouse"),
+									PreferredLanguage: gu.Ptr("nl"),
+									Gender:            user.Gender_GENDER_MALE.Enum(),
+								},
+								Email: &user.HumanEmail{
+									IsVerified: true,
+								},
+								Phone: &user.HumanPhone{
+									IsVerified: true,
+								},
+							},
+						},
+					},
+				},
+			},
+		},
+		{
 			name: "list user in emails no found, ok",
 			args: args{
 				iamOwnerCtx,
@@ -1335,6 +1382,17 @@ func PhoneQuery(number string) *user.SearchQuery {
 		Query: &user.SearchQuery_PhoneQuery{
 			PhoneQuery: &user.PhoneQuery{
 				Number: number,
+			},
+		},
+	}
+}
+
+func IDPLinkQuery(idpID, externalUserID string) *user.SearchQuery {
+	return &user.SearchQuery{
+		Query: &user.SearchQuery_IdpLinkQuery{
+			IdpLinkQuery: &user.IDPLinkQuery{
+				IdpId:  idpID,
+				UserId: externalUserID,
 			},
 		},
 	}

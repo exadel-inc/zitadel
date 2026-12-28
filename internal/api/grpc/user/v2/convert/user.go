@@ -189,6 +189,8 @@ func userQueryToQuery(sq *user.SearchQuery, level uint8) (query.SearchQuery, err
 		return query.NewUserMetadataKeySearchQuery(q.MetadataKeyFilter.GetKey(), query.TextComparison(q.MetadataKeyFilter.GetMethod()))
 	case *user.SearchQuery_MetadataValueFilter:
 		return query.NewUserMetadataValueSearchQuery(q.MetadataValueFilter.GetValue(), query.BytesComparison(q.MetadataValueFilter.GetMethod()))
+	case *user.SearchQuery_IdpLinkQuery:
+		return query.NewUserIDPLinkSearchQuery(q.IdpLinkQuery.GetIdpId(), q.IdpLinkQuery.GetUserId(), q.IdpLinkQuery.GetUserName())
 	default:
 		return nil, zerrors.ThrowInvalidArgument(nil, "GRPC-vR9nC", "List.Query.Invalid")
 	}
