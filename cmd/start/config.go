@@ -155,6 +155,7 @@ func readConfig(v *viper.Viper) (*Config, error) {
 			actions.HTTPConfigDecodeHook,
 			denylist.DenyListDecodeHook,
 			hook.EnumHookFunc(authz.MemberTypeString),
+			hook.EnumHookFunc(domain.OIDCTokenTypeString),
 			hooks.MapTypeStringDecode[domain.Feature, any],
 			hooks.SliceTypeStringDecode[*command.SetQuota],
 			hooks.SliceTypeStringDecode[smtp.RuleConfig],

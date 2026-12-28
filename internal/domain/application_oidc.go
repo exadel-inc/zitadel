@@ -1,6 +1,7 @@
 package domain
 
 import (
+	"fmt"
 	"net/netip"
 	"net/url"
 	"slices"
@@ -146,6 +147,17 @@ const (
 	OIDCTokenTypeBearer OIDCTokenType = iota
 	OIDCTokenTypeJWT
 )
+
+// OIDCTokenTypeString resolves a configured token type, either by name ("Bearer", "JWT"; case-insensitive) or by its numeric value.
+func OIDCTokenTypeString(s string) (OIDCTokenType, error) {
+	switch strings.ToLower(s) {
+	case "", "bearer", "0":
+		return OIDCTokenTypeBearer, nil
+	case "jwt", "1":
+		return OIDCTokenTypeJWT, nil
+	}
+	return 0, fmt.Errorf("%s does not belong to OIDCTokenType values", s)
+}
 
 func (a *OIDCApp) IsValid() bool {
 	if (a.ClockSkew != nil && (*a.ClockSkew > time.Second*5 || *a.ClockSkew < time.Second*0)) || !a.OriginsValid() || !a.AppLinkConfigValid() {

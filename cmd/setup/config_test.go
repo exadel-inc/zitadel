@@ -291,6 +291,24 @@ Actions:
 		want: func(t *testing.T, config *Config) {
 			assertSMTPRules(t, config.Notifications.SMTPRules)
 		},
+	}, {
+		name: "machine access token type ok",
+		args: args{yaml: `
+DefaultInstance:
+  Org:
+    Machine:
+      Machine:
+        Username: machine
+        AccessTokenType: JWT
+Log:
+  Level: info
+Actions:
+  HTTP:
+    DenyList: []
+`},
+		want: func(t *testing.T, config *Config) {
+			assert.Equal(t, domain.OIDCTokenTypeJWT, config.DefaultInstance.Org.Machine.Machine.AccessTokenType)
+		},
 	}}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -303,6 +321,33 @@ Actions:
 			got, _, err := NewConfig(c, v)
 			require.NoError(t, err)
 			tt.want(t, got)
+		})
+	}
+}
+
+func TestNewSteps_FirstInstanceMachineAccessTokenType(t *testing.T) {
+	tests := []struct {
+		name    string
+		value   string
+		want    domain.OIDCTokenType
+		wantErr bool
+	}{
+		{name: "jwt", value: "jwt", want: domain.OIDCTokenTypeJWT},
+		{name: "numeric", value: "1", want: domain.OIDCTokenTypeJWT},
+		{name: "bearer", value: "Bearer", want: domain.OIDCTokenTypeBearer},
+		{name: "invalid", value: "opaque", wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Setenv("ZITADEL_FIRSTINSTANCE_ORG_MACHINE_MACHINE_USERNAME", "machine")
+			t.Setenv("ZITADEL_FIRSTINSTANCE_ORG_MACHINE_MACHINE_ACCESSTOKENTYPE", tt.value)
+			steps, err := NewSteps(t.Context(), viper.New())
+			if tt.wantErr {
+				require.Error(t, err)
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, steps.FirstInstance.Org.Machine.Machine.AccessTokenType)
 		})
 	}
 }

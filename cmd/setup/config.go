@@ -89,6 +89,7 @@ func NewConfig(cmd *cobra.Command, v *viper.Viper) (*Config, instrumentation.Shu
 			denylist.DenyListDecodeHook,
 			actions.HTTPConfigDecodeHook,
 			hook.EnumHookFunc(authz.MemberTypeString),
+			hook.EnumHookFunc(domain.OIDCTokenTypeString),
 			hook.Base64ToBytesHookFunc(),
 			hook.TagToLanguageHookFunc(),
 			hook.StringToURLHookFunc(),
@@ -226,6 +227,7 @@ func NewSteps(ctx context.Context, v *viper.Viper) (*Steps, error) {
 	steps := new(Steps)
 	err = v.Unmarshal(steps,
 		viper.DecodeHook(mapstructure.ComposeDecodeHookFunc(
+			hook.EnumHookFunc(domain.OIDCTokenTypeString),
 			hook.Base64ToBytesHookFunc(),
 			hook.TagToLanguageHookFunc(),
 			hook.StringToURLHookFunc(),
