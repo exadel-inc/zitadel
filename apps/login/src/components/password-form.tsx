@@ -100,8 +100,9 @@ export function PasswordForm({ loginSettings, loginName, organization, defaultOr
       loginName: loginName,
     });
 
-    if (organization) {
-      params.append("organization", organization);
+    const userOrganization = organization ?? response?.organization;
+    if (userOrganization) {
+      params.append("organization", userOrganization);
     }
 
     if (requestId) {

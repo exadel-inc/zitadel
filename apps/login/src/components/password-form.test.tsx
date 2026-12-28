@@ -1,11 +1,13 @@
-import { sendPassword } from "@/lib/actions/password";
+import { resetPassword, sendPassword } from "@/lib/actions/password";
 import { handleServerActionResponse } from "@/lib/client-utils";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { PasswordForm } from "./password-form";
 
+const push = vi.hoisted(() => vi.fn());
+
 vi.mock("next/navigation", () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push }),
 }));
 
 vi.mock("next-intl", () => ({
@@ -47,5 +49,17 @@ describe("PasswordForm", () => {
     expect(sendPassword).toHaveBeenCalledWith(
       expect.objectContaining({ loginName: "test@example.com", requestId: "oidc_123" }),
     );
+  });
+
+  test("should pass the organization of the user to the set password page after a reset", async () => {
+    vi.mocked(resetPassword).mockResolvedValue({ organization: "orgA" });
+
+    const { getByTestId } = render(
+      <PasswordForm loginSettings={undefined} loginName="test@example.com" defaultOrganization="default" />,
+    );
+
+    fireEvent.click(getByTestId("reset-button"));
+
+    await waitFor(() => expect(push).toHaveBeenCalledWith("/password/set?loginName=test%40example.com&organization=orgA"));
   });
 });
