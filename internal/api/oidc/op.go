@@ -38,6 +38,7 @@ type Config struct {
 	DefaultRefreshTokenIdleExpiration time.Duration
 	DefaultRefreshTokenExpiration     time.Duration
 	JWKSCacheControlMaxAge            time.Duration
+	DiscoveryCacheControlMaxAge       time.Duration
 	CustomEndpoints                   *EndpointConfig
 	DeviceAuth                        *DeviceAuthorizationConfig
 	DefaultLoginURLV2                 string
@@ -175,25 +176,26 @@ func NewServer(
 			accessTokenKeySet: accessTokenKeySet,
 			idTokenHintKeySet: idTokenHintKeySet,
 		}, endpoints(config.CustomEndpoints)),
-		repo:                       repo,
-		query:                      query,
-		command:                    command,
-		accessTokenKeySet:          accessTokenKeySet,
-		idTokenHintKeySet:          idTokenHintKeySet,
-		defaultLoginURL:            fmt.Sprintf("%s%s?%s=", login.HandlerPrefix, login.EndpointLogin, login.QueryAuthRequestID),
-		defaultLoginURLV2:          config.DefaultLoginURLV2,
-		defaultLogoutURLV2:         config.DefaultLogoutURLV2,
-		defaultAccessTokenLifetime: config.DefaultAccessTokenLifetime,
-		defaultIdTokenLifetime:     config.DefaultIdTokenLifetime,
-		jwksCacheControlMaxAge:     config.JWKSCacheControlMaxAge,
-		fallbackLogger:             fallbackLogger,
-		hasher:                     hasher,
-		encAlg:                     authAlg,
-		targetEncryptionAlgorithm:  targetEncryptionAlgorithm,
-		opCrypto:                   alg,
-		assetAPIPrefix:             assets.AssetAPI(),
-		httpClient:                 httpClient,
-		registrationEndpoint:       registrationEndpoint(config.CustomEndpoints),
+		repo:                        repo,
+		query:                       query,
+		command:                     command,
+		accessTokenKeySet:           accessTokenKeySet,
+		idTokenHintKeySet:           idTokenHintKeySet,
+		defaultLoginURL:             fmt.Sprintf("%s%s?%s=", login.HandlerPrefix, login.EndpointLogin, login.QueryAuthRequestID),
+		defaultLoginURLV2:           config.DefaultLoginURLV2,
+		defaultLogoutURLV2:          config.DefaultLogoutURLV2,
+		defaultAccessTokenLifetime:  config.DefaultAccessTokenLifetime,
+		defaultIdTokenLifetime:      config.DefaultIdTokenLifetime,
+		jwksCacheControlMaxAge:      config.JWKSCacheControlMaxAge,
+		discoveryCacheControlMaxAge: config.DiscoveryCacheControlMaxAge,
+		fallbackLogger:              fallbackLogger,
+		hasher:                      hasher,
+		encAlg:                      authAlg,
+		targetEncryptionAlgorithm:   targetEncryptionAlgorithm,
+		opCrypto:                    alg,
+		assetAPIPrefix:              assets.AssetAPI(),
+		httpClient:                  httpClient,
+		registrationEndpoint:        registrationEndpoint(config.CustomEndpoints),
 	}
 	metricTypes := []metrics.MetricType{metrics.MetricTypeRequestCount, metrics.MetricTypeStatusCode, metrics.MetricTypeTotalCount}
 
