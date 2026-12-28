@@ -39,9 +39,10 @@ type userGrant struct {
 	ChangeDate   time.Time
 	Sequence     uint64
 
-	UserId            string
-	UserResourceOwner string
-	Roles             []string
+	UserId                string
+	UserResourceOwner     string
+	UserResourceOwnerName string
+	Roles                 []string
 
 	ProjectId   string
 	ProjectName string
@@ -84,6 +85,7 @@ func UserGrantsFromQuery(ctx context.Context, queries *query.Queries, c *actions
 			UserId:                     grant.UserID,
 			Roles:                      grant.Roles,
 			UserResourceOwner:          grant.UserResourceOwner,
+			UserResourceOwnerName:      grant.UserResourceOwnerName,
 			UserGrantResourceOwner:     grant.ResourceOwner,
 			UserGrantResourceOwnerName: grant.OrgName,
 			ProjectId:                  grant.ProjectID,
@@ -122,6 +124,7 @@ func UserGrantsFromSlice(ctx context.Context, queries *query.Queries, c *actions
 			UserId:                     grant.UserID,
 			Roles:                      grant.Roles,
 			UserResourceOwner:          grant.UserResourceOwner,
+			UserResourceOwnerName:      grant.UserResourceOwnerName,
 			UserGrantResourceOwner:     grant.ResourceOwner,
 			UserGrantResourceOwnerName: grant.OrgName,
 			ProjectId:                  grant.ProjectID,
