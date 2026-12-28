@@ -10,7 +10,12 @@ import (
 	"github.com/go-jose/go-jose/v4"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	httphelper "github.com/zitadel/oidc/v3/pkg/http"
+	"github.com/zitadel/oidc/v3/pkg/op"
+	"github.com/zitadel/schema"
 	"golang.org/x/text/language"
+
+	"github.com/zitadel/zitadel/internal/domain"
 )
 
 func TestBuildLoginV2LogoutURL(t *testing.T) {
@@ -138,3 +143,49 @@ var (
 		return signer
 	}()
 )
+
+type encoderAuthorizer struct {
+	op.Authorizer
+}
+
+func (encoderAuthorizer) Encoder() httphelper.Encoder {
+	return schema.NewEncoder()
+}
+
+func TestCreateErrorCallbackURL_State(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name         string
+		responseMode domain.OIDCResponseMode
+		want         string
+	}{
+		{
+			name:         "query",
+			responseMode: domain.OIDCResponseModeQuery,
+			want:         "http://localhost:3001/?error=access_denied&state=PADTEST%3D%3D",
+		},
+		{
+			name:         "fragment",
+			responseMode: domain.OIDCResponseModeFragment,
+			want:         "http://localhost:3001/#error=access_denied&state=PADTEST%3D%3D",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			authReq := &AuthRequest{&domain.AuthRequest{
+				CallbackURI:   "http://localhost:3001/",
+				TransferState: "PADTEST==",
+				Request: &domain.AuthRequestOIDC{
+					ResponseType: domain.OIDCResponseTypeCode,
+					ResponseMode: tt.responseMode,
+				},
+			}}
+
+			got, err := CreateErrorCallbackURL(authReq, "access_denied", "", "", encoderAuthorizer{})
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
