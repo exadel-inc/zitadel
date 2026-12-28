@@ -123,6 +123,7 @@ type loginSettingsJSONChanges interface {
 	SetDisableLoginWithPhone(value bool) db_json.JsonUpdate
 	SetPasswordlessType(value PasswordlessType) db_json.JsonUpdate
 	SetDefaultRedirectURI(value string) db_json.JsonUpdate
+	SetDefaultLogoutRedirectURI(value string) db_json.JsonUpdate
 	SetPasswordCheckLifetime(value time.Duration) db_json.JsonUpdate
 	SetExternalLoginCheckLifetime(value time.Duration) db_json.JsonUpdate
 	SetMFAInitSkipLifetime(value time.Duration) db_json.JsonUpdate
@@ -153,6 +154,7 @@ type LoginSettingsAttributes struct {
 	DisableLoginWithPhone      *bool             `json:"disableLoginWithPhone,omitempty"`
 	PasswordlessType           *PasswordlessType `json:"passwordlessType,omitempty"`
 	DefaultRedirectURI         *string           `json:"defaultRedirectUri,omitempty"`
+	DefaultLogoutRedirectURI   *string           `json:"defaultLogoutRedirectUri,omitempty"`
 	PasswordCheckLifetime      *time.Duration    `json:"passwordCheckLifetime,omitempty"`
 	ExternalLoginCheckLifetime *time.Duration    `json:"externalLoginCheckLifetime,omitempty"`
 	MFAInitSkipLifetime        *time.Duration    `json:"mfaInitSkipLifetime,omitempty"`

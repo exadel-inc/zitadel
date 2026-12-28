@@ -1927,6 +1927,8 @@
       "ALLOWDOMAINDISCOVERY_DESC": "Om alternativet är valt kommer suffixet (@domain.com) av ett okänt användarnamn som anges på inloggningsskärmen att matchas mot organisationsdomänerna och omdirigeras till registreringen av den organisationen vid framgång.",
       "DEFAULTREDIRECTURI": "Standard omdirigerings-URI",
       "DEFAULTREDIRECTURI_DESC": "Definierar vart användaren kommer att omdirigeras om inloggningen har startat utan en appkontext (t.ex. från e-post)",
+      "DEFAULTLOGOUTREDIRECTURI": "Default Logout Redirect URI",
+      "DEFAULTLOGOUTREDIRECTURI_DESC": "Defines where the user will be redirected to after logging out if the application did not request a specific post logout redirect URI",
       "ERRORMSGPOPUP": "Visa fel i dialog",
       "DISABLEWATERMARK": "Dölj Vattenstämpel",
       "DISABLEWATERMARK_DESC": "Dölj Powered by Zitadel vattenstämpel i inloggningsgränssnittet"

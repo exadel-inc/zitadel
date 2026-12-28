@@ -1926,6 +1926,8 @@
       "ALLOWDOMAINDISCOVERY_DESC": "Ако опцията е избрана, суфиксът (@domain.com) на неизвестно потребителско име, въведено на екрана за вход, ще бъде съпоставен с домейните на организацията и при успех ще бъде пренасочен към регистрацията на тази организация.",
       "DEFAULTREDIRECTURI": "URI за пренасочване по подразбиране",
       "DEFAULTREDIRECTURI_DESC": "Определя къде ще бъде пренасочен потребителят, ако влизането е започнало без контекст на приложение (напр. от поща)",
+      "DEFAULTLOGOUTREDIRECTURI": "Default Logout Redirect URI",
+      "DEFAULTLOGOUTREDIRECTURI_DESC": "Defines where the user will be redirected to after logging out if the application did not request a specific post logout redirect URI",
       "ERRORMSGPOPUP": "Показване на грешка в диалоговия прозорец",
       "DISABLEWATERMARK": "Скриване на воден знак",
       "DISABLEWATERMARK_DESC": "Скриване на водния знак Powered by Zitadel в интерфейса за влизане"

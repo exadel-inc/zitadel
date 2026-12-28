@@ -1921,6 +1921,8 @@
       "ALLOWDOMAINDISCOVERY_DESC": "Jika opsi ini dipilih, akhiran (@domain.com) dari nama pengguna yang tidak diketahui yang dimasukkan pada layar masuk akan dicocokkan dengan domain organisasi dan akan dialihkan ke pendaftaran organisasi tersebut jika berhasil.",
       "DEFAULTREDIRECTURI": "URI Pengalihan Default",
       "DEFAULTREDIRECTURI_DESC": "Menentukan ke mana pengguna akan diarahkan jika proses masuk dimulai tanpa konteks aplikasi (misalnya dari email)",
+      "DEFAULTLOGOUTREDIRECTURI": "Default Logout Redirect URI",
+      "DEFAULTLOGOUTREDIRECTURI_DESC": "Defines where the user will be redirected to after logging out if the application did not request a specific post logout redirect URI",
       "ERRORMSGPOPUP": "Tampilkan Kesalahan dalam Dialog",
       "DISABLEWATERMARK": "Sembunyikan Tanda Air",
       "DISABLEWATERMARK_DESC": "Sembunyikan tanda air Powered by Zitadel di antarmuka login"

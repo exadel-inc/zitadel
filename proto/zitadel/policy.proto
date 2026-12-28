@@ -252,6 +252,12 @@ message LoginPolicy {
             description: "if activated, only local authenticated users are forced to use MFA. Authentication through IDPs won't prompt a MFA step in the login."
         }
     ];
+    string default_logout_redirect_uri = 23 [
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            description: "defines where the user will be redirected to after logging out if no post_logout_redirect_uri is provided (e.g. on the end_session endpoint)";
+            example: "\"https://acme.com/logged-out\"";
+        }
+    ];
 }
 
 enum SecondFactorType {

@@ -898,6 +898,44 @@ func (c *MockLoginSettingsRepositorySetColumnsCall) DoAndReturn(f func(context.C
 	return c
 }
 
+// SetDefaultLogoutRedirectURI mocks base method.
+func (m *MockLoginSettingsRepository) SetDefaultLogoutRedirectURI(value string) json.JsonUpdate {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "SetDefaultLogoutRedirectURI", value)
+	ret0, _ := ret[0].(json.JsonUpdate)
+	return ret0
+}
+
+// SetDefaultLogoutRedirectURI indicates an expected call of SetDefaultLogoutRedirectURI.
+func (mr *MockLoginSettingsRepositoryMockRecorder) SetDefaultLogoutRedirectURI(value any) *MockLoginSettingsRepositorySetDefaultLogoutRedirectURICall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "SetDefaultLogoutRedirectURI", reflect.TypeOf((*MockLoginSettingsRepository)(nil).SetDefaultLogoutRedirectURI), value)
+	return &MockLoginSettingsRepositorySetDefaultLogoutRedirectURICall{Call: call}
+}
+
+// MockLoginSettingsRepositorySetDefaultLogoutRedirectURICall wrap *gomock.Call
+type MockLoginSettingsRepositorySetDefaultLogoutRedirectURICall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockLoginSettingsRepositorySetDefaultLogoutRedirectURICall) Return(arg0 json.JsonUpdate) *MockLoginSettingsRepositorySetDefaultLogoutRedirectURICall {
+	c.Call = c.Call.Return(arg0)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockLoginSettingsRepositorySetDefaultLogoutRedirectURICall) Do(f func(string) json.JsonUpdate) *MockLoginSettingsRepositorySetDefaultLogoutRedirectURICall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockLoginSettingsRepositorySetDefaultLogoutRedirectURICall) DoAndReturn(f func(string) json.JsonUpdate) *MockLoginSettingsRepositorySetDefaultLogoutRedirectURICall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // SetDefaultRedirectURI mocks base method.
 func (m *MockLoginSettingsRepository) SetDefaultRedirectURI(value string) json.JsonUpdate {
 	m.ctrl.T.Helper()

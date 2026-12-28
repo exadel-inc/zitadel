@@ -1923,6 +1923,8 @@
       "ALLOWDOMAINDISCOVERY_DESC": "Jeśli ta opcja jest zaznaczona, sufiks (@domain.com) nieznanej nazwy użytkownika podanej na ekranie logowania będzie dopasowywany do domen organizacji i po pomyślnym dopasowaniu przekieruje do rejestracji tej organizacji.",
       "DEFAULTREDIRECTURI": "Domyślny adres przekierowania URI",
       "DEFAULTREDIRECTURI_DESC": "Określa, dokąd użytkownik zostanie przekierowany, jeśli logowanie rozpocznie się bez kontekstu aplikacji (np. z poczty e-mail)",
+      "DEFAULTLOGOUTREDIRECTURI": "Default Logout Redirect URI",
+      "DEFAULTLOGOUTREDIRECTURI_DESC": "Defines where the user will be redirected to after logging out if the application did not request a specific post logout redirect URI",
       "ERRORMSGPOPUP": "Pokazuj błąd w oknie dialogowym",
       "DISABLEWATERMARK": "Ukryj znak wodny",
       "DISABLEWATERMARK_DESC": "Ukrywa znak wodny 'Powered by Zitadel' na interfejsie logowania"

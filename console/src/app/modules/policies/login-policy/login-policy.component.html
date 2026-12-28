@@ -464,6 +464,27 @@
         />
       </cnsl-form-field>
     </div>
+    <div class="login-policy-row">
+      <cnsl-form-field class="form-field" label="Access Code" required="true">
+        <cnsl-label>{{ 'POLICY.DATA.DEFAULTLOGOUTREDIRECTURI' | translate }}</cnsl-label>
+        <input
+          cnslInput
+          placeholder="https://"
+          [(ngModel)]="loginData.defaultLogoutRedirectUri"
+          [disabled]="
+            ([
+              serviceType === PolicyComponentServiceType.ADMIN
+                ? 'iam.policy.write'
+                : serviceType === PolicyComponentServiceType.MGMT
+                  ? 'policy.write'
+                  : '',
+            ]
+              | hasRole
+              | async) === false
+          "
+        />
+      </cnsl-form-field>
+    </div>
   </div>
 }
 

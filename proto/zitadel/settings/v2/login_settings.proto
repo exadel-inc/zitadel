@@ -140,6 +140,14 @@ message LoginSettings {
   // If both force_mfa and force_mfa_local_only are enabled, force_mfa takes precedence and
   // all logins will require a second factor.
   bool force_mfa_local_only = 22;
+
+  // Defines where the user will be redirected to after logging out if no post_logout_redirect_uri is provided (e.g. on the end_session endpoint).
+  // If empty, the default logged out page of the login UI is shown.
+  string default_logout_redirect_uri = 23 [
+    (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+      example: "\"https://acme.com/logged-out\"";
+    }
+  ];
 }
 
 enum SecondFactorType {

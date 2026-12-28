@@ -1917,6 +1917,8 @@
       "ALLOWDOMAINDISCOVERY_DESC": "إذا تم تحديد الخيار، ستتم مطابقة اللاحقة (@domain.com) لمدخل اسم مستخدم غير معروف على شاشة تسجيل الدخول مع نطاقات المنظمة وسيتم إعادة التوجيه إلى تسجيل تلك المنظمة عند النجاح.",
       "DEFAULTREDIRECTURI": "عنوان URI لإعادة التوجيه الافتراضي",
       "DEFAULTREDIRECTURI_DESC": "يحدد المكان الذي سيتم إعادة توجيه المستخدم إليه إذا بدأ تسجيل الدخول بدون سياق تطبيق (على سبيل المثال من البريد)",
+      "DEFAULTLOGOUTREDIRECTURI": "Default Logout Redirect URI",
+      "DEFAULTLOGOUTREDIRECTURI_DESC": "Defines where the user will be redirected to after logging out if the application did not request a specific post logout redirect URI",
       "ERRORMSGPOPUP": "إظهار الخطأ في الحوار",
       "DISABLEWATERMARK": "إخفاء العلامة المائية",
       "DISABLEWATERMARK_DESC": "إخفاء العلامة المائية 'بدعم من ZITADEL' في واجهة تسجيل الدخول"

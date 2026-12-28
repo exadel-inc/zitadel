@@ -1346,6 +1346,8 @@ DefaultInstance:
     PasswordlessType: 1 # ZITADEL_DEFAULTINSTANCE_LOGINPOLICY_PASSWORDLESSTYPE
     # DefaultRedirectURL is empty by default because we use the Management Console UI
     DefaultRedirectURI: # ZITADEL_DEFAULTINSTANCE_LOGINPOLICY_DEFAULTREDIRECTURI
+    # DefaultLogoutRedirectURI is empty by default, which shows the logout page of the login UI
+    DefaultLogoutRedirectURI: # ZITADEL_DEFAULTINSTANCE_LOGINPOLICY_DEFAULTLOGOUTREDIRECTURI
     # 240h = 10d
     PasswordCheckLifetime: 240h # ZITADEL_DEFAULTINSTANCE_LOGINPOLICY_PASSWORDCHECKLIFETIME
     # 240h = 10d

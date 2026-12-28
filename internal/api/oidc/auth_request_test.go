@@ -11,6 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"golang.org/x/text/language"
+
+	"github.com/zitadel/zitadel/internal/api/ui/login"
 )
 
 func TestBuildLoginV2LogoutURL(t *testing.T) {
@@ -138,3 +140,46 @@ var (
 		return signer
 	}()
 )
+
+func TestPolicyPostLogoutRedirectURI(t *testing.T) {
+	t.Parallel()
+
+	tt := []struct {
+		testName          string
+		redirectURI       string
+		policyRedirectURI string
+		want              string
+	}{
+		{
+			testName:          "default redirect, no policy uri",
+			redirectURI:       login.DefaultLoggedOutPath,
+			policyRedirectURI: "",
+			want:              login.DefaultLoggedOutPath,
+		},
+		{
+			testName:          "default redirect, policy uri",
+			redirectURI:       login.DefaultLoggedOutPath,
+			policyRedirectURI: "https://example.com/logged-out",
+			want:              "https://example.com/logged-out",
+		},
+		{
+			testName:          "default redirect with state, policy uri",
+			redirectURI:       login.DefaultLoggedOutPath + "?state=abc",
+			policyRedirectURI: "https://example.com/logged-out?lang=en",
+			want:              "https://example.com/logged-out?lang=en&state=abc",
+		},
+		{
+			testName:          "requested post logout redirect, policy uri",
+			redirectURI:       "https://app.example.com/bye",
+			policyRedirectURI: "https://example.com/logged-out",
+			want:              "https://app.example.com/bye",
+		},
+	}
+
+	for _, tc := range tt {
+		t.Run(tc.testName, func(t *testing.T) {
+			t.Parallel()
+			assert.Equal(t, tc.want, policyPostLogoutRedirectURI(tc.redirectURI, tc.policyRedirectURI))
+		})
+	}
+}

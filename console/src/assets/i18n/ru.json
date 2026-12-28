@@ -2003,6 +2003,8 @@
       "DISABLELOGINWITHPHONE": "Отключить вход по номеру телефона",
       "DEFAULTREDIRECTURI": "Перенаправление URI по умолчанию",
       "DEFAULTREDIRECTURI_DESC": "Определяет, куда будет перенаправлен пользователь, если вход в систему осуществлён не в окружении приложения (например, из электронной почты).",
+      "DEFAULTLOGOUTREDIRECTURI": "Default Logout Redirect URI",
+      "DEFAULTLOGOUTREDIRECTURI_DESC": "Defines where the user will be redirected to after logging out if the application did not request a specific post logout redirect URI",
       "ERRORMSGPOPUP": "Показать ошибку в диалоговом окне",
       "DISABLEWATERMARK": "Скрыть водяной знак",
       "DISABLEWATERMARK_DESC": "Скрыть водяной знак Powered by Zitadel в интерфейсе входа",

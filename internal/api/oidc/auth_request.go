@@ -280,6 +280,9 @@ func (o *OPStorage) TerminateSessionFromRequest(ctx context.Context, endSessionR
 		span.EndWithError(err)
 	}()
 
+	// if no post_logout_redirect_uri was requested, use the default logout redirect uri of the login policy (if any)
+	endSessionRequest.RedirectURI = o.loginPolicyPostLogoutRedirectURI(ctx, endSessionRequest)
+
 	// check for the login client header
 	headers, _ := http_utils.HeadersFromCtx(ctx)
 
@@ -422,6 +425,54 @@ func buildLoginV2LogoutURL(logoutURI *url.URL, redirectURI, logoutHint string, u
 	q.Set(LoginLogoutTokenParam, logoutToken)
 	logoutURI.RawQuery = q.Encode()
 	return logoutURI.String(), nil
+}
+
+// loginPolicyPostLogoutRedirectURI returns the default logout redirect uri of the login policy
+// (of the user's organization if known, otherwise of the instance), in case no post_logout_redirect_uri was requested.
+// Errors are only logged, so the logout is not prevented and the default logged out page is used.
+func (o *OPStorage) loginPolicyPostLogoutRedirectURI(ctx context.Context, endSessionRequest *op.EndSessionRequest) string {
+	if !strings.HasPrefix(endSessionRequest.RedirectURI, login.DefaultLoggedOutPath) {
+		return endSessionRequest.RedirectURI
+	}
+	var orgID string
+	if endSessionRequest.UserID != "" {
+		user, err := o.query.GetUserByID(ctx, false, endSessionRequest.UserID)
+		if err != nil {
+			logging.WithFields("userID", endSessionRequest.UserID).WithError(err).Warn("unable to get user for default logout redirect uri")
+		} else {
+			orgID = user.ResourceOwner
+		}
+	}
+	policy, err := o.query.LoginPolicyByID(ctx, false, orgID, false)
+	if err != nil {
+		logging.WithFields("orgID", orgID).WithError(err).Warn("unable to get login policy for default logout redirect uri")
+		return endSessionRequest.RedirectURI
+	}
+	return policyPostLogoutRedirectURI(endSessionRequest.RedirectURI, policy.DefaultLogoutRedirectURI)
+}
+
+// policyPostLogoutRedirectURI replaces the default logged out page with the policy's default logout redirect uri.
+// Query parameters of the default (e.g. state) are kept.
+func policyPostLogoutRedirectURI(redirectURI, policyRedirectURI string) string {
+	if policyRedirectURI == "" {
+		return redirectURI
+	}
+	current, err := url.Parse(redirectURI)
+	if err != nil || current.Host != "" || current.Path != login.DefaultLoggedOutPath {
+		return redirectURI
+	}
+	target, err := url.Parse(policyRedirectURI)
+	if err != nil {
+		return redirectURI
+	}
+	query := target.Query()
+	for key, values := range current.Query() {
+		for _, value := range values {
+			query.Add(key, value)
+		}
+	}
+	target.RawQuery = query.Encode()
+	return target.String()
 }
 
 // v2PostLogoutRedirectURI will take care that the post_logout_redirect_uri is correctly set for v2 logins.

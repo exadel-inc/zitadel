@@ -24,6 +24,7 @@ type LoginPolicy struct {
 	IgnoreUnknownUsernames     bool
 	AllowDomainDiscovery       bool
 	DefaultRedirectURI         string
+	DefaultLogoutRedirectURI   string
 	PasswordCheckLifetime      time.Duration
 	ExternalLoginCheckLifetime time.Duration
 	MFAInitSkipLifetime        time.Duration

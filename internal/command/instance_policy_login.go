@@ -217,6 +217,9 @@ func prepareChangeDefaultLoginPolicy(a *instance.Aggregate, policy *ChangeLoginP
 		if ok := domain.ValidateDefaultRedirectURI(policy.DefaultRedirectURI); !ok {
 			return nil, zerrors.ThrowInvalidArgument(nil, "INST-SFdqd", "Errors.Instance.LoginPolicy.RedirectURIInvalid")
 		}
+		if ok := domain.ValidateDefaultRedirectURI(policy.DefaultLogoutRedirectURI); !ok {
+			return nil, zerrors.ThrowInvalidArgument(nil, "INST-Lo9qd", "Errors.Instance.LoginPolicy.RedirectURIInvalid")
+		}
 		return func(ctx context.Context, filter preparation.FilterToQueryReducer) ([]eventstore.Command, error) {
 			wm := NewInstanceLoginPolicyWriteModel(ctx)
 			if err := queryAndReduce(ctx, filter, wm); err != nil {
@@ -238,6 +241,7 @@ func prepareChangeDefaultLoginPolicy(a *instance.Aggregate, policy *ChangeLoginP
 				policy.DisableLoginWithPhone,
 				policy.PasswordlessType,
 				policy.DefaultRedirectURI,
+				policy.DefaultLogoutRedirectURI,
 				policy.PasswordCheckLifetime,
 				policy.ExternalLoginCheckLifetime,
 				policy.MFAInitSkipLifetime,
@@ -265,6 +269,7 @@ func prepareAddDefaultLoginPolicy(
 	disableLoginWithPhone bool,
 	passwordlessType domain.PasswordlessType,
 	defaultRedirectURI string,
+	defaultLogoutRedirectURI string,
 	passwordCheckLifetime time.Duration,
 	externalLoginCheckLifetime time.Duration,
 	mfaInitSkipLifetime time.Duration,
@@ -299,6 +304,7 @@ func prepareAddDefaultLoginPolicy(
 					disableLoginWithPhone,
 					passwordlessType,
 					defaultRedirectURI,
+					defaultLogoutRedirectURI,
 					passwordCheckLifetime,
 					externalLoginCheckLifetime,
 					mfaInitSkipLifetime,

@@ -13,7 +13,7 @@ import (
 )
 
 const (
-	LoginPolicyTable = "projections.login_policies5"
+	LoginPolicyTable = "projections.login_policies6"
 
 	LoginPolicyIDCol                    = "aggregate_id"
 	LoginPolicyInstanceIDCol            = "instance_id"
@@ -35,6 +35,7 @@ const (
 	DisableLoginWithEmail               = "disable_login_with_email"
 	DisableLoginWithPhone               = "disable_login_with_phone"
 	DefaultRedirectURI                  = "default_redirect_uri"
+	DefaultLogoutRedirectURI            = "default_logout_redirect_uri"
 	PasswordCheckLifetimeCol            = "password_check_lifetime"
 	ExternalLoginCheckLifetimeCol       = "external_login_check_lifetime"
 	MFAInitSkipLifetimeCol              = "mfa_init_skip_lifetime"
@@ -76,6 +77,7 @@ func (*loginPolicyProjection) Init() *old_handler.Check {
 			handler.NewColumn(DisableLoginWithEmail, handler.ColumnTypeBool),
 			handler.NewColumn(DisableLoginWithPhone, handler.ColumnTypeBool),
 			handler.NewColumn(DefaultRedirectURI, handler.ColumnTypeText, handler.Nullable()),
+			handler.NewColumn(DefaultLogoutRedirectURI, handler.ColumnTypeText, handler.Nullable()),
 			handler.NewColumn(PasswordCheckLifetimeCol, handler.ColumnTypeInt64),
 			handler.NewColumn(ExternalLoginCheckLifetimeCol, handler.ColumnTypeInt64),
 			handler.NewColumn(MFAInitSkipLifetimeCol, handler.ColumnTypeInt64),
@@ -197,6 +199,7 @@ func (p *loginPolicyProjection) reduceLoginPolicyAdded(event eventstore.Event) (
 		handler.NewCol(DisableLoginWithEmail, policyEvent.DisableLoginWithEmail),
 		handler.NewCol(DisableLoginWithPhone, policyEvent.DisableLoginWithPhone),
 		handler.NewCol(DefaultRedirectURI, policyEvent.DefaultRedirectURI),
+		handler.NewCol(DefaultLogoutRedirectURI, policyEvent.DefaultLogoutRedirectURI),
 		handler.NewCol(PasswordCheckLifetimeCol, policyEvent.PasswordCheckLifetime),
 		handler.NewCol(ExternalLoginCheckLifetimeCol, policyEvent.ExternalLoginCheckLifetime),
 		handler.NewCol(MFAInitSkipLifetimeCol, policyEvent.MFAInitSkipLifetime),
@@ -255,6 +258,9 @@ func (p *loginPolicyProjection) reduceLoginPolicyChanged(event eventstore.Event)
 	}
 	if policyEvent.DefaultRedirectURI != nil {
 		cols = append(cols, handler.NewCol(DefaultRedirectURI, *policyEvent.DefaultRedirectURI))
+	}
+	if policyEvent.DefaultLogoutRedirectURI != nil {
+		cols = append(cols, handler.NewCol(DefaultLogoutRedirectURI, *policyEvent.DefaultLogoutRedirectURI))
 	}
 	if policyEvent.PasswordCheckLifetime != nil {
 		cols = append(cols, handler.NewCol(PasswordCheckLifetimeCol, *policyEvent.PasswordCheckLifetime))

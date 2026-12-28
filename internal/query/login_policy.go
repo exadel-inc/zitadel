@@ -38,6 +38,7 @@ type LoginPolicy struct {
 	DisableLoginWithEmail      bool
 	DisableLoginWithPhone      bool
 	DefaultRedirectURI         string
+	DefaultLogoutRedirectURI   string
 	PasswordCheckLifetime      database.Duration
 	ExternalLoginCheckLifetime database.Duration
 	MFAInitSkipLifetime        database.Duration
@@ -139,6 +140,10 @@ var (
 	}
 	LoginPolicyColumnDefaultRedirectURI = Column{
 		name:  projection.DefaultRedirectURI,
+		table: loginPolicyTable,
+	}
+	LoginPolicyColumnDefaultLogoutRedirectURI = Column{
+		name:  projection.DefaultLogoutRedirectURI,
 		table: loginPolicyTable,
 	}
 	LoginPolicyColumnPasswordCheckLifetime = Column{
@@ -378,6 +383,7 @@ func prepareLoginPolicyQuery() (sq.SelectBuilder, func(*sql.Rows) (*LoginPolicy,
 			LoginPolicyColumnDisableLoginWithEmail.identifier(),
 			LoginPolicyColumnDisableLoginWithPhone.identifier(),
 			LoginPolicyColumnDefaultRedirectURI.identifier(),
+			LoginPolicyColumnDefaultLogoutRedirectURI.identifier(),
 			LoginPolicyColumnPasswordCheckLifetime.identifier(),
 			LoginPolicyColumnExternalLoginCheckLifetime.identifier(),
 			LoginPolicyColumnMFAInitSkipLifetime.identifier(),
@@ -388,6 +394,7 @@ func prepareLoginPolicyQuery() (sq.SelectBuilder, func(*sql.Rows) (*LoginPolicy,
 		func(rows *sql.Rows) (*LoginPolicy, error) {
 			p := new(LoginPolicy)
 			defaultRedirectURI := sql.NullString{}
+			defaultLogoutRedirectURI := sql.NullString{}
 			for rows.Next() {
 				err := rows.Scan(
 					&p.OrgID,
@@ -409,6 +416,7 @@ func prepareLoginPolicyQuery() (sq.SelectBuilder, func(*sql.Rows) (*LoginPolicy,
 					&p.DisableLoginWithEmail,
 					&p.DisableLoginWithPhone,
 					&defaultRedirectURI,
+					&defaultLogoutRedirectURI,
 					&p.PasswordCheckLifetime,
 					&p.ExternalLoginCheckLifetime,
 					&p.MFAInitSkipLifetime,
@@ -423,6 +431,7 @@ func prepareLoginPolicyQuery() (sq.SelectBuilder, func(*sql.Rows) (*LoginPolicy,
 				return nil, zerrors.ThrowNotFound(nil, "QUERY-QsUBJ", "Errors.LoginPolicy.NotFound")
 			}
 			p.DefaultRedirectURI = defaultRedirectURI.String
+			p.DefaultLogoutRedirectURI = defaultLogoutRedirectURI.String
 			return p, nil
 		}
 }
