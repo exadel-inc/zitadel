@@ -1422,6 +1422,14 @@ func TestCommands_SucceedLDAPIDPIntent(t *testing.T) {
 								Name:   "id",
 								Values: []string{"id"},
 							},
+							{
+								Name:   "sIDHistory",
+								Values: []string{"\x01\x05\x00\x00"},
+							},
+							{
+								Name:   "logonHours",
+								Values: []string{"\xff\xfe"},
+							},
 						},
 					},
 				},

@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"encoding/xml"
 	"net/url"
+	"strings"
+	"unicode/utf8"
 
 	"github.com/crewjam/saml/samlsp"
 	"github.com/zitadel/oidc/v3/pkg/oidc"
@@ -254,7 +256,16 @@ func (c *Commands) SucceedLDAPIDPIntent(ctx context.Context, writeModel *IDPInte
 	}
 	attributes := make(map[string][]string, len(session.Entry.Attributes))
 	for _, item := range session.Entry.Attributes {
-		attributes[item.Name] = item.Values
+		values := make([]string, 0, len(item.Values))
+		for _, value := range item.Values {
+			// binary values (e.g. objectSid, sIDHistory) can't be stored in the jsonb event payload
+			if utf8.ValidString(value) && !strings.ContainsRune(value, 0) {
+				values = append(values, value)
+			}
+		}
+		if len(values) > 0 {
+			attributes[item.Name] = values
+		}
 	}
 	cmd := idpintent.NewLDAPSucceededEvent(
 		ctx,
