@@ -92,6 +92,7 @@ export class LoginPolicyService {
     mgmtreq.setAllowDomainDiscovery(fromDefaultPolicy.allowDomainDiscovery);
     mgmtreq.setIgnoreUnknownUsernames(fromDefaultPolicy.ignoreUnknownUsernames);
     mgmtreq.setDefaultRedirectUri(fromDefaultPolicy.defaultRedirectUri);
+    mgmtreq.setDefaultLogoutRedirectUri(fromDefaultPolicy.defaultLogoutRedirectUri);
 
     mgmtreq.setDisableLoginWithEmail(fromDefaultPolicy.disableLoginWithEmail);
     mgmtreq.setDisableLoginWithPhone(fromDefaultPolicy.disableLoginWithPhone);

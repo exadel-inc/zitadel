@@ -29,6 +29,7 @@ type AddLoginPolicy struct {
 	IgnoreUnknownUsernames     bool
 	AllowDomainDiscovery       bool
 	DefaultRedirectURI         string
+	DefaultLogoutRedirectURI   string
 	PasswordCheckLifetime      time.Duration
 	ExternalLoginCheckLifetime time.Duration
 	MFAInitSkipLifetime        time.Duration
@@ -54,6 +55,7 @@ type ChangeLoginPolicy struct {
 	IgnoreUnknownUsernames     bool
 	AllowDomainDiscovery       bool
 	DefaultRedirectURI         string
+	DefaultLogoutRedirectURI   string
 	PasswordCheckLifetime      time.Duration
 	ExternalLoginCheckLifetime time.Duration
 	MFAInitSkipLifetime        time.Duration
@@ -404,6 +406,9 @@ func prepareAddLoginPolicy(a *org.Aggregate, policy *AddLoginPolicy) preparation
 		if ok := domain.ValidateDefaultRedirectURI(policy.DefaultRedirectURI); !ok {
 			return nil, zerrors.ThrowInvalidArgument(nil, "Org-WSfdq", "Errors.Org.LoginPolicy.RedirectURIInvalid")
 		}
+		if ok := domain.ValidateDefaultRedirectURI(policy.DefaultLogoutRedirectURI); !ok {
+			return nil, zerrors.ThrowInvalidArgument(nil, "Org-Lo9dq", "Errors.Org.LoginPolicy.RedirectURIInvalid")
+		}
 		for _, factor := range policy.SecondFactors {
 			if !factor.Valid() {
 				return nil, zerrors.ThrowInvalidArgument(nil, "Org-SFeea", "Errors.Org.LoginPolicy.MFA.Unspecified")
@@ -441,6 +446,7 @@ func prepareAddLoginPolicy(a *org.Aggregate, policy *AddLoginPolicy) preparation
 				policy.DisableLoginWithPhone,
 				policy.PasswordlessType,
 				policy.DefaultRedirectURI,
+				policy.DefaultLogoutRedirectURI,
 				policy.PasswordCheckLifetime,
 				policy.ExternalLoginCheckLifetime,
 				policy.MFAInitSkipLifetime,
@@ -466,6 +472,9 @@ func prepareChangeLoginPolicy(a *org.Aggregate, policy *ChangeLoginPolicy) prepa
 		if ok := domain.ValidateDefaultRedirectURI(policy.DefaultRedirectURI); !ok {
 			return nil, zerrors.ThrowInvalidArgument(nil, "Org-Sfd21", "Errors.Org.LoginPolicy.RedirectURIInvalid")
 		}
+		if ok := domain.ValidateDefaultRedirectURI(policy.DefaultLogoutRedirectURI); !ok {
+			return nil, zerrors.ThrowInvalidArgument(nil, "Org-Lo9d2", "Errors.Org.LoginPolicy.RedirectURIInvalid")
+		}
 		return func(ctx context.Context, filter preparation.FilterToQueryReducer) ([]eventstore.Command, error) {
 			wm := NewOrgLoginPolicyWriteModel(a.ID)
 			if err := queryAndReduce(ctx, filter, wm); err != nil {
@@ -487,6 +496,7 @@ func prepareChangeLoginPolicy(a *org.Aggregate, policy *ChangeLoginPolicy) prepa
 				policy.DisableLoginWithPhone,
 				policy.PasswordlessType,
 				policy.DefaultRedirectURI,
+				policy.DefaultLogoutRedirectURI,
 				policy.PasswordCheckLifetime,
 				policy.ExternalLoginCheckLifetime,
 				policy.MFAInitSkipLifetime,

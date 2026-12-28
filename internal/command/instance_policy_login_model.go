@@ -72,6 +72,7 @@ func (wm *InstanceLoginPolicyWriteModel) NewChangedEvent(
 	disableLoginWithPhone bool,
 	passwordlessType domain.PasswordlessType,
 	defaultRedirectURI string,
+	defaultLogoutRedirectURI string,
 	passwordCheckLifetime,
 	externalLoginCheckLifetime,
 	mfaInitSkipLifetime,
@@ -109,6 +110,9 @@ func (wm *InstanceLoginPolicyWriteModel) NewChangedEvent(
 	}
 	if wm.DefaultRedirectURI != defaultRedirectURI {
 		changes = append(changes, policy.ChangeDefaultRedirectURI(defaultRedirectURI))
+	}
+	if wm.DefaultLogoutRedirectURI != defaultLogoutRedirectURI {
+		changes = append(changes, policy.ChangeDefaultLogoutRedirectURI(defaultLogoutRedirectURI))
 	}
 	if wm.PasswordCheckLifetime != passwordCheckLifetime {
 		changes = append(changes, policy.ChangePasswordCheckLifetime(passwordCheckLifetime))

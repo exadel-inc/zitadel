@@ -1927,6 +1927,8 @@
       "ALLOWDOMAINDISCOVERY_DESC": "Ha ezt az opciót választod, egy ismeretlen felhasználónév bemeneti utótagja (@domain.com) a bejelentkezési képernyőn összepárosítható a szervezet domainjeivel, és sikeres egyezés esetén átirányít a regisztrációra az adott szervezetnél.",
       "DEFAULTREDIRECTURI": "Alapértelmezett átirányítási URI",
       "DEFAULTREDIRECTURI_DESC": "Meghatározza, hová lesz a felhasználó átirányítva, ha a bejelentkezés alkalmazás kontextus nélkül indul (pl. e-mailből)",
+      "DEFAULTLOGOUTREDIRECTURI": "Default Logout Redirect URI",
+      "DEFAULTLOGOUTREDIRECTURI_DESC": "Defines where the user will be redirected to after logging out if the application did not request a specific post logout redirect URI",
       "ERRORMSGPOPUP": "Hiba megjelenítése párbeszédablakban",
       "DISABLEWATERMARK": "Vízjel elrejtése",
       "DISABLEWATERMARK_DESC": "A Zitadel által működtetett vízjel elrejtése a bejelentkezési felületen"

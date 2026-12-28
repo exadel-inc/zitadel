@@ -35,6 +35,21 @@ func TestCommandSide_ChangeDefaultLoginPolicy(t *testing.T) {
 		res    res
 	}{
 		{
+			name: "invalid default logout redirect uri, invalid argument error",
+			fields: fields{
+				eventstore: eventstoreExpect(t),
+			},
+			args: args{
+				ctx: context.Background(),
+				policy: &ChangeLoginPolicy{
+					DefaultLogoutRedirectURI: "invalid",
+				},
+			},
+			res: res{
+				err: zerrors.IsErrorInvalidArgument,
+			},
+		},
+		{
 			name: "loginpolicy not existing, not found error",
 			fields: fields{
 				eventstore: eventstoreExpect(
@@ -74,6 +89,7 @@ func TestCommandSide_ChangeDefaultLoginPolicy(t *testing.T) {
 								true,
 								domain.PasswordlessTypeAllowed,
 								"https://example.com/redirect",
+								"",
 								time.Hour*1,
 								time.Hour*2,
 								time.Hour*3,
@@ -132,6 +148,7 @@ func TestCommandSide_ChangeDefaultLoginPolicy(t *testing.T) {
 								true,
 								domain.PasswordlessTypeAllowed,
 								"https://example.com/redirect",
+								"",
 								time.Hour*1,
 								time.Hour*2,
 								time.Hour*3,
@@ -154,6 +171,7 @@ func TestCommandSide_ChangeDefaultLoginPolicy(t *testing.T) {
 							false,
 							domain.PasswordlessTypeNotAllowed,
 							"",
+							"https://example.com/logged-out",
 							time.Hour*10,
 							time.Hour*20,
 							time.Hour*30,
@@ -177,6 +195,7 @@ func TestCommandSide_ChangeDefaultLoginPolicy(t *testing.T) {
 					DisableLoginWithPhone:      false,
 					PasswordlessType:           domain.PasswordlessTypeNotAllowed,
 					DefaultRedirectURI:         "",
+					DefaultLogoutRedirectURI:   "https://example.com/logged-out",
 					PasswordCheckLifetime:      time.Hour * 10,
 					ExternalLoginCheckLifetime: time.Hour * 20,
 					MFAInitSkipLifetime:        time.Hour * 30,
@@ -282,6 +301,7 @@ func TestCommandSide_AddIDPProviderDefaultLoginPolicy(t *testing.T) {
 								true,
 								domain.PasswordlessTypeAllowed,
 								"",
+								"",
 								time.Hour*1,
 								time.Hour*2,
 								time.Hour*3,
@@ -323,6 +343,7 @@ func TestCommandSide_AddIDPProviderDefaultLoginPolicy(t *testing.T) {
 								true,
 								true,
 								domain.PasswordlessTypeAllowed,
+								"",
 								"",
 								time.Hour*1,
 								time.Hour*2,
@@ -385,6 +406,7 @@ func TestCommandSide_AddIDPProviderDefaultLoginPolicy(t *testing.T) {
 								true,
 								true,
 								domain.PasswordlessTypeAllowed,
+								"",
 								"",
 								time.Hour*1,
 								time.Hour*2,
@@ -524,6 +546,7 @@ func TestCommandSide_RemoveIDPProviderDefaultLoginPolicy(t *testing.T) {
 								true,
 								domain.PasswordlessTypeAllowed,
 								"",
+								"",
 								time.Hour*1,
 								time.Hour*2,
 								time.Hour*3,
@@ -565,6 +588,7 @@ func TestCommandSide_RemoveIDPProviderDefaultLoginPolicy(t *testing.T) {
 								true,
 								true,
 								domain.PasswordlessTypeAllowed,
+								"",
 								"",
 								time.Hour*1,
 								time.Hour*2,
@@ -621,6 +645,7 @@ func TestCommandSide_RemoveIDPProviderDefaultLoginPolicy(t *testing.T) {
 								true,
 								domain.PasswordlessTypeAllowed,
 								"",
+								"",
 								time.Hour*1,
 								time.Hour*2,
 								time.Hour*3,
@@ -676,6 +701,7 @@ func TestCommandSide_RemoveIDPProviderDefaultLoginPolicy(t *testing.T) {
 								true,
 								true,
 								domain.PasswordlessTypeAllowed,
+								"",
 								"",
 								time.Hour*1,
 								time.Hour*2,
@@ -1406,7 +1432,7 @@ func TestCommandSide_RemoveMultiFactorDefaultLoginPolicy(t *testing.T) {
 func newDefaultLoginPolicyChangedEvent(ctx context.Context, allowRegister, allowUsernamePassword, allowExternalIDP, forceMFA, forceMFALocalOnly,
 	hidePasswordReset, ignoreUnknownUsernames, allowDomainDiscovery, disableLoginWithEmail, disableLoginWithPhone bool,
 	passwordlessType domain.PasswordlessType,
-	redirectURI string,
+	redirectURI, logoutRedirectURI string,
 	passwordLifetime, externalLoginLifetime, mfaInitSkipLifetime, secondFactorLifetime, multiFactorLifetime time.Duration) *instance.LoginPolicyChangedEvent {
 	event, _ := instance.NewLoginPolicyChangedEvent(ctx,
 		&instance.NewAggregate("INSTANCE").Aggregate,
@@ -1423,6 +1449,7 @@ func newDefaultLoginPolicyChangedEvent(ctx context.Context, allowRegister, allow
 			policy.ChangeDisableLoginWithPhone(disableLoginWithPhone),
 			policy.ChangePasswordlessType(passwordlessType),
 			policy.ChangeDefaultRedirectURI(redirectURI),
+			policy.ChangeDefaultLogoutRedirectURI(logoutRedirectURI),
 			policy.ChangePasswordCheckLifetime(passwordLifetime),
 			policy.ChangeExternalLoginCheckLifetime(externalLoginLifetime),
 			policy.ChangeMFAInitSkipLifetime(mfaInitSkipLifetime),

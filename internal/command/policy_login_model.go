@@ -23,6 +23,7 @@ type LoginPolicyWriteModel struct {
 	DisableLoginWithPhone      bool
 	PasswordlessType           domain.PasswordlessType
 	DefaultRedirectURI         string
+	DefaultLogoutRedirectURI   string
 	PasswordCheckLifetime      time.Duration
 	ExternalLoginCheckLifetime time.Duration
 	MFAInitSkipLifetime        time.Duration
@@ -47,6 +48,7 @@ func (wm *LoginPolicyWriteModel) Reduce() error {
 			wm.DisableLoginWithEmail = e.DisableLoginWithEmail
 			wm.DisableLoginWithPhone = e.DisableLoginWithPhone
 			wm.DefaultRedirectURI = e.DefaultRedirectURI
+			wm.DefaultLogoutRedirectURI = e.DefaultLogoutRedirectURI
 			wm.PasswordCheckLifetime = e.PasswordCheckLifetime
 			wm.ExternalLoginCheckLifetime = e.ExternalLoginCheckLifetime
 			wm.MFAInitSkipLifetime = e.MFAInitSkipLifetime
@@ -83,6 +85,9 @@ func (wm *LoginPolicyWriteModel) Reduce() error {
 			}
 			if e.DefaultRedirectURI != nil {
 				wm.DefaultRedirectURI = *e.DefaultRedirectURI
+			}
+			if e.DefaultLogoutRedirectURI != nil {
+				wm.DefaultLogoutRedirectURI = *e.DefaultLogoutRedirectURI
 			}
 			if e.PasswordCheckLifetime != nil {
 				wm.PasswordCheckLifetime = *e.PasswordCheckLifetime

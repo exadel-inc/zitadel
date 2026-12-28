@@ -246,6 +246,9 @@ func (l loginSettings) SetSettingFields(value domain.LoginSettingsAttributes) da
 	if value.DefaultRedirectURI != nil {
 		changes = append(changes, l.SetDefaultRedirectURI(*value.DefaultRedirectURI))
 	}
+	if value.DefaultLogoutRedirectURI != nil {
+		changes = append(changes, l.SetDefaultLogoutRedirectURI(*value.DefaultLogoutRedirectURI))
+	}
 	if value.PasswordCheckLifetime != nil {
 		changes = append(changes, l.SetPasswordCheckLifetime(*value.PasswordCheckLifetime))
 	}
@@ -319,6 +322,10 @@ func (loginSettings) SetPasswordlessType(value domain.PasswordlessType) db_json.
 
 func (loginSettings) SetDefaultRedirectURI(value string) db_json.JsonUpdate {
 	return db_json.NewFieldChange([]string{"defaultRedirectUri"}, value)
+}
+
+func (loginSettings) SetDefaultLogoutRedirectURI(value string) db_json.JsonUpdate {
+	return db_json.NewFieldChange([]string{"defaultLogoutRedirectUri"}, value)
 }
 
 func (loginSettings) SetPasswordCheckLifetime(value time.Duration) db_json.JsonUpdate {

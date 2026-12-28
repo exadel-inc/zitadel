@@ -1924,6 +1924,8 @@
       "ALLOWDOMAINDISCOVERY_DESC": "Ist die Option gewählt, wird die Endung (@domain.com) eines unbekannten Benutzernamens im Login mit den Organisationsdomänen verglichen. Bei Übereinstimmung wird der Benutzer auf die Registrierung dieser Organisation weitergeleitet.",
       "DEFAULTREDIRECTURI": "Default Redirect URI",
       "DEFAULTREDIRECTURI_DESC": "Definiert, wohin der Benutzer umgeleitet wird, wenn die Anmeldung ohne App-Kontext gestartet wurde (z. B. von Mail)",
+      "DEFAULTLOGOUTREDIRECTURI": "Standard-Logout-Weiterleitungs-URI",
+      "DEFAULTLOGOUTREDIRECTURI_DESC": "Definiert, wohin der Benutzer nach dem Abmelden umgeleitet wird, wenn die Applikation keine spezifische Post-Logout-Weiterleitungs-URI angefordert hat",
       "ERRORMSGPOPUP": "Fehler als Dialog Fenster",
       "DISABLEWATERMARK": "Wasserzeichen ausblenden",
       "DISABLEWATERMARK_DESC": "Powered by Zitadel Wasserzeichen in der Login-Oberfläche ausblenden"

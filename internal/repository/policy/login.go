@@ -30,6 +30,7 @@ type LoginPolicyAddedEvent struct {
 	DisableLoginWithPhone      bool                    `json:"disableLoginWithPhone,omitempty"`
 	PasswordlessType           domain.PasswordlessType `json:"passwordlessType,omitempty"`
 	DefaultRedirectURI         string                  `json:"defaultRedirectURI,omitempty"`
+	DefaultLogoutRedirectURI   string                  `json:"defaultLogoutRedirectURI,omitempty"`
 	PasswordCheckLifetime      time.Duration           `json:"passwordCheckLifetime,omitempty"`
 	ExternalLoginCheckLifetime time.Duration           `json:"externalLoginCheckLifetime,omitempty"`
 	MFAInitSkipLifetime        time.Duration           `json:"mfaInitSkipLifetime,omitempty"`
@@ -58,7 +59,8 @@ func NewLoginPolicyAddedEvent(
 	disableLoginWithEmail,
 	disableLoginWithPhone bool,
 	passwordlessType domain.PasswordlessType,
-	defaultRedirectURI string,
+	defaultRedirectURI,
+	defaultLogoutRedirectURI string,
 	passwordCheckLifetime,
 	externalLoginCheckLifetime,
 	mfaInitSkipLifetime,
@@ -77,6 +79,7 @@ func NewLoginPolicyAddedEvent(
 		IgnoreUnknownUsernames:     ignoreUnknownUsernames,
 		AllowDomainDiscovery:       allowDomainDiscovery,
 		DefaultRedirectURI:         defaultRedirectURI,
+		DefaultLogoutRedirectURI:   defaultLogoutRedirectURI,
 		PasswordCheckLifetime:      passwordCheckLifetime,
 		ExternalLoginCheckLifetime: externalLoginCheckLifetime,
 		MFAInitSkipLifetime:        mfaInitSkipLifetime,
@@ -115,6 +118,7 @@ type LoginPolicyChangedEvent struct {
 	DisableLoginWithPhone      *bool                    `json:"disableLoginWithPhone,omitempty"`
 	PasswordlessType           *domain.PasswordlessType `json:"passwordlessType,omitempty"`
 	DefaultRedirectURI         *string                  `json:"defaultRedirectURI,omitempty"`
+	DefaultLogoutRedirectURI   *string                  `json:"defaultLogoutRedirectURI,omitempty"`
 	PasswordCheckLifetime      *time.Duration           `json:"passwordCheckLifetime,omitempty"`
 	ExternalLoginCheckLifetime *time.Duration           `json:"externalLoginCheckLifetime,omitempty"`
 	MFAInitSkipLifetime        *time.Duration           `json:"mfaInitSkipLifetime,omitempty"`
@@ -235,6 +239,12 @@ func ChangeAllowDomainDiscovery(allowDomainDiscovery bool) func(*LoginPolicyChan
 func ChangeDefaultRedirectURI(defaultRedirectURI string) func(*LoginPolicyChangedEvent) {
 	return func(e *LoginPolicyChangedEvent) {
 		e.DefaultRedirectURI = &defaultRedirectURI
+	}
+}
+
+func ChangeDefaultLogoutRedirectURI(defaultLogoutRedirectURI string) func(*LoginPolicyChangedEvent) {
+	return func(e *LoginPolicyChangedEvent) {
+		e.DefaultLogoutRedirectURI = &defaultLogoutRedirectURI
 	}
 }
 

@@ -448,6 +448,7 @@ func (s *Server) getLoginPolicy(ctx context.Context, orgID string, orgIDPs []str
 			HidePasswordReset:          queriedLogin.HidePasswordReset,
 			IgnoreUnknownUsernames:     queriedLogin.IgnoreUnknownUsernames,
 			DefaultRedirectUri:         queriedLogin.DefaultRedirectURI,
+			DefaultLogoutRedirectUri:   queriedLogin.DefaultLogoutRedirectURI,
 			PasswordCheckLifetime:      pwCheck,
 			ExternalLoginCheckLifetime: externalLogin,
 			MfaInitSkipLifetime:        mfaInitSkip,
