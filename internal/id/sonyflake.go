@@ -31,6 +31,13 @@ func (s *sonyflakeGenerator) Next() (string, error) {
 	return strconv.FormatUint(id, 10), nil
 }
 
+const (
+	// metadataWebhookMaxResponseSize is the maximum size of the metadata webhook response body.
+	metadataWebhookMaxResponseSize = 1 << 20 // 1 MiB
+	// metadataWebhookTimeout is the maximum duration of the metadata webhook request.
+	metadataWebhookTimeout = 10 * time.Second
+)
+
 var (
 	GeneratorConfig    *Config   = nil
 	sonyFlakeGenerator Generator = nil
@@ -190,7 +197,7 @@ func metadataWebhookID() (uint16, error) {
 		}
 	}
 
-	resp, err := (&http.Client{}).Do(req)
+	resp, err := (&http.Client{Timeout: metadataWebhookTimeout}).Do(req)
 	if err != nil {
 		return 0, err
 	}
@@ -200,9 +207,12 @@ func metadataWebhookID() (uint16, error) {
 	if resp.StatusCode >= 400 && resp.StatusCode < 600 {
 		return 0, fmt.Errorf("metadata endpoint returned an unsuccessful status code %d", resp.StatusCode)
 	}
-	body, err := io.ReadAll(resp.Body)
+	body, err := io.ReadAll(io.LimitReader(resp.Body, metadataWebhookMaxResponseSize+1))
 	if err != nil {
 		return 0, err
+	}
+	if len(body) > metadataWebhookMaxResponseSize {
+		return 0, fmt.Errorf("metadata endpoint response exceeds the maximum size of %d bytes", metadataWebhookMaxResponseSize)
 	}
 
 	data, err := extractMetadataResponse(webhook.JPath, body)
