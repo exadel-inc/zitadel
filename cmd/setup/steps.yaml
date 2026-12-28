@@ -157,6 +157,8 @@ FirstInstance:
       Machine:
         Username: # ZITADEL_FIRSTINSTANCE_ORG_MACHINE_MACHINE_USERNAME
         Name: # ZITADEL_FIRSTINSTANCE_ORG_MACHINE_MACHINE_NAME
+        # Type of the access tokens issued to the machine user: Bearer (opaque, default) or JWT
+        AccessTokenType: # ZITADEL_FIRSTINSTANCE_ORG_MACHINE_MACHINE_ACCESSTOKENTYPE
       MachineKey:
         # date format: 2023-01-01T00:00:00Z
         ExpirationDate: # ZITADEL_FIRSTINSTANCE_ORG_MACHINE_MACHINEKEY_EXPIRATIONDATE
