@@ -1,6 +1,6 @@
 ---
-title: Set up Entra ID as a SAML Service Provider in ZITADEL
-description: "Configure Entra ID as a SAML Service Provider in ZITADEL for secure authentication with custom attribute mapping"
+title: Configure Entra ID as a SAML Identity Provider in ZITADEL
+description: "Configure Entra ID as a SAML Identity Provider in ZITADEL for secure authentication with custom attribute mapping"
 sidebar_label: Entra ID SAML
 ---
 
@@ -72,21 +72,26 @@ Now we configure the identity provider on ZITADEL.
 ## Configure Basic SAML Configuration
 
 After you created the SAML provider in ZITADEL, you can copy the URLs you need to configure in your Entra ID application.
+In the details of the SAML provider you will find the following ZITADEL Service Provider URLs:
+
+- **ZITADEL Metadata URL**
+- **ZITADEL ACS Login Form URL** (for Login V1)
+- **ZITADEL Single Logout URL**
+- **ZITADEL ACS Intent API URL** (for Login V2 and programmatic SAML flows)
 
 ![](../../../../public/img/guides/zitadel_azure_saml_provider_urls.png)
 
 1. Go to Microsoft Entra > Manage > Single sign-on
 2. Edit the "Basic SAML Configuration"
 3. **Identifier (Entity ID)**: Paste the *ZITADEL Metadata URL*.
-4. **Reply URL (Assertion Consumer Service URL)**: Paste the *ZITADEL ACS Login Form URL*
-5. **Sign on URL**: Paste the *ZITADEL ACS Login Form URL*
+4. **Reply URL (Assertion Consumer Service URL)**: Paste the *ZITADEL ACS Intent API URL*
+5. **Sign on URL**: Leave empty, so users start the sign-in at ZITADEL
 6. **Logout URL**: Paste the *ZITADEL Single Logout URL*
 7. Optionally, you can enable the "Federated Logout", which will log out the user from Entra ID once they terminate their session in ZITADEL using the OIDC End Session Endpoint.
 8. Click Save
 
 <Callout>
-You can ignore the ZITADEL ACS Intent API URL for now.
-This is relevant if you want to [programmatically sign users in at ZITADEL via a SAML Service Provider](/guides/integrate/login-ui/external-login).
+If you still use the Login V1, paste the *ZITADEL ACS Login Form URL* as **Reply URL (Assertion Consumer Service URL)** instead of the *ZITADEL ACS Intent API URL*.
 </Callout>
 
 ![](../../../../public/img/guides/azure_saml_overview2.png)
@@ -121,7 +126,173 @@ Click **Microsoft Entra**
 
 ![](../../../../public/img/guides/microsoft_login.png)
 
-### Add Action to map user attributes
+## Add Action to map user attributes
+
+### Required for Login V2
+
+The creation of users in ZITADEL will fail if the required fields to create a user are not set.
+
+**Actions V2** can be used to map the SAML attributes (claims) returned by Entra ID to the required fields in ZITADEL.
+See the [Actions V2 Response Manipulation](/guides/integrate/actions/testing-response-manipulation)
+guide for more information on setting up a Target and an Execution. In short,
+
+* Create an Actions V2 Target of type `REST Call`
+* Create an Execution of type `Response` on the method `/zitadel.user.v2.UserService/RetrieveIdentityProviderIntent`
+
+The following minimal example modifies the response of `/zitadel.user.v2.UserService/RetrieveIdentityProviderIntent` to set the required fields
+for user creation. It uses the default claims Entra ID sends in the "Attributes & Claims" section of the enterprise application.
+Adjust the attribute names if you changed the claims.
+
+``` go
+package main
+
+import (
+	"encoding/json"
+	"io"
+	"log"
+	"net/http"
+
+	"github.com/muhlemmer/gu"
+	"github.com/zitadel/zitadel-go/v3/pkg/client/zitadel/user/v2"
+	"google.golang.org/protobuf/encoding/protojson"
+)
+
+type contextResponse struct {
+	Request  *retrieveIdentityProviderIntentRequestWrapper  `json:"request"`
+	Response *retrieveIdentityProviderIntentResponseWrapper `json:"response"`
+}
+
+// retrieveIdentityProviderIntentRequestWrapper necessary to marshal and unmarshal the JSON into the proto message correctly
+type retrieveIdentityProviderIntentRequestWrapper struct {
+	user.RetrieveIdentityProviderIntentRequest
+}
+
+func (r *retrieveIdentityProviderIntentRequestWrapper) MarshalJSON() ([]byte, error) {
+	return protojson.Marshal(r)
+}
+
+func (r *retrieveIdentityProviderIntentRequestWrapper) UnmarshalJSON(data []byte) error {
+	return protojson.Unmarshal(data, r)
+}
+
+// retrieveIdentityProviderIntentResponseWrapper necessary to marshal and unmarshal the JSON into the proto message correctly
+type retrieveIdentityProviderIntentResponseWrapper struct {
+	user.RetrieveIdentityProviderIntentResponse
+}
+
+func (r *retrieveIdentityProviderIntentResponseWrapper) MarshalJSON() ([]byte, error) {
+	return protojson.Marshal(r)
+}
+
+func (r *retrieveIdentityProviderIntentResponseWrapper) UnmarshalJSON(data []byte) error {
+	return protojson.Unmarshal(data, r)
+}
+
+// call HandleFunc to read the response body, manipulate the content and return the response
+func call(w http.ResponseWriter, req *http.Request) {
+	// read the body content
+	sentBody, err := io.ReadAll(req.Body)
+	if err != nil {
+		http.Error(w, "error", http.StatusInternalServerError)
+		return
+	}
+	defer req.Body.Close()
+
+	// read the response into the expected structure
+	request := new(contextResponse)
+	if err := json.Unmarshal(sentBody, request); err != nil {
+		http.Error(w, "error", http.StatusInternalServerError)
+		return
+	}
+
+	// manipulate the received response to send back as response
+	resp := request.Response
+	if err = manipulateResponse(resp); err != nil {
+		http.Error(w, "error modifying response", http.StatusInternalServerError)
+		return
+	}
+
+	// marshal the response into json
+	data, err := json.Marshal(resp)
+	if err != nil {
+		http.Error(w, "error marshaling response", http.StatusInternalServerError)
+		return
+	}
+
+	// return the manipulated response
+	w.Write(data)
+}
+
+// rawInformation contains the default claims sent by Entra ID
+type rawInformation struct {
+	Attributes struct {
+		Email       []string `json:"http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"`
+		GivenName   []string `json:"http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname"`
+		Surname     []string `json:"http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname"`
+		Name        []string `json:"http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"`
+		DisplayName []string `json:"http://schemas.microsoft.com/identity/claims/displayname"`
+	} `json:"attributes"`
+	Id string `json:"id"`
+}
+
+func manipulateResponse(resp *retrieveIdentityProviderIntentResponseWrapper) error {
+	if resp == nil || resp.IdpInformation == nil || resp.IdpInformation.RawInformation == nil {
+		log.Println("missing IdP/User information in the IdP response")
+		return nil
+	}
+	// retrieve raw information from the IdP
+	rawInfoBytes, err := resp.IdpInformation.RawInformation.MarshalJSON()
+	if err != nil {
+		return err
+	}
+	var rawInfo rawInformation
+	if err = json.Unmarshal(rawInfoBytes, &rawInfo); err != nil {
+		return err
+	}
+
+	attrs := rawInfo.Attributes
+	if len(attrs.Email) == 0 || len(attrs.GivenName) == 0 || len(attrs.Surname) == 0 || len(attrs.Name) == 0 {
+		log.Println("missing required attributes in the IdP response")
+		return nil
+	}
+
+	// to create a new user.
+	if resp.AddHumanUser != nil {
+		// set the required fields to create a new user in ZITADEL based on the information returned by Entra ID
+		resp.IdpInformation.UserName = attrs.Name[0]
+
+		profile := &user.SetHumanProfile{
+			GivenName:  attrs.GivenName[0],
+			FamilyName: attrs.Surname[0],
+		}
+		if len(attrs.DisplayName) > 0 {
+			profile.DisplayName = gu.Ptr(attrs.DisplayName[0])
+		}
+		resp.AddHumanUser.Profile = profile
+		resp.AddHumanUser.Email = &user.SetHumanEmail{
+			Email:        attrs.Email[0],
+			Verification: &user.SetHumanEmail_IsVerified{IsVerified: true},
+		}
+		resp.AddHumanUser.Username = gu.Ptr(attrs.Name[0])
+		resp.AddHumanUser.IdpLinks = []*user.IDPLink{
+			{
+				UserName: attrs.Name[0],
+			},
+		}
+	}
+	return nil
+}
+
+func main() {
+	// handle the HTTP call under "/call"
+	http.HandleFunc("/call", call)
+
+	// start an HTTP server with the before defined function to handle the endpoint under "http://localhost:8090"
+	http.ListenAndServe(":8090", nil)
+}
+```
+
+### Optional for Login V1 (using Actions V1)
 
 <PrefillAction components={props.components}  fields="username, firstname, lastname, displayname, email and email verified" provider="Entra"/>
 
