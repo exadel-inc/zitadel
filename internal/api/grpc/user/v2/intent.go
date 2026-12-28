@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"time"
 
 	"connectrpc.com/connect"
@@ -205,8 +206,12 @@ func (s *Server) RetrieveIdentityProviderIntent(ctx context.Context, req *connec
 		return nil, err
 	}
 	if idpIntent.UserId == "" {
-		idpIntent.AddHumanUser = idpUserToAddHumanUser(idpUser, idpIntent.IdpInformation.IdpId) //nolint:staticcheck
-		idpIntent.UserAction = idpUserToCreateUser(idpUser, idpIntent.IdpInformation.IdpId)
+		mustBeDomain, err := s.idpOrgUserLoginMustBeDomain(ctx, idpIntent.IdpInformation.IdpId)
+		if err != nil {
+			return nil, err
+		}
+		idpIntent.AddHumanUser = idpUserToAddHumanUser(idpUser, idpIntent.IdpInformation.IdpId, mustBeDomain) //nolint:staticcheck
+		idpIntent.UserAction = idpUserToCreateUser(idpUser, idpIntent.IdpInformation.IdpId, mustBeDomain)
 	} else {
 		idpIntent.UpdateHumanUser = idpUserToUpdateHumanUser(intent.UserID, idpUser) //nolint:staticcheck
 		idpIntent.UserAction = idpUserToUpdateUser(intent.UserID, idpUser)
@@ -348,7 +353,38 @@ func (s *Server) checkIntentToken(token string, intentID string) error {
 	return crypto.CheckToken(s.idpAlg, token, intentID)
 }
 
-func idpUserToAddHumanUser(idpUser idp.User, idpID string) *user.AddHumanUserRequest {
+// idpOrgUserLoginMustBeDomain returns whether the organization owning the IdP requires the
+// organization domain as suffix of the login names.
+// The organization of the user to be created is only known for organization IdPs.
+func (s *Server) idpOrgUserLoginMustBeDomain(ctx context.Context, idpID string) (bool, error) {
+	idpTemplate, err := s.query.IDPTemplateByID(ctx, false, idpID, false, nil)
+	if err != nil {
+		return false, err
+	}
+	if idpTemplate.OwnerType != domain.IdentityProviderTypeOrg {
+		return false, nil
+	}
+	policy, err := s.query.DomainPolicyByOrg(ctx, false, idpTemplate.ResourceOwner, false)
+	if err != nil {
+		return false, err
+	}
+	return policy.UserLoginMustBeDomain, nil
+}
+
+// idpUsername returns the username for a new user created from the IdP user.
+// If the organization domain is added as suffix to the login names,
+// a domain part of the preferred username is removed to prevent a duplicated suffix (like v1 login).
+func idpUsername(idpUser idp.User, mustBeDomain bool) string {
+	username := idpUser.GetPreferredUsername()
+	if mustBeDomain {
+		if index := strings.LastIndex(username, "@"); index > 1 {
+			username = username[:index]
+		}
+	}
+	return username
+}
+
+func idpUserToAddHumanUser(idpUser idp.User, idpID string, mustBeDomain bool) *user.AddHumanUserRequest {
 	addHumanUser := &user.AddHumanUserRequest{
 		Profile: &user.SetHumanProfile{
 			GivenName:  idpUser.GetFirstName(),
@@ -367,7 +403,7 @@ func idpUserToAddHumanUser(idpUser idp.User, idpID string) *user.AddHumanUserReq
 			},
 		},
 	}
-	if username := idpUser.GetPreferredUsername(); username != "" {
+	if username := idpUsername(idpUser, mustBeDomain); username != "" {
 		addHumanUser.Username = &username
 	}
 	if nickName := idpUser.GetNickname(); nickName != "" {
@@ -435,7 +471,7 @@ func idpUserToUpdateHumanUser(userID string, idpUser idp.User) *user.UpdateHuman
 	return updateHumanUser
 }
 
-func idpUserToCreateUser(idpUser idp.User, idpID string) *user.RetrieveIdentityProviderIntentResponse_CreateUser {
+func idpUserToCreateUser(idpUser idp.User, idpID string, mustBeDomain bool) *user.RetrieveIdentityProviderIntentResponse_CreateUser {
 	createUser := &user.CreateUserRequest{
 		UserType: &user.CreateUserRequest_Human_{
 			Human: &user.CreateUserRequest_Human{
@@ -457,7 +493,7 @@ func idpUserToCreateUser(idpUser idp.User, idpID string) *user.RetrieveIdentityP
 			},
 		},
 	}
-	if username := idpUser.GetPreferredUsername(); username != "" {
+	if username := idpUsername(idpUser, mustBeDomain); username != "" {
 		createUser.Username = &username
 	}
 	if nickName := idpUser.GetNickname(); nickName != "" {

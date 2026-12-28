@@ -15,6 +15,7 @@ import (
 	"github.com/zitadel/zitadel/internal/crypto"
 	"github.com/zitadel/zitadel/internal/domain"
 	"github.com/zitadel/zitadel/internal/eventstore"
+	"github.com/zitadel/zitadel/internal/idp/providers/ldap"
 	"github.com/zitadel/zitadel/internal/zerrors"
 	object_pb "github.com/zitadel/zitadel/pkg/grpc/object/v2"
 	"github.com/zitadel/zitadel/pkg/grpc/user/v2"
@@ -322,6 +323,47 @@ func Test_idpIntentToIDPIntentPb(t *testing.T) {
 			got, err := idpIntentToIDPIntentPb(tt.args.intent, tt.args.alg)
 			require.ErrorIs(t, err, tt.res.err)
 			assert.EqualExportedValues(t, tt.res.resp, got)
+		})
+	}
+}
+
+func Test_idpUserToCreateUser_username(t *testing.T) {
+	tests := []struct {
+		name              string
+		preferredUsername string
+		mustBeDomain      bool
+		want              string
+	}{
+		{
+			name:              "domain suffix kept",
+			preferredUsername: "first.last@example.com",
+			mustBeDomain:      false,
+			want:              "first.last@example.com",
+		},
+		{
+			name:              "domain suffix removed when login must be domain",
+			preferredUsername: "first.last@example.com",
+			mustBeDomain:      true,
+			want:              "first.last",
+		},
+		{
+			name:              "no domain suffix, login must be domain",
+			preferredUsername: "first.last",
+			mustBeDomain:      true,
+			want:              "first.last",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			idpUser := &ldap.User{ID: "idpUserID", PreferredUsername: tt.preferredUsername}
+
+			addHumanUser := idpUserToAddHumanUser(idpUser, "idpID", tt.mustBeDomain)
+			assert.Equal(t, tt.want, addHumanUser.GetUsername())
+			assert.Equal(t, tt.preferredUsername, addHumanUser.GetIdpLinks()[0].GetUserName())
+
+			createUser := idpUserToCreateUser(idpUser, "idpID", tt.mustBeDomain).CreateUser
+			assert.Equal(t, tt.want, createUser.GetUsername())
+			assert.Equal(t, tt.preferredUsername, createUser.GetHuman().GetIdpLinks()[0].GetUserName())
 		})
 	}
 }
