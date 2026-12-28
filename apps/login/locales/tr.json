@@ -431,6 +431,8 @@
       "couldNotResendEmail": "E-posta yeniden gönderilemedi",
       "couldNotVerifyUser": "Kullanıcı doğrulanamadı",
       "couldNotVerifyInvite": "Davet doğrulanamadı",
+      "inviteCodeInvalid": "Davet kodu geçersiz",
+      "inviteCodeExpired": "Davet kodunun süresi doldu. Lütfen yeni bir kod isteyin.",
       "couldNotVerifyEmail": "E-posta doğrulanamadı",
       "couldNotVerify": "Doğrulanamadı",
       "couldNotLoadUser": "Kullanıcı yüklenemedi",

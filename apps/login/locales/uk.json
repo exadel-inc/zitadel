@@ -431,6 +431,8 @@
       "couldNotResendEmail": "Не вдалося повторно надіслати електронний лист",
       "couldNotVerifyUser": "Не вдалося підтвердити користувача",
       "couldNotVerifyInvite": "Не вдалося підтвердити запрошення",
+      "inviteCodeInvalid": "Код запрошення недійсний",
+      "inviteCodeExpired": "Термін дії коду запрошення минув. Запросіть новий.",
       "couldNotVerifyEmail": "Не вдалося підтвердити електронну пошту",
       "couldNotVerify": "Не вдалося підтвердити",
       "couldNotLoadUser": "Не вдалося завантажити користувача",

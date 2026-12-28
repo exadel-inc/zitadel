@@ -424,6 +424,8 @@
       "couldNotResendEmail": "メールを再送信できませんでした",
       "couldNotVerifyUser": "ユーザーを確認できませんでした",
       "couldNotVerifyInvite": "招待を確認できませんでした",
+      "inviteCodeInvalid": "招待コードが無効です",
+      "inviteCodeExpired": "招待コードの有効期限が切れています。新しいコードをリクエストしてください。",
       "couldNotVerifyEmail": "メールアドレスを確認できませんでした",
       "couldNotVerify": "確認できませんでした",
       "couldNotLoadUser": "ユーザーを読み込めませんでした",

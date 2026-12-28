@@ -431,6 +431,8 @@
       "couldNotResendEmail": "Nem sikerült újraküldeni az e-mailt",
       "couldNotVerifyUser": "Nem sikerült ellenőrizni a felhasználót",
       "couldNotVerifyInvite": "Nem sikerült ellenőrizni a meghívást",
+      "inviteCodeInvalid": "A meghívókód érvénytelen",
+      "inviteCodeExpired": "A meghívókód lejárt. Kérj újat.",
       "couldNotVerifyEmail": "Nem sikerült ellenőrizni az e-mail címet",
       "couldNotVerify": "Nem sikerült ellenőrizni",
       "couldNotLoadUser": "Nem sikerült betölteni a felhasználót",

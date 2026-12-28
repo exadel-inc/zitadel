@@ -137,6 +137,9 @@ func (c *Commands) VerifyInviteCodeSetPassword(ctx context.Context, userID, code
 	if err != nil {
 		_, err = c.eventstore.Push(ctx, user.NewHumanInviteCheckFailedEvent(ctx, userAgg))
 		logging.WithFields("userID", userAgg.ID).OnError(err).Error("NewHumanInviteCheckFailedEvent push failed")
+		if crypto.IsCodeExpired(wm.InviteCodeCreationDate, wm.InviteCodeExpiry) {
+			return nil, zerrors.ThrowPreconditionFailed(err, "COMMAND-Wgn5q", "Errors.User.Code.Expired")
+		}
 		return nil, zerrors.ThrowInvalidArgument(err, "COMMAND-Wgn4q", "Errors.User.Code.Invalid")
 	}
 	commands := []eventstore.Command{
