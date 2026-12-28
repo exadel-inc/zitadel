@@ -533,6 +533,76 @@ func TestServer_ListOrganizationDomains(t *testing.T) {
 	}
 }
 
+func TestServer_ListOrganizations_MetadataFilter(t *testing.T) {
+	instance := integration.NewInstance(CTX)
+	iamOwnerCtx := instance.WithAuthorizationToken(CTX, integration.UserTypeIAMOwner)
+	client := instance.Client.OrgV2
+
+	orgs, _, _ := createOrgs(iamOwnerCtx, t, client, 2)
+	// orgs[0] has key and value, but on different entries
+	_, err := client.SetOrganizationMetadata(iamOwnerCtx, &org.SetOrganizationMetadataRequest{
+		OrganizationId: orgs[0].GetOrganizationId(),
+		Metadata: []*org.Metadata{
+			{Key: "key", Value: []byte("other")},
+			{Key: "other", Value: []byte("value")},
+		},
+	})
+	require.NoError(t, err)
+	_, err = client.SetOrganizationMetadata(iamOwnerCtx, &org.SetOrganizationMetadataRequest{
+		OrganizationId: orgs[1].GetOrganizationId(),
+		Metadata:       []*org.Metadata{{Key: "key", Value: []byte("value")}},
+	})
+	require.NoError(t, err)
+
+	keyFilter := &org.SearchQuery{Query: &org.SearchQuery_MetadataKeyFilter{
+		MetadataKeyFilter: &metadata.MetadataKeyFilter{Key: "key", Method: filter.TextFilterMethod_TEXT_FILTER_METHOD_EQUALS},
+	}}
+	valueFilter := &org.SearchQuery{Query: &org.SearchQuery_MetadataValueFilter{
+		MetadataValueFilter: &metadata.MetadataValueFilter{Value: []byte("value"), Method: filter.ByteFilterMethod_BYTE_FILTER_METHOD_EQUALS},
+	}}
+
+	tests := []struct {
+		name    string
+		query   []*org.SearchQuery
+		wantIDs []string
+	}{
+		{
+			name:    "metadata key",
+			query:   []*org.SearchQuery{keyFilter},
+			wantIDs: []string{orgs[0].GetOrganizationId(), orgs[1].GetOrganizationId()},
+		},
+		{
+			name:    "metadata value",
+			query:   []*org.SearchQuery{valueFilter},
+			wantIDs: []string{orgs[0].GetOrganizationId(), orgs[1].GetOrganizationId()},
+		},
+		{
+			name:    "metadata key and value on the same entry",
+			query:   []*org.SearchQuery{keyFilter, valueFilter},
+			wantIDs: []string{orgs[1].GetOrganizationId()},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			retryDuration, tick := integration.WaitForAndTickWithMaxDuration(CTX, time.Minute)
+			require.EventuallyWithT(t, func(ttt *assert.CollectT) {
+				got, err := client.ListOrganizations(iamOwnerCtx, &org.ListOrganizationsRequest{
+					Queries:       tt.query,
+					Query:         &object.ListQuery{Asc: true},
+					SortingColumn: org.OrganizationFieldName_ORGANIZATION_FIELD_NAME_CREATION_DATE,
+				})
+				require.NoError(ttt, err)
+				gotIDs := make([]string, len(got.GetResult()))
+				for i, o := range got.GetResult() {
+					gotIDs[i] = o.GetId()
+				}
+				assert.Equal(ttt, tt.wantIDs, gotIDs)
+				assert.Equal(ttt, uint64(len(tt.wantIDs)), got.GetDetails().GetTotalResult())
+			}, retryDuration, tick, "timeout waiting for expected organizations")
+		})
+	}
+}
+
 func TestServer_ListOrganizationMetadata(t *testing.T) {
 	orgs, _, _ := createOrgs(CTX, t, Client, 1)
 	orgId := orgs[0].OrganizationId

@@ -133,12 +133,32 @@ func listOrgRequestToModel(ctx context.Context, defaults systemdefaults.SystemDe
 }
 
 func orgQueriesToQuery(ctx context.Context, queries []*org.SearchQuery) (_ []query.SearchQuery, err error) {
-	q := make([]query.SearchQuery, len(queries))
-	for i, query := range queries {
-		q[i], err = orgQueryToQuery(ctx, query)
+	q := make([]query.SearchQuery, 0, len(queries))
+	// metadata filters are combined into one query, so they all match the same metadata entry
+	var metadataQueries []query.SearchQuery
+	for _, orgQuery := range queries {
+		var searchQuery query.SearchQuery
+		switch mq := orgQuery.GetQuery().(type) {
+		case *org.SearchQuery_MetadataKeyFilter:
+			searchQuery, err = query.NewOrgMetadataKeySearchQuery(mq.MetadataKeyFilter.GetKey(), filter.TextMethodPbToQuery(mq.MetadataKeyFilter.GetMethod()))
+			metadataQueries = append(metadataQueries, searchQuery)
+		case *org.SearchQuery_MetadataValueFilter:
+			searchQuery, err = query.NewOrgMetadataValueSearchQuery(mq.MetadataValueFilter.GetValue(), filter.ByteMethodPbToQuery(mq.MetadataValueFilter.GetMethod()))
+			metadataQueries = append(metadataQueries, searchQuery)
+		default:
+			searchQuery, err = orgQueryToQuery(ctx, orgQuery)
+			q = append(q, searchQuery)
+		}
 		if err != nil {
 			return nil, err
 		}
+	}
+	if len(metadataQueries) > 0 {
+		metadataQuery, err := query.NewOrgMetadataSearchQuery(metadataQueries...)
+		if err != nil {
+			return nil, err
+		}
+		q = append(q, metadataQuery)
 	}
 	return q, nil
 }

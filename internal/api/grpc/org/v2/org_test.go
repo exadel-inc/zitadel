@@ -1,17 +1,22 @@
 package org
 
 import (
+	"context"
 	"testing"
 	"time"
 
 	"connectrpc.com/connect"
 	"github.com/muhlemmer/gu"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/zitadel/zitadel/internal/command"
 	"github.com/zitadel/zitadel/internal/domain"
+	"github.com/zitadel/zitadel/internal/query"
 	"github.com/zitadel/zitadel/internal/zerrors"
+	filter_pb "github.com/zitadel/zitadel/pkg/grpc/filter/v2"
+	metadata_pb "github.com/zitadel/zitadel/pkg/grpc/metadata/v2"
 	"github.com/zitadel/zitadel/pkg/grpc/object/v2"
 	"github.com/zitadel/zitadel/pkg/grpc/org/v2"
 	"github.com/zitadel/zitadel/pkg/grpc/user/v2"
@@ -212,6 +217,53 @@ func Test_createdOrganizationToPb(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			got, err := createdOrganizationToPb(tt.args.createdOrg)
 			assert.ErrorIs(t, err, tt.wantErr)
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}
+
+func Test_orgQueriesToQuery(t *testing.T) {
+	keyQuery, err := query.NewOrgMetadataKeySearchQuery("key", query.TextEquals)
+	require.NoError(t, err)
+	valueQuery, err := query.NewOrgMetadataValueSearchQuery([]byte("value"), query.BytesEquals)
+	require.NoError(t, err)
+	nameQuery, err := query.NewOrgNameSearchQuery(query.TextEquals, "name")
+	require.NoError(t, err)
+	keyOnly, err := query.NewOrgMetadataSearchQuery(keyQuery)
+	require.NoError(t, err)
+	keyAndValue, err := query.NewOrgMetadataSearchQuery(keyQuery, valueQuery)
+	require.NoError(t, err)
+
+	keyFilter := &org.SearchQuery{Query: &org.SearchQuery_MetadataKeyFilter{
+		MetadataKeyFilter: &metadata_pb.MetadataKeyFilter{Key: "key", Method: filter_pb.TextFilterMethod_TEXT_FILTER_METHOD_EQUALS},
+	}}
+	valueFilter := &org.SearchQuery{Query: &org.SearchQuery_MetadataValueFilter{
+		MetadataValueFilter: &metadata_pb.MetadataValueFilter{Value: []byte("value"), Method: filter_pb.ByteFilterMethod_BYTE_FILTER_METHOD_EQUALS},
+	}}
+	nameFilter := &org.SearchQuery{Query: &org.SearchQuery_NameQuery{
+		NameQuery: &org.OrganizationNameQuery{Name: "name", Method: object.TextQueryMethod_TEXT_QUERY_METHOD_EQUALS},
+	}}
+
+	tests := []struct {
+		name    string
+		queries []*org.SearchQuery
+		want    []query.SearchQuery
+	}{
+		{
+			name:    "metadata key filter",
+			queries: []*org.SearchQuery{keyFilter},
+			want:    []query.SearchQuery{keyOnly},
+		},
+		{
+			name:    "metadata key and value filter on same entry",
+			queries: []*org.SearchQuery{keyFilter, nameFilter, valueFilter},
+			want:    []query.SearchQuery{nameQuery, keyAndValue},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := orgQueriesToQuery(context.Background(), tt.queries)
+			require.NoError(t, err)
 			assert.Equal(t, tt.want, got)
 		})
 	}

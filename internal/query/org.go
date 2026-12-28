@@ -342,6 +342,23 @@ func NewOrgVerifiedDomainSearchQuery(method TextComparison, value string) (Searc
 	)
 }
 
+// NewOrgMetadataSearchQuery filters organizations having a metadata entry matching all given metadata queries,
+// e.g. [NewOrgMetadataKeySearchQuery] and [NewOrgMetadataValueSearchQuery] are applied to the same entry.
+func NewOrgMetadataSearchQuery(metadataQueries ...SearchQuery) (SearchQuery, error) {
+	if len(metadataQueries) == 0 {
+		return nil, ErrNothingSelected
+	}
+	instanceQuery, err := NewColumnComparisonQuery(OrgMetadataInstanceIDCol, OrgColumnInstanceID, ColumnEquals)
+	if err != nil {
+		return nil, err
+	}
+	subSelect, err := NewSubSelect(OrgMetadataOrgIDCol, append([]SearchQuery{instanceQuery}, metadataQueries...))
+	if err != nil {
+		return nil, err
+	}
+	return NewListQuery(OrgColumnID, subSelect, ListIn)
+}
+
 func NewOrgNameSearchQuery(method TextComparison, value string) (SearchQuery, error) {
 	return NewTextQuery(OrgColumnName, value, method)
 }
