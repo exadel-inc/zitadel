@@ -917,6 +917,42 @@ func TestCommandSide_setupAdmins(t *testing.T) {
 			},
 		},
 		{
+			name: "human with encoded password hash and default password, hash used",
+			fields: fields{
+				eventstore: expectEventstore(
+					slices.Concat(
+						humanFilters("ORG")[:3], // no password complexity check, as no plain password is used
+						adminMemberFilters("ORG", "USER"),
+						[]expect{
+							expectPush(
+								func() []eventstore.Command {
+									events := humanEvents(context.Background(), "INSTANCE", "ORG", "USER")
+									events[0].(*user.HumanAddedEvent).AddPasswordData("$plain$x$hashed", false)
+									return events
+								}()...,
+							),
+						},
+					)...,
+				),
+				idGenerator:        id_mock.NewIDGeneratorExpectIDs(t, "USER"),
+				userPasswordHasher: mockPasswordHasher("x"),
+				roles:              validZitadelRoles(),
+			},
+			args: args{
+				ctx:         contextWithInstanceSetupInfo(context.Background(), "INSTANCE", "PROJECT", "console-id", "DOMAIN", language.Dutch),
+				instanceAgg: instance.NewAggregate("INSTANCE"),
+				orgAgg:      org.NewAggregate("ORG"),
+				human: func() *AddHuman {
+					human := instanceSetupHumanConfig()
+					human.EncodedPasswordHash = "$plain$x$hashed"
+					return human
+				}(),
+			},
+			res: res{
+				owner: "USER",
+			},
+		},
+		{
 			name: "machine, ok",
 			fields: fields{
 				eventstore: expectEventstore(
