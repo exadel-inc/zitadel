@@ -152,6 +152,65 @@ func Test_userNotifier_reduceNotificationRequested(t *testing.T) {
 			},
 		},
 		{
+			name: "unverified channel triggers user projection",
+			test: func(ctrl *gomock.Controller, queries *mock.MockQueries, commands *mock.MockCommands) (f fieldsWorker, a argsWorker, w wantWorker) {
+				givenTemplate := "{{.LogoURL}}"
+				w.message = &messages.Email{
+					Recipients:          []string{lastEmail},
+					Subject:             "Invitation to APP",
+					Content:             fmt.Sprintf("%s%s/%s/%s", eventOrigin, assetsPath, policyID, logoURL),
+					TriggeringEventType: user.HumanInviteCodeAddedType,
+				}
+				codeAlg, code := cryptoValue(t, ctrl, "testcode")
+				// the recipient may have just been changed, so the users projection must be up to date
+				queries.EXPECT().GetNotifyUserByID(gomock.Any(), true, userID).Return(&query.NotifyUser{
+					ID:                 userID,
+					ResourceOwner:      orgID,
+					LastEmail:          lastEmail,
+					PreferredLoginName: preferredLoginName,
+				}, nil)
+				expectTemplateQueries(queries, givenTemplate)
+				commands.EXPECT().InviteCodeSent(gomock.Any(), userID, orgID, senders.DeliveryInfo{ProviderID: "emailProviderID"}).Return(nil)
+				return fieldsWorker{
+						queries:  queries,
+						commands: commands,
+						es: eventstore.NewEventstore(&eventstore.Config{
+							Querier: es_repo_mock.NewRepo(t).MockQuerier,
+						}),
+						userDataCrypto: codeAlg,
+						now:            testNow,
+					},
+					argsWorker{
+						job: &river.Job[*notification.Request]{
+							JobRow: &rivertype.JobRow{
+								CreatedAt: time.Now(),
+							},
+							Args: &notification.Request{
+								Aggregate: &eventstore.Aggregate{
+									InstanceID:    instanceID,
+									ID:            userID,
+									ResourceOwner: orgID,
+								},
+								UserID:                        userID,
+								UserResourceOwner:             orgID,
+								TriggeredAtOrigin:             eventOrigin,
+								EventType:                     user.HumanInviteCodeAddedType,
+								MessageType:                   domain.InviteUserMessageType,
+								NotificationType:              domain.NotificationTypeEmail,
+								URLTemplate:                   fmt.Sprintf("%s/ui/login/user/invite?userID=%s&loginname={{.LoginName}}&code={{.Code}}&orgID=%s&authRequestID=%s", eventOrigin, userID, orgID, authRequestID),
+								CodeExpiry:                    1 * time.Hour,
+								Code:                          code,
+								UnverifiedNotificationChannel: true,
+								Args: &domain.NotificationArguments{
+									ApplicationName: "APP",
+								},
+							},
+						},
+					},
+					w
+			},
+		},
+		{
 			name: "send suppressed (email, reserved recipient domain)",
 			test: func(ctrl *gomock.Controller, queries *mock.MockQueries, commands *mock.MockCommands) (f fieldsWorker, a argsWorker, w wantWorker) {
 				// no message is expected, but the notification is set to sent and flagged
