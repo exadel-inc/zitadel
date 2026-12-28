@@ -175,6 +175,52 @@ func Test_prepareRoles(t *testing.T) {
 	}
 }
 
+func Test_newProjectRoles(t *testing.T) {
+	grants := []query.UserGrant{
+		{ProjectID: "projectA", Roles: []string{"admin", "user"}, ResourceOwner: "org1", OrgPrimaryDomain: "org1.com"},
+		{ProjectID: "projectB", Roles: []string{"admin", "other"}, ResourceOwner: "org1", OrgPrimaryDomain: "org1.com"},
+	}
+	org := map[string]string{"org1": "org1.com"}
+	tests := []struct {
+		name                 string
+		requestedRoles       []string
+		projectRoleAssertion bool
+		want                 map[string]projectRoles
+	}{
+		{
+			name: "no requested roles",
+			want: map[string]projectRoles{
+				"projectA": {"admin": org, "user": org},
+				"projectB": {"admin": org, "other": org},
+			},
+		},
+		{
+			name:           "requested roles filter all projects",
+			requestedRoles: []string{"admin"},
+			want: map[string]projectRoles{
+				"projectA": {"admin": org},
+				"projectB": {"admin": org},
+			},
+		},
+		{
+			name:                 "project role assertion, requested roles only filter current project",
+			requestedRoles:       []string{"admin"},
+			projectRoleAssertion: true,
+			want: map[string]projectRoles{
+				"projectA": {"admin": org},
+				"projectB": {"admin": org, "other": org},
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got := newProjectRoles("projectA", grants, tt.requestedRoles, tt.projectRoleAssertion)
+			assert.Equal(t, tt.want, got.projects)
+			assert.Equal(t, "projectA", got.requestProjectID)
+		})
+	}
+}
+
 func Test_userInfoToOIDC(t *testing.T) {
 	metadata := []query.UserMetadata{
 		{

@@ -94,14 +94,6 @@ func (o *OPStorage) GetPrivateClaimsFromScopes(context.Context, string, string, 
 	panic(o.panicErr("GetPrivateClaimsFromScopes"))
 }
 
-func checkGrantedRoles(roles *projectsRoles, grant query.UserGrant, requestedRole string, isRequested bool) {
-	for _, grantedRole := range grant.Roles {
-		if requestedRole == grantedRole {
-			roles.Add(grant.ProjectID, grantedRole, grant.ResourceOwner, grant.OrgPrimaryDomain, isRequested)
-		}
-	}
-}
-
 // projectsRoles contains all projects with all their roles for a user
 type projectsRoles struct {
 	// key is projectID
@@ -110,21 +102,19 @@ type projectsRoles struct {
 	requestProjectID string
 }
 
-func newProjectRoles(projectID string, grants []query.UserGrant, requestedRoles []string) *projectsRoles {
+// newProjectRoles converts the grants into roles.
+// If specific roles were requested, only those are returned.
+// When projectRoleAssertion is set, the requested roles may have been added implicitly
+// for the roles of the project (projectID), so they only restrict the grants of that project.
+func newProjectRoles(projectID string, grants []query.UserGrant, requestedRoles []string, projectRoleAssertion bool) *projectsRoles {
 	roles := new(projectsRoles)
-	// if specific roles where requested, check if they are granted and append them in the roles list
-	if len(requestedRoles) > 0 {
-		for _, requestedRole := range requestedRoles {
-			for _, grant := range grants {
-				checkGrantedRoles(roles, grant, requestedRole, grant.ProjectID == projectID)
-			}
-		}
-		return roles
-	}
-	// no specific roles were requested, so convert any grants into roles
 	for _, grant := range grants {
+		isRequested := grant.ProjectID == projectID
 		for _, role := range grant.Roles {
-			roles.Add(grant.ProjectID, role, grant.ResourceOwner, grant.OrgPrimaryDomain, grant.ProjectID == projectID)
+			if len(requestedRoles) > 0 && (isRequested || !projectRoleAssertion) && !slices.Contains(requestedRoles, role) {
+				continue
+			}
+			roles.Add(grant.ProjectID, role, grant.ResourceOwner, grant.OrgPrimaryDomain, isRequested)
 		}
 	}
 	return roles
