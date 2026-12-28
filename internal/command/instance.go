@@ -663,6 +663,10 @@ func setupAdmins(commands *Commands,
 		}
 		owner = humanUserID
 		human.ID = humanUserID
+		// A provided encoded password hash takes precedence over the (default) plain password of the setup config.
+		if human.EncodedPasswordHash != "" {
+			human.Password = ""
+		}
 
 		*validations = append(*validations,
 			// We no longer send an init mail anymore even if no auth method is set.
