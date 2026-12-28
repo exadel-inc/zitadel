@@ -11,7 +11,7 @@ vi.mock("@/lib/server/service-url", () => ({
 }));
 
 vi.mock("@/lib/server/zitadel", () => ({
-  addHumanUser: vi.fn(),
+  createHumanUser: vi.fn(),
   addIDPLink: vi.fn(),
   getLoginSettings: vi.fn(),
   getUserByID: vi.fn(),
@@ -65,7 +65,7 @@ describe("registerUserAndLinkToIDP", () => {
 
     const { headers } = await import("next/headers");
     const { getServiceConfig } = await import("@/lib/server/service-url");
-    const { addHumanUser, addIDPLink, getLoginSettings, listAuthenticationMethodTypes } =
+    const { createHumanUser, addIDPLink, getLoginSettings, listAuthenticationMethodTypes } =
       await import("@/lib/server/zitadel");
     const { createSessionForIdpAndUpdateCookie } = await import("@/lib/server/session-cookie");
     const { completeFlowOrGetUrl } = await import("@/lib/actions/flow");
@@ -74,7 +74,7 @@ describe("registerUserAndLinkToIDP", () => {
     vi.mocked(headers).mockResolvedValue({} as any);
     vi.mocked(getServiceConfig).mockReturnValue({ serviceConfig: { baseUrl: "https://api.example.com" } } as any);
     vi.mocked(getLoginSettings).mockResolvedValue({ allowRegister: true } as any);
-    vi.mocked(addHumanUser).mockResolvedValue({ userId: "user123" } as any);
+    vi.mocked(createHumanUser).mockResolvedValue({ id: "user123" } as any);
     vi.mocked(addIDPLink).mockResolvedValue({} as any);
     vi.mocked(createSessionForIdpAndUpdateCookie).mockResolvedValue({
       id: "session123",
@@ -96,34 +96,34 @@ describe("registerUserAndLinkToIDP", () => {
     ["a proof of a linking flow", () => createIdpFlowProof("fp123", "session123")],
     ["a garbage value", () => "not-a-proof"],
   ])("should reject %s without creating a user", async (_name, makeFlowFingerprint) => {
-    const { addHumanUser, addIDPLink } = await import("@/lib/server/zitadel");
+    const { createHumanUser, addIDPLink } = await import("@/lib/server/zitadel");
     const { createSessionForIdpAndUpdateCookie } = await import("@/lib/server/session-cookie");
 
     const result = await registerUserAndLinkToIDP({ ...command, flowFingerprint: makeFlowFingerprint() });
 
     expect(result).toEqual({ error: "errors.sessionMismatch" });
-    expect(addHumanUser).not.toHaveBeenCalled();
+    expect(createHumanUser).not.toHaveBeenCalled();
     expect(addIDPLink).not.toHaveBeenCalled();
     expect(createSessionForIdpAndUpdateCookie).not.toHaveBeenCalled();
   });
 
   test("should reject a valid proof when the browser has no binding id cookie", async () => {
-    const { addHumanUser } = await import("@/lib/server/zitadel");
+    const { createHumanUser } = await import("@/lib/server/zitadel");
     const { getBindingIdCookie } = await import("@/lib/server/fingerprint");
     vi.mocked(getBindingIdCookie).mockResolvedValue(undefined);
 
     const result = await registerUserAndLinkToIDP({ ...command, flowFingerprint: createIdpFlowProof("fp123") });
 
     expect(result).toEqual({ error: "errors.sessionMismatch" });
-    expect(addHumanUser).not.toHaveBeenCalled();
+    expect(createHumanUser).not.toHaveBeenCalled();
   });
 
   test("should register and link the user when the proof matches this browser", async () => {
-    const { addHumanUser } = await import("@/lib/server/zitadel");
+    const { createHumanUser } = await import("@/lib/server/zitadel");
 
     const result = await registerUserAndLinkToIDP({ ...command, flowFingerprint: createIdpFlowProof("fp123") });
 
-    expect(addHumanUser).toHaveBeenCalled();
+    expect(createHumanUser).toHaveBeenCalled();
     expect(result).toEqual({ redirect: "https://app.example.com/success" });
   });
 });

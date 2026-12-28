@@ -2,7 +2,7 @@ import { registerUserAndLinkToIDP } from "@/lib/actions/register";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
 vi.mock("@/lib/server/zitadel", () => ({
-  addHumanUser: vi.fn(),
+  createHumanUser: vi.fn(),
   addIDPLink: vi.fn(),
   getLoginSettings: vi.fn(),
   getUserByID: vi.fn(),
@@ -68,7 +68,7 @@ describe("registerUserAndLinkToIDP", () => {
     cookieHelpers = vi.mocked(await import("@/lib/server/session-cookie"));
 
     zitadel.getLoginSettings.mockResolvedValue({ allowRegister: true });
-    zitadel.addHumanUser.mockResolvedValue({ userId: "new-user" });
+    zitadel.createHumanUser.mockResolvedValue({ id: "new-user" });
     zitadel.addIDPLink.mockResolvedValue({});
     cookieHelpers.createSessionForIdpAndUpdateCookie.mockResolvedValue(undefined);
   });
@@ -110,7 +110,7 @@ describe("registerUserAndLinkToIDP", () => {
     const res = await registerUserAndLinkToIDP(command);
 
     expect(res).toEqual({ error: "errors.couldNotLinkIDP" });
-    expect(zitadel.addHumanUser).not.toHaveBeenCalled();
+    expect(zitadel.createHumanUser).not.toHaveBeenCalled();
     expect(zitadel.addIDPLink).not.toHaveBeenCalled();
   });
 });

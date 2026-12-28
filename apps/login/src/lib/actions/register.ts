@@ -9,8 +9,8 @@ import { createSessionAndUpdateCookie, createSessionForIdpAndUpdateCookie } from
 import { setUserVerificationCheckCookie } from "@/lib/server/verification-check";
 import { checkEmailVerification, checkMFAFactors } from "@/lib/server/verify-helper";
 import {
-  addHumanUser,
   addIDPLink,
+  createHumanUser,
   getLoginSettings,
   getUserByID,
   listAuthenticationMethodTypes,
@@ -88,7 +88,7 @@ export async function registerUser(
     return { error: t("errors.localAuthenticationNotAllowed") };
   }
 
-  const addResponse = await addHumanUser({
+  const addResponse = await createHumanUser({
     serviceConfig,
     email: command.email,
     firstName: command.firstName,
@@ -105,7 +105,7 @@ export async function registerUser(
   }
 
   let checkPayload: any = {
-    user: { search: { case: "userId", value: addResponse.userId } },
+    user: { search: { case: "userId", value: addResponse.id } },
   };
 
   if (command.password) {
@@ -248,7 +248,7 @@ export async function registerUserAndLinkToIDP(
     return { error: t("errors.couldNotLinkIDP") };
   }
 
-  const addUserResponse = await addHumanUser({
+  const addUserResponse = await createHumanUser({
     serviceConfig,
     email: command.email,
     firstName: command.firstName,
@@ -263,7 +263,7 @@ export async function registerUserAndLinkToIDP(
       userId: idpInformation.userId,
       userName: idpInformation.userName || command.idpUserName,
     },
-    userId: addUserResponse.userId,
+    userId: addUserResponse.id,
   });
 
   if (!idpLink) {
@@ -272,7 +272,7 @@ export async function registerUserAndLinkToIDP(
 
   const session = await createSessionForIdpAndUpdateCookie({
     requestId: command.requestId,
-    userId: addUserResponse.userId, // the user we just created
+    userId: addUserResponse.id, // the user we just created
     idpIntent: command.idpIntent,
     lifetime: loginSettings?.externalLoginCheckLifetime,
   });
