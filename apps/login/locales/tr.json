@@ -1,7 +1,12 @@
 {
   "common": {
     "back": "Geri",
-    "title": "Zitadel ile Giriş"
+    "title": "Zitadel ile Giriş",
+    "themeSwitch": {
+      "light": "Açık moda geç",
+      "system": "Sistem moduna geç",
+      "dark": "Koyu moda geç"
+    }
   },
   "accounts": {
     "title": "Hesaplar",
@@ -316,7 +321,9 @@
         "registrationCancelled": "Passkey kaydı iptal edildi veya izin verilmedi. Tekrar denemek için Devam'a basın.",
         "alreadyRegistered": "Bu cihazda bu hesap için zaten bir passkey var.",
         "registrationFailed": "Passkey kaydı sırasında bir hata oluştu",
-        "couldNotVerify": "Passkey doğrulanamadı"
+        "couldNotVerify": "Passkey doğrulanamadı",
+        "missingSessionOrUser": "Oturum veya kullanıcı bilgileri eksik",
+        "missingCode": "Kullanıcı tabanlı kayıt için kod eksik"
       }
     }
   },
@@ -328,7 +335,11 @@
     "set": {
       "title": "2 Faktörlü Doğrulama Kur",
       "description": "İkinci faktör olarak bir cihaz kurun.",
-      "submit": "Devam"
+      "submit": "Devam",
+      "errors": {
+        "couldNotRegister": "Güvenlik anahtarı kaydedilemedi",
+        "couldNotVerify": "Güvenlik anahtarı doğrulanamadı"
+      }
     }
   },
   "register": {
@@ -368,12 +379,14 @@
     "labels": {
       "firstname": "Ad",
       "lastname": "Soyad",
-      "email": "E-posta"
+      "email": "E-posta",
+      "username": "Kullanıcı adı"
     },
     "required": {
       "firstname": "Bu alan zorunludur",
       "lastname": "Bu alan zorunludur",
-      "email": "Bu alan zorunludur"
+      "email": "Bu alan zorunludur",
+      "username": "Bu alan zorunludur"
     },
     "errors": {
       "couldNotCreateUser": "Kullanıcı oluşturulamadı",
@@ -474,7 +487,10 @@
       "description": "{appName} şunlara erişim sahibi olacak:",
       "disclaimer": "İzin Ver'e tıklayarak, {appName} ve Zitadel'in bilgilerinizi kendi hizmet şartları ve gizlilik politikalarına uygun olarak kullanmasına izin vermiş olursunuz. Bu erişimi istediğiniz zaman iptal edebilirsiniz.",
       "submit": "İzin Ver",
-      "deny": "Reddet"
+      "deny": "Reddet",
+      "errors": {
+        "couldNotComplete": "İstek tamamlanamadı"
+      }
     },
     "scope": {
       "openid": "Kimliğinizi doğrulayın.",

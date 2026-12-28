@@ -1,7 +1,12 @@
 {
   "common": {
     "back": "Terug",
-    "title": "Inloggen met Zitadel"
+    "title": "Inloggen met Zitadel",
+    "themeSwitch": {
+      "light": "Overschakelen naar lichte modus",
+      "system": "Overschakelen naar systeemmodus",
+      "dark": "Overschakelen naar donkere modus"
+    }
   },
   "accounts": {
     "title": "Accounts",
@@ -316,7 +321,9 @@
         "registrationCancelled": "De passkey-registratie is geannuleerd of niet toegestaan. Druk op Doorgaan om het opnieuw te proberen.",
         "alreadyRegistered": "Dit apparaat heeft al een passkey voor dit account.",
         "registrationFailed": "Er is een fout opgetreden tijdens de passkey-registratie",
-        "couldNotVerify": "Passkey kon niet worden geverifieerd"
+        "couldNotVerify": "Passkey kon niet worden geverifieerd",
+        "missingSessionOrUser": "Sessie- of gebruikersinformatie ontbreekt",
+        "missingCode": "Code voor registratie op basis van gebruiker ontbreekt"
       }
     }
   },
@@ -328,7 +335,11 @@
     "set": {
       "title": "Stel 2-factor in",
       "description": "Stel een apparaat in als tweede factor.",
-      "submit": "Doorgaan"
+      "submit": "Doorgaan",
+      "errors": {
+        "couldNotRegister": "Kon de beveiligingssleutel niet registreren",
+        "couldNotVerify": "Kon de beveiligingssleutel niet verifiëren"
+      }
     }
   },
   "register": {
@@ -368,12 +379,14 @@
     "labels": {
       "firstname": "Voornaam",
       "lastname": "Achternaam",
-      "email": "E-Mail"
+      "email": "E-Mail",
+      "username": "Gebruikersnaam"
     },
     "required": {
       "firstname": "Dit veld is verplicht",
       "lastname": "Dit veld is verplicht",
-      "email": "Dit veld is verplicht"
+      "email": "Dit veld is verplicht",
+      "username": "Dit veld is verplicht"
     },
     "errors": {
       "couldNotCreateUser": "Kon gebruiker niet aanmaken",
@@ -474,7 +487,10 @@
       "description": "{appName} krijgt toegang tot:",
       "disclaimer": "Door op Toestaan te klikken geeft u {appName} en Zitadel toestemming om jouw informatie te gebruiken overeenkomstig hun respectieve servicevoorwaarden en privacybeleid. U kunt deze toegang op elk moment intrekken.",
       "submit": "Toestaan",
-      "deny": "Weigeren"
+      "deny": "Weigeren",
+      "errors": {
+        "couldNotComplete": "Kon het verzoek niet voltooien"
+      }
     },
     "scope": {
       "openid": "Verifieer jouw identiteit.",

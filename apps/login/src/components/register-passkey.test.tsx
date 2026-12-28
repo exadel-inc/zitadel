@@ -135,6 +135,22 @@ describe("RegisterPasskey", () => {
     expect(submit).not.toBeDisabled();
   });
 
+  test("shows a translated error when neither a session nor a user is given", async () => {
+    render(<RegisterPasskey isPrompt={false} />);
+    tapContinue();
+
+    await waitFor(() => expect(screen.getByText("set.errors.missingSessionOrUser")).toBeInTheDocument());
+    expect(registerPasskeyLink).not.toHaveBeenCalled();
+  });
+
+  test("shows a translated error when a user is given without a code", async () => {
+    render(<RegisterPasskey userId="user-1" isPrompt={false} />);
+    tapContinue();
+
+    await waitFor(() => expect(screen.getByText("set.errors.missingCode")).toBeInTheDocument());
+    expect(registerPasskeyLink).not.toHaveBeenCalled();
+  });
+
   describe("one ceremony at a time", () => {
     // a ceremony started on mount would spend the code again on every remount or reload
     test("starts nothing until Continue is tapped, also with an emailed code", async () => {

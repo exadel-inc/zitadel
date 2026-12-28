@@ -7,6 +7,7 @@ import { handleServerActionResponse } from "@/lib/client-utils";
 import { useSettledAction } from "@/lib/settled-action";
 import { LoginSettings } from "@zitadel/proto/zitadel/settings/v2/login_settings_pb";
 import { RegisterU2FResponse } from "@zitadel/proto/zitadel/user/v2/user_service_pb";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Alert } from "./alert";
@@ -25,6 +26,7 @@ type Props = {
 };
 
 export function RegisterU2f({ loginName, sessionId, organization, requestId, checkAfter, loginSettings }: Props) {
+  const t = useTranslations("u2f");
   const [error, setError] = useState<string>("");
 
   const [loading, setLoading] = useState<boolean>(false);
@@ -44,7 +46,7 @@ export function RegisterU2f({ loginName, sessionId, organization, requestId, che
       }),
     )
       .catch(() => {
-        setError("An error on verifying passkey occurred");
+        setError(t("set.errors.couldNotVerify"));
         return;
       })
       .finally(() => {
@@ -66,7 +68,7 @@ export function RegisterU2f({ loginName, sessionId, organization, requestId, che
       sessionId,
     })
       .catch(() => {
-        setError("An error on registering passkey");
+        setError(t("set.errors.couldNotRegister"));
         return;
       })
       .finally(() => {
@@ -79,7 +81,7 @@ export function RegisterU2f({ loginName, sessionId, organization, requestId, che
     }
 
     if (!response || !("u2fId" in response)) {
-      setError("An error on registering passkey");
+      setError(t("set.errors.couldNotRegister"));
       return;
     }
 
@@ -107,7 +109,7 @@ export function RegisterU2f({ loginName, sessionId, organization, requestId, che
         !(resp as any).response.clientDataJSON ||
         !(resp as any).rawId
       ) {
-        setError("An error on registering passkey");
+        setError(t("set.errors.couldNotRegister"));
         return;
       }
 
@@ -128,7 +130,7 @@ export function RegisterU2f({ loginName, sessionId, organization, requestId, che
       const submitResponse = await submitVerify(u2fId, "", data, sessionId);
 
       if (!submitResponse) {
-        setError("An error on verifying passkey");
+        setError(t("set.errors.couldNotVerify"));
         return;
       }
 

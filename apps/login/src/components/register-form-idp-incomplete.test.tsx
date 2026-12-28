@@ -1,4 +1,4 @@
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { RegisterFormIDPIncomplete } from "./register-form-idp-incomplete";
 
@@ -34,5 +34,28 @@ describe("RegisterFormIDPIncomplete", () => {
   test("should autofocus the firstname input when idpUserName is provided", () => {
     const { getByTestId } = render(<RegisterFormIDPIncomplete {...defaultProps} idpUserName="existing-user" />);
     expect(getByTestId("firstname-text-input")).toHaveFocus();
+  });
+
+  test("should label the username input with a translation", () => {
+    render(<RegisterFormIDPIncomplete {...defaultProps} />);
+    expect(screen.getByLabelText(/labels\.username/)).toBe(screen.getByTestId("username-text-input"));
+  });
+
+  test("should show the translated error when the registration fails", async () => {
+    const { registerUserAndLinkToIDP } = await import("@/lib/actions/register");
+    vi.mocked(registerUserAndLinkToIDP).mockRejectedValue(new Error("network"));
+
+    render(
+      <RegisterFormIDPIncomplete
+        {...defaultProps}
+        idpUserName="existing-user"
+        defaultValues={{ firstname: "Jane", lastname: "Doe", email: "jane@example.com" }}
+      />,
+    );
+    const submit = screen.getByTestId("submit-button");
+    await waitFor(() => expect(submit).not.toBeDisabled());
+    fireEvent.click(submit);
+
+    await waitFor(() => expect(screen.getByText("errors.couldNotRegisterUser")).toBeInTheDocument());
   });
 });

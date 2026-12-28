@@ -1,7 +1,12 @@
 {
   "common": {
     "back": "Indietro",
-    "title": "Accedi con Zitadel"
+    "title": "Accedi con Zitadel",
+    "themeSwitch": {
+      "light": "Passa alla modalità chiara",
+      "system": "Passa alla modalità di sistema",
+      "dark": "Passa alla modalità scura"
+    }
   },
   "accounts": {
     "title": "Account",
@@ -316,7 +321,9 @@
         "registrationCancelled": "La registrazione della passkey è stata annullata o non è stata consentita. Premi Continua per riprovare.",
         "alreadyRegistered": "Questo dispositivo ha già una passkey per questo account.",
         "registrationFailed": "Si è verificato un errore durante la registrazione della passkey",
-        "couldNotVerify": "Impossibile verificare la passkey"
+        "couldNotVerify": "Impossibile verificare la passkey",
+        "missingSessionOrUser": "Informazioni sulla sessione o sull'utente mancanti",
+        "missingCode": "Codice mancante per la registrazione basata sull'utente"
       }
     }
   },
@@ -328,7 +335,11 @@
     "set": {
       "title": "Configura l'autenticazione a 2 fattori",
       "description": "Configura un dispositivo come secondo fattore.",
-      "submit": "Continua"
+      "submit": "Continua",
+      "errors": {
+        "couldNotRegister": "Impossibile registrare la chiave di sicurezza",
+        "couldNotVerify": "Impossibile verificare la chiave di sicurezza"
+      }
     }
   },
   "register": {
@@ -368,12 +379,14 @@
     "labels": {
       "firstname": "Nome",
       "lastname": "Cognome",
-      "email": "E-mail"
+      "email": "E-mail",
+      "username": "Nome utente"
     },
     "required": {
       "firstname": "Questo campo è obbligatorio",
       "lastname": "Questo campo è obbligatorio",
-      "email": "Questo campo è obbligatorio"
+      "email": "Questo campo è obbligatorio",
+      "username": "Questo campo è obbligatorio"
     },
     "errors": {
       "couldNotCreateUser": "Impossibile creare l'utente",
@@ -474,7 +487,10 @@
       "description": "{appName} avrà accesso a:",
       "disclaimer": "Cliccando su Consenti, autorizzi {appName} e Zitadel a utilizzare le tue informazioni in conformità con i rispettivi termini di servizio e politiche sulla privacy. Puoi revocare questo accesso in qualsiasi momento.",
       "submit": "Consenti",
-      "deny": "Nega"
+      "deny": "Nega",
+      "errors": {
+        "couldNotComplete": "Impossibile completare la richiesta"
+      }
     },
     "scope": {
       "openid": "Verifica la tua identità.",

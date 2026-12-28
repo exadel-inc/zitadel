@@ -78,7 +78,7 @@ export function RegisterPasskey({
 
       // Require either sessionId or userId
       if (!sessionId && !userId) {
-        report("Missing session or user information");
+        report(t("set.errors.missingSessionOrUser"));
         return false;
       }
 
@@ -142,7 +142,7 @@ export function RegisterPasskey({
     } else if (sessionId) {
       result = await requestRegistration({ sessionId });
     } else {
-      result = { error: "Missing code for user-based registration" };
+      result = { error: t("set.errors.missingCode") };
     }
 
     if ("error" in result) {

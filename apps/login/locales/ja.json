@@ -1,7 +1,12 @@
 {
   "common": {
     "back": "戻る",
-    "title": "Zitadelでログイン"
+    "title": "Zitadelでログイン",
+    "themeSwitch": {
+      "light": "ライトモードに切り替え",
+      "system": "システムモードに切り替え",
+      "dark": "ダークモードに切り替え"
+    }
   },
   "accounts": {
     "title": "アカウント",
@@ -309,7 +314,9 @@
         "registrationCancelled": "パスキーの登録がキャンセルされたか、許可されませんでした。「続行」を押して再試行してください。",
         "alreadyRegistered": "このデバイスにはすでにこのアカウントのパスキーがあります。",
         "registrationFailed": "パスキーの登録中にエラーが発生しました",
-        "couldNotVerify": "パスキーを検証できませんでした"
+        "couldNotVerify": "パスキーを検証できませんでした",
+        "missingSessionOrUser": "セッションまたはユーザー情報がありません",
+        "missingCode": "ユーザーベースの登録用コードがありません"
       }
     }
   },
@@ -321,7 +328,11 @@
     "set": {
       "title": "二要素認証の設定",
       "description": "デバイスを二要素認証として設定します。",
-      "submit": "続行"
+      "submit": "続行",
+      "errors": {
+        "couldNotRegister": "セキュリティキーを登録できませんでした",
+        "couldNotVerify": "セキュリティキーを確認できませんでした"
+      }
     }
   },
   "register": {
@@ -361,12 +372,14 @@
     "labels": {
       "firstname": "名",
       "lastname": "姓",
-      "email": "メールアドレス"
+      "email": "メールアドレス",
+      "username": "ユーザー名"
     },
     "required": {
       "firstname": "必須項目です",
       "lastname": "必須項目です",
-      "email": "必須項目です"
+      "email": "必須項目です",
+      "username": "必須項目です"
     },
     "errors": {
       "couldNotCreateUser": "ユーザーを作成できませんでした",
@@ -467,7 +480,10 @@
       "description": "{appName}は以下にアクセスします：",
       "disclaimer": "「許可」をクリックすることで、{appName}とZitadelがそれぞれの利用規約およびプライバシーポリシーに従ってあなたの情報を使用することを許可します。このアクセスはいつでも取り消すことができます。",
       "submit": "許可",
-      "deny": "拒否"
+      "deny": "拒否",
+      "errors": {
+        "couldNotComplete": "リクエストを完了できませんでした"
+      }
     },
     "scope": {
       "openid": "本人確認を行います。",

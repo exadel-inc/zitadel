@@ -2,7 +2,12 @@
   "de": {
     "common": {
       "back": "Zurück",
-      "title": "Anmelden mit Zitadel"
+      "title": "Anmelden mit Zitadel",
+      "themeSwitch": {
+        "light": "Zum hellen Modus wechseln",
+        "system": "Zum Systemmodus wechseln",
+        "dark": "Zum dunklen Modus wechseln"
+      }
     },
     "accounts": {
       "title": "Konten",
@@ -308,7 +313,11 @@
           "link": "Passkey-Authentifizierung"
         },
         "skip": "Überspringen",
-        "submit": "Weiter"
+        "submit": "Weiter",
+        "errors": {
+          "missingSessionOrUser": "Sitzungs- oder Benutzerinformationen fehlen",
+          "missingCode": "Code für die benutzerbasierte Registrierung fehlt"
+        }
       }
     },
     "u2f": {
@@ -319,7 +328,11 @@
       "set": {
         "title": "2-Faktor einrichten",
         "description": "Richten Sie ein Gerät als zweiten Faktor ein.",
-        "submit": "Weiter"
+        "submit": "Weiter",
+        "errors": {
+          "couldNotRegister": "Der Sicherheitsschlüssel konnte nicht registriert werden",
+          "couldNotVerify": "Der Sicherheitsschlüssel konnte nicht verifiziert werden"
+        }
       }
     },
     "register": {
@@ -359,12 +372,14 @@
       "labels": {
         "firstname": "Vorname",
         "lastname": "Nachname",
-        "email": "E-Mail"
+        "email": "E-Mail",
+        "username": "Benutzername"
       },
       "required": {
         "firstname": "Dieses Feld ist erforderlich",
         "lastname": "Dieses Feld ist erforderlich",
-        "email": "Dieses Feld ist erforderlich"
+        "email": "Dieses Feld ist erforderlich",
+        "username": "Dieses Feld ist erforderlich"
       },
       "errors": {
         "couldNotCreateUser": "Benutzer konnte nicht erstellt werden",
@@ -466,7 +481,10 @@
         "description": "Durch Klicken auf Zulassen erlauben Sie {appName} und Zitadel, Ihre Informationen gemäß ihren jeweiligen Nutzungsbedingungen und Datenschutzrichtlinien zu verwenden. Sie können diesen Zugriff jederzeit widerrufen.",
         "disclaimer": "{appName} hat Zugriff auf:",
         "submit": "Zulassen",
-        "deny": "Ablehnen"
+        "deny": "Ablehnen",
+        "errors": {
+          "couldNotComplete": "Die Anfrage konnte nicht abgeschlossen werden"
+        }
       },
       "scope": {
         "openid": "Überprüfen Ihrer Identität.",
@@ -488,7 +506,12 @@
   "en": {
     "common": {
       "back": "Back",
-      "title": "Login with Zitadel"
+      "title": "Login with Zitadel",
+      "themeSwitch": {
+        "light": "Switch to light mode",
+        "system": "Switch to system mode",
+        "dark": "Switch to dark mode"
+      }
     },
     "accounts": {
       "title": "Accounts",
@@ -794,7 +817,11 @@
           "link": "Passkey Authentication"
         },
         "skip": "Skip",
-        "submit": "Continue"
+        "submit": "Continue",
+        "errors": {
+          "missingSessionOrUser": "Missing session or user information",
+          "missingCode": "Missing code for user-based registration"
+        }
       }
     },
     "u2f": {
@@ -805,7 +832,11 @@
       "set": {
         "title": "Set up 2-Factor",
         "description": "Set up a device as a second factor.",
-        "submit": "Continue"
+        "submit": "Continue",
+        "errors": {
+          "couldNotRegister": "Could not register the security key",
+          "couldNotVerify": "Could not verify the security key"
+        }
       }
     },
     "register": {
@@ -845,12 +876,14 @@
       "labels": {
         "firstname": "First name",
         "lastname": "Last name",
-        "email": "E-mail"
+        "email": "E-mail",
+        "username": "Username"
       },
       "required": {
         "firstname": "This field is required",
         "lastname": "This field is required",
-        "email": "This field is required"
+        "email": "This field is required",
+        "username": "This field is required"
       },
       "errors": {
         "couldNotCreateUser": "Could not create user",
@@ -952,7 +985,10 @@
         "description": "{appName} will have access to:",
         "disclaimer": "By clicking Allow, you allow {appName} and Zitadel to use your information in accordance with their respective terms of service and privacy policies. You can revoke this access at any time.",
         "submit": "Allow",
-        "deny": "Deny"
+        "deny": "Deny",
+        "errors": {
+          "couldNotComplete": "Could not complete the request"
+        }
       },
       "scope": {
         "openid": "Verify your identity.",
@@ -974,7 +1010,12 @@
   "es": {
     "common": {
       "back": "Atrás",
-      "title": "Iniciar sesión con Zitadel"
+      "title": "Iniciar sesión con Zitadel",
+      "themeSwitch": {
+        "light": "Cambiar al modo claro",
+        "system": "Cambiar al modo del sistema",
+        "dark": "Cambiar al modo oscuro"
+      }
     },
     "accounts": {
       "title": "Cuentas",
@@ -1280,7 +1321,11 @@
           "link": "Autenticación sin contraseña"
         },
         "skip": "Omitir",
-        "submit": "Continuar"
+        "submit": "Continuar",
+        "errors": {
+          "missingSessionOrUser": "Falta información de la sesión o del usuario",
+          "missingCode": "Falta el código para el registro basado en usuario"
+        }
       }
     },
     "u2f": {
@@ -1291,7 +1336,11 @@
       "set": {
         "title": "Configurar autenticación de 2 factores",
         "description": "Configura un dispositivo como segundo factor.",
-        "submit": "Continuar"
+        "submit": "Continuar",
+        "errors": {
+          "couldNotRegister": "No se pudo registrar la llave de seguridad",
+          "couldNotVerify": "No se pudo verificar la llave de seguridad"
+        }
       }
     },
     "register": {
@@ -1331,12 +1380,14 @@
       "labels": {
         "firstname": "Nombre",
         "lastname": "Apellidos",
-        "email": "Correo electrónico"
+        "email": "Correo electrónico",
+        "username": "Nombre de usuario"
       },
       "required": {
         "firstname": "Este campo es obligatorio",
         "lastname": "Este campo es obligatorio",
-        "email": "Este campo es obligatorio"
+        "email": "Este campo es obligatorio",
+        "username": "Este campo es obligatorio"
       },
       "errors": {
         "couldNotCreateUser": "No se pudo crear el usuario",
@@ -1438,7 +1489,10 @@
         "description": "{appName} tendrá acceso a:",
         "disclaimer": "Al hacer clic en Permitir, autorizas a {appName} y a Zitadel a usar tu información de acuerdo con sus respectivos términos de servicio y políticas de privacidad. Puedes revocar este acceso en cualquier momento.",
         "submit": "Permitir",
-        "deny": "Denegar"
+        "deny": "Denegar",
+        "errors": {
+          "couldNotComplete": "No se pudo completar la solicitud"
+        }
       },
       "scope": {
         "openid": "Verifica tu identidad.",
@@ -1460,7 +1514,12 @@
   "it": {
     "common": {
       "back": "Indietro",
-      "title": "Accedi con Zitadel"
+      "title": "Accedi con Zitadel",
+      "themeSwitch": {
+        "light": "Passa alla modalità chiara",
+        "system": "Passa alla modalità di sistema",
+        "dark": "Passa alla modalità scura"
+      }
     },
     "accounts": {
       "title": "Account",
@@ -1766,7 +1825,11 @@
           "link": "Autenticazione con Passkey"
         },
         "skip": "Salta",
-        "submit": "Continua"
+        "submit": "Continua",
+        "errors": {
+          "missingSessionOrUser": "Informazioni sulla sessione o sull'utente mancanti",
+          "missingCode": "Codice mancante per la registrazione basata sull'utente"
+        }
       }
     },
     "u2f": {
@@ -1777,7 +1840,11 @@
       "set": {
         "title": "Configura l'autenticazione a 2 fattori",
         "description": "Configura un dispositivo come secondo fattore.",
-        "submit": "Continua"
+        "submit": "Continua",
+        "errors": {
+          "couldNotRegister": "Impossibile registrare la chiave di sicurezza",
+          "couldNotVerify": "Impossibile verificare la chiave di sicurezza"
+        }
       }
     },
     "register": {
@@ -1817,12 +1884,14 @@
       "labels": {
         "firstname": "Nome",
         "lastname": "Cognome",
-        "email": "E-mail"
+        "email": "E-mail",
+        "username": "Nome utente"
       },
       "required": {
         "firstname": "Questo campo è obbligatorio",
         "lastname": "Questo campo è obbligatorio",
-        "email": "Questo campo è obbligatorio"
+        "email": "Questo campo è obbligatorio",
+        "username": "Questo campo è obbligatorio"
       },
       "errors": {
         "couldNotCreateUser": "Impossibile creare l'utente",
@@ -1924,7 +1993,10 @@
         "description": "{appName} avrà accesso a:",
         "disclaimer": "Cliccando su Consenti, autorizzi {appName} e Zitadel a utilizzare le tue informazioni in conformità con i rispettivi termini di servizio e politiche sulla privacy. Puoi revocare questo accesso in qualsiasi momento.",
         "submit": "Consenti",
-        "deny": "Nega"
+        "deny": "Nega",
+        "errors": {
+          "couldNotComplete": "Impossibile completare la richiesta"
+        }
       },
       "scope": {
         "openid": "Verifica la tua identità.",
@@ -1946,7 +2018,12 @@
   "nl": {
     "common": {
       "back": "Terug",
-      "title": "Inloggen met Zitadel"
+      "title": "Inloggen met Zitadel",
+      "themeSwitch": {
+        "light": "Overschakelen naar lichte modus",
+        "system": "Overschakelen naar systeemmodus",
+        "dark": "Overschakelen naar donkere modus"
+      }
     },
     "accounts": {
       "title": "Accounts",
@@ -2252,7 +2329,11 @@
           "link": "Passkey authenticatie"
         },
         "skip": "Overslaan",
-        "submit": "Doorgaan"
+        "submit": "Doorgaan",
+        "errors": {
+          "missingSessionOrUser": "Sessie- of gebruikersinformatie ontbreekt",
+          "missingCode": "Code voor registratie op basis van gebruiker ontbreekt"
+        }
       }
     },
     "u2f": {
@@ -2263,7 +2344,11 @@
       "set": {
         "title": "Stel 2-factor in",
         "description": "Stel een apparaat in als tweede factor.",
-        "submit": "Doorgaan"
+        "submit": "Doorgaan",
+        "errors": {
+          "couldNotRegister": "Kon de beveiligingssleutel niet registreren",
+          "couldNotVerify": "Kon de beveiligingssleutel niet verifiëren"
+        }
       }
     },
     "register": {
@@ -2303,12 +2388,14 @@
       "labels": {
         "firstname": "Voornaam",
         "lastname": "Achternaam",
-        "email": "E-Mail"
+        "email": "E-Mail",
+        "username": "Gebruikersnaam"
       },
       "required": {
         "firstname": "Dit veld is verplicht",
         "lastname": "Dit veld is verplicht",
-        "email": "Dit veld is verplicht"
+        "email": "Dit veld is verplicht",
+        "username": "Dit veld is verplicht"
       },
       "errors": {
         "couldNotCreateUser": "Kon gebruiker niet aanmaken",
@@ -2410,7 +2497,10 @@
         "description": "{appName} krijgt toegang tot:",
         "disclaimer": "Door op Toestaan te klikken geeft u {appName} en Zitadel toestemming om jouw informatie te gebruiken overeenkomstig hun respectieve servicevoorwaarden en privacybeleid. U kunt deze toegang op elk moment intrekken.",
         "submit": "Toestaan",
-        "deny": "Weigeren"
+        "deny": "Weigeren",
+        "errors": {
+          "couldNotComplete": "Kon het verzoek niet voltooien"
+        }
       },
       "scope": {
         "openid": "Verifieer jouw identiteit.",
@@ -2432,7 +2522,12 @@
   "pl": {
     "common": {
       "back": "Powrót",
-      "title": "Zaloguj się za pomocą Zitadel"
+      "title": "Zaloguj się za pomocą Zitadel",
+      "themeSwitch": {
+        "light": "Przełącz na tryb jasny",
+        "system": "Przełącz na tryb systemowy",
+        "dark": "Przełącz na tryb ciemny"
+      }
     },
     "accounts": {
       "title": "Konta",
@@ -2738,7 +2833,11 @@
           "link": "Uwierzytelnianie kluczem dostępu"
         },
         "skip": "Pomiń",
-        "submit": "Kontynuuj"
+        "submit": "Kontynuuj",
+        "errors": {
+          "missingSessionOrUser": "Brak informacji o sesji lub użytkowniku",
+          "missingCode": "Brak kodu do rejestracji opartej na użytkowniku"
+        }
       }
     },
     "u2f": {
@@ -2749,7 +2848,11 @@
       "set": {
         "title": "Skonfiguruj uwierzytelnianie dwuskładnikowe",
         "description": "Skonfiguruj urządzenie jako dodatkowy czynnik uwierzytelniania.",
-        "submit": "Kontynuuj"
+        "submit": "Kontynuuj",
+        "errors": {
+          "couldNotRegister": "Nie udało się zarejestrować klucza bezpieczeństwa",
+          "couldNotVerify": "Nie udało się zweryfikować klucza bezpieczeństwa"
+        }
       }
     },
     "register": {
@@ -2789,12 +2892,14 @@
       "labels": {
         "firstname": "Imię",
         "lastname": "Nazwisko",
-        "email": "E-mail"
+        "email": "E-mail",
+        "username": "Nazwa użytkownika"
       },
       "required": {
         "firstname": "To pole jest wymagane",
         "lastname": "To pole jest wymagane",
-        "email": "To pole jest wymagane"
+        "email": "To pole jest wymagane",
+        "username": "To pole jest wymagane"
       },
       "errors": {
         "couldNotCreateUser": "Nie udało się utworzyć użytkownika",
@@ -2896,7 +3001,10 @@
         "description": "{appName} będzie miało dostęp do:",
         "disclaimer": "Klikając Zezwól, pozwalasz tej aplikacji i Zitadel na korzystanie z Twoich informacji zgodnie z ich odpowiednimi warunkami użytkowania i politykami prywatności. Możesz cofnąć ten dostęp w dowolnym momencie.",
         "submit": "Zezwól",
-        "deny": "Odmów"
+        "deny": "Odmów",
+        "errors": {
+          "couldNotComplete": "Nie udało się zrealizować żądania"
+        }
       },
       "scope": {
         "openid": "Zweryfikuj swoją tożsamość.",
@@ -2918,7 +3026,12 @@
   "ru": {
     "common": {
       "back": "Назад",
-      "title": "Войти с Zitadel"
+      "title": "Войти с Zitadel",
+      "themeSwitch": {
+        "light": "Переключить на светлую тему",
+        "system": "Переключить на системную тему",
+        "dark": "Переключить на тёмную тему"
+      }
     },
     "accounts": {
       "title": "Аккаунты",
@@ -3224,7 +3337,11 @@
           "link": "Аутентификация по Пасскею"
         },
         "skip": "Пропустить",
-        "submit": "Продолжить"
+        "submit": "Продолжить",
+        "errors": {
+          "missingSessionOrUser": "Отсутствуют данные сеанса или пользователя",
+          "missingCode": "Отсутствует код для регистрации пользователя"
+        }
       }
     },
     "u2f": {
@@ -3235,7 +3352,11 @@
       "set": {
         "title": "Настройка двухфакторной аутентификации",
         "description": "Настройте устройство как второй фактор.",
-        "submit": "Продолжить"
+        "submit": "Продолжить",
+        "errors": {
+          "couldNotRegister": "Не удалось зарегистрировать ключ безопасности",
+          "couldNotVerify": "Не удалось проверить ключ безопасности"
+        }
       }
     },
     "register": {
@@ -3275,12 +3396,14 @@
       "labels": {
         "firstname": "Имя",
         "lastname": "Фамилия",
-        "email": "Электронная почта"
+        "email": "Электронная почта",
+        "username": "Имя пользователя"
       },
       "required": {
         "firstname": "Это поле обязательно для заполнения",
         "lastname": "Это поле обязательно для заполнения",
-        "email": "Это поле обязательно для заполнения"
+        "email": "Это поле обязательно для заполнения",
+        "username": "Это поле обязательно для заполнения"
       },
       "errors": {
         "couldNotCreateUser": "Не удалось создать пользователя",
@@ -3382,7 +3505,10 @@
         "description": "{appName} получит доступ к:",
         "disclaimer": "Нажимая «Разрешить», вы разрешаете этому приложению и Zitadel использовать вашу информацию в соответствии с их условиями использования и политиками конфиденциальности. Вы можете отозвать этот доступ в любое время.",
         "submit": "Разрешить",
-        "deny": "Запретить"
+        "deny": "Запретить",
+        "errors": {
+          "couldNotComplete": "Не удалось выполнить запрос"
+        }
       },
       "scope": {
         "openid": "Проверка вашей личности.",
@@ -3404,7 +3530,12 @@
   "zh": {
     "common": {
       "back": "返回",
-      "title": "使用 Zitadel 登录"
+      "title": "使用 Zitadel 登录",
+      "themeSwitch": {
+        "light": "切换到浅色模式",
+        "system": "切换到系统模式",
+        "dark": "切换到深色模式"
+      }
     },
     "accounts": {
       "title": "账户",
@@ -3710,7 +3841,11 @@
           "link": "密码密钥认证"
         },
         "skip": "跳过",
-        "submit": "继续"
+        "submit": "继续",
+        "errors": {
+          "missingSessionOrUser": "缺少会话或用户信息",
+          "missingCode": "缺少基于用户注册的代码"
+        }
       }
     },
     "u2f": {
@@ -3721,7 +3856,11 @@
       "set": {
         "title": "设置双因素认证",
         "description": "设置设备为第二因素。",
-        "submit": "继续"
+        "submit": "继续",
+        "errors": {
+          "couldNotRegister": "无法注册安全密钥",
+          "couldNotVerify": "无法验证安全密钥"
+        }
       }
     },
     "register": {
@@ -3761,12 +3900,14 @@
       "labels": {
         "firstname": "名字",
         "lastname": "姓氏",
-        "email": "电子邮箱"
+        "email": "电子邮箱",
+        "username": "用户名"
       },
       "required": {
         "firstname": "此字段为必填项",
         "lastname": "此字段为必填项",
-        "email": "此字段为必填项"
+        "email": "此字段为必填项",
+        "username": "此字段为必填项"
       },
       "errors": {
         "couldNotCreateUser": "无法创建用户",
@@ -3868,7 +4009,10 @@
         "description": "{appName} 将访问：",
         "disclaimer": "点击“允许”即表示您允许此应用程序和 Zitadel 根据其各自的服务条款和隐私政策使用您的信息。您可以随时撤销此访问权限。",
         "submit": "允许",
-        "deny": "拒绝"
+        "deny": "拒绝",
+        "errors": {
+          "couldNotComplete": "无法完成请求"
+        }
       },
       "scope": {
         "openid": "验证您的身份。",
@@ -3890,7 +4034,12 @@
   "tr": {
     "common": {
       "back": "Geri",
-      "title": "Zitadel ile Giriş"
+      "title": "Zitadel ile Giriş",
+      "themeSwitch": {
+        "light": "Açık moda geç",
+        "system": "Sistem moduna geç",
+        "dark": "Koyu moda geç"
+      }
     },
     "accounts": {
       "title": "Hesaplar",
@@ -4196,7 +4345,11 @@
           "link": "Passkey ile Kimlik Doğrulama"
         },
         "skip": "Atla",
-        "submit": "Devam"
+        "submit": "Devam",
+        "errors": {
+          "missingSessionOrUser": "Oturum veya kullanıcı bilgileri eksik",
+          "missingCode": "Kullanıcı tabanlı kayıt için kod eksik"
+        }
       }
     },
     "u2f": {
@@ -4207,7 +4360,11 @@
       "set": {
         "title": "2 Faktörlü Doğrulama Kur",
         "description": "İkinci faktör olarak bir cihaz kurun.",
-        "submit": "Devam"
+        "submit": "Devam",
+        "errors": {
+          "couldNotRegister": "Güvenlik anahtarı kaydedilemedi",
+          "couldNotVerify": "Güvenlik anahtarı doğrulanamadı"
+        }
       }
     },
     "register": {
@@ -4247,12 +4404,14 @@
       "labels": {
         "firstname": "Ad",
         "lastname": "Soyad",
-        "email": "E-posta"
+        "email": "E-posta",
+        "username": "Kullanıcı adı"
       },
       "required": {
         "firstname": "Bu alan zorunludur",
         "lastname": "Bu alan zorunludur",
-        "email": "Bu alan zorunludur"
+        "email": "Bu alan zorunludur",
+        "username": "Bu alan zorunludur"
       },
       "errors": {
         "couldNotCreateUser": "Kullanıcı oluşturulamadı",
@@ -4354,7 +4513,10 @@
         "description": "{appName} şunlara erişim sahibi olacak:",
         "disclaimer": "İzin Ver'e tıklayarak, {appName} ve Zitadel'in bilgilerinizi kendi hizmet şartları ve gizlilik politikalarına uygun olarak kullanmasına izin vermiş olursunuz. Bu erişimi istediğiniz zaman iptal edebilirsiniz.",
         "submit": "İzin Ver",
-        "deny": "Reddet"
+        "deny": "Reddet",
+        "errors": {
+          "couldNotComplete": "İstek tamamlanamadı"
+        }
       },
       "scope": {
         "openid": "Kimliğinizi doğrulayın.",
@@ -4376,7 +4538,12 @@
   "uk": {
     "common": {
       "back": "Назад",
-      "title": "Вхід через Zitadel"
+      "title": "Вхід через Zitadel",
+      "themeSwitch": {
+        "light": "Перемкнути на світлу тему",
+        "system": "Перемкнути на системну тему",
+        "dark": "Перемкнути на темну тему"
+      }
     },
     "accounts": {
       "title": "Облікові записи",
@@ -4682,7 +4849,11 @@
           "link": "Автентифікація за допомогою ключа доступу"
         },
         "skip": "Пропустити",
-        "submit": "Продовжити"
+        "submit": "Продовжити",
+        "errors": {
+          "missingSessionOrUser": "Відсутні дані сеансу або користувача",
+          "missingCode": "Відсутній код для реєстрації користувача"
+        }
       }
     },
     "u2f": {
@@ -4693,7 +4864,11 @@
       "set": {
         "title": "Налаштувати 2-факторну автентифікацію",
         "description": "Налаштуйте пристрій як другий фактор.",
-        "submit": "Продовжити"
+        "submit": "Продовжити",
+        "errors": {
+          "couldNotRegister": "Не вдалося зареєструвати ключ безпеки",
+          "couldNotVerify": "Не вдалося перевірити ключ безпеки"
+        }
       }
     },
     "register": {
@@ -4733,12 +4908,14 @@
       "labels": {
         "firstname": "Ім'я",
         "lastname": "Прізвище",
-        "email": "Електронна пошта"
+        "email": "Електронна пошта",
+        "username": "Ім'я користувача"
       },
       "required": {
         "firstname": "Це поле обов'язкове",
         "lastname": "Це поле обов'язкове",
-        "email": "Це поле обов'язкове"
+        "email": "Це поле обов'язкове",
+        "username": "Це поле обов'язкове"
       },
       "errors": {
         "couldNotCreateUser": "Не вдалося створити користувача",
@@ -4840,7 +5017,10 @@
         "description": "{appName} матиме доступ до:",
         "disclaimer": "Натискаючи Дозволити, ви дозволяєте {appName} та Zitadel використовувати вашу інформацію відповідно до їхніх умов надання послуг та політик конфіденційності. Ви можете скасувати цей доступ у будь-який час.",
         "submit": "Дозволити",
-        "deny": "Відхилити"
+        "deny": "Відхилити",
+        "errors": {
+          "couldNotComplete": "Не вдалося виконати запит"
+        }
       },
       "scope": {
         "openid": "Підтвердити вашу особу.",
@@ -4862,7 +5042,12 @@
   "ar": {
     "common": {
       "back": "رجوع",
-      "title": "تسجيل الدخول باستخدام Zitadel"
+      "title": "تسجيل الدخول باستخدام Zitadel",
+      "themeSwitch": {
+        "light": "التبديل إلى الوضع الفاتح",
+        "system": "التبديل إلى وضع النظام",
+        "dark": "التبديل إلى الوضع الداكن"
+      }
     },
     "accounts": {
       "title": "الحسابات",
@@ -5168,7 +5353,11 @@
           "link": "المصادقة بدون كلمة مرور"
         },
         "skip": "تخطي",
-        "submit": "متابعة"
+        "submit": "متابعة",
+        "errors": {
+          "missingSessionOrUser": "معلومات الجلسة أو المستخدم مفقودة",
+          "missingCode": "الرمز مفقود للتسجيل المستند إلى المستخدم"
+        }
       }
     },
     "u2f": {
@@ -5179,7 +5368,11 @@
       "set": {
         "title": "إعداد المصادقة الثنائية",
         "description": "إعداد جهاز كعامل ثانٍ.",
-        "submit": "متابعة"
+        "submit": "متابعة",
+        "errors": {
+          "couldNotRegister": "تعذر تسجيل مفتاح الأمان",
+          "couldNotVerify": "تعذر التحقق من مفتاح الأمان"
+        }
       }
     },
     "register": {
@@ -5219,12 +5412,14 @@
       "labels": {
         "firstname": "الاسم الأول",
         "lastname": "اسم العائلة",
-        "email": "البريد الإلكتروني"
+        "email": "البريد الإلكتروني",
+        "username": "اسم المستخدم"
       },
       "required": {
         "firstname": "هذا الحقل مطلوب",
         "lastname": "هذا الحقل مطلوب",
-        "email": "هذا الحقل مطلوب"
+        "email": "هذا الحقل مطلوب",
+        "username": "هذا الحقل مطلوب"
       },
       "errors": {
         "couldNotCreateUser": "تعذر إنشاء المستخدم",
@@ -5326,7 +5521,10 @@
         "description": "{appName} سيكون لديه حق الوصول إلى:",
         "disclaimer": "بالنقر فوق سماح، فإنك تسمح لـ {appName} و Zitadel استخدام معلوماتك وفقاً لشروط الخدمة وسياسات الخصوصية الخاصة بكل منهما. يمكنك إلغاء هذا الوصول في أي وقت.",
         "submit": "سماح",
-        "deny": "رفض"
+        "deny": "رفض",
+        "errors": {
+          "couldNotComplete": "تعذر إكمال الطلب"
+        }
       },
       "scope": {
         "openid": "التحقق من هويتك.",
@@ -5348,7 +5546,12 @@
   "hu": {
     "common": {
       "back": "Vissza",
-      "title": "Bejelentkezés a Zitadel-lel"
+      "title": "Bejelentkezés a Zitadel-lel",
+      "themeSwitch": {
+        "light": "Váltás világos módra",
+        "system": "Váltás rendszer módra",
+        "dark": "Váltás sötét módra"
+      }
     },
     "accounts": {
       "title": "Fiókok",
@@ -5654,7 +5857,11 @@
           "link": "Jelkulcsos hitelesítés"
         },
         "skip": "Kihagyás",
-        "submit": "Tovább"
+        "submit": "Tovább",
+        "errors": {
+          "missingSessionOrUser": "Hiányzó munkamenet- vagy felhasználói adatok",
+          "missingCode": "Hiányzik a kód a felhasználóalapú regisztrációhoz"
+        }
       }
     },
     "u2f": {
@@ -5665,7 +5872,11 @@
       "set": {
         "title": "Kétlépcsős azonosítás beállítása",
         "description": "Állíts be egy készüléket második hitelesítési módként.",
-        "submit": "Tovább"
+        "submit": "Tovább",
+        "errors": {
+          "couldNotRegister": "Nem sikerült regisztrálni a biztonsági kulcsot",
+          "couldNotVerify": "Nem sikerült ellenőrizni a biztonsági kulcsot"
+        }
       }
     },
     "register": {
@@ -5705,12 +5916,14 @@
       "labels": {
         "firstname": "Keresztnév",
         "lastname": "Vezetéknév",
-        "email": "E-mail cím"
+        "email": "E-mail cím",
+        "username": "Felhasználónév"
       },
       "required": {
         "firstname": "Ez a mező kötelező",
         "lastname": "Ez a mező kötelező",
-        "email": "Ez a mező kötelező"
+        "email": "Ez a mező kötelező",
+        "username": "Ez a mező kötelező"
       },
       "errors": {
         "couldNotCreateUser": "Nem sikerült létrehozni a felhasználót",
@@ -5812,7 +6025,10 @@
         "description": "A(z) {appName} hozzáférést kap a következőkhöz:",
         "disclaimer": "Az Engedélyezés gombra kattintva engedélyezed, hogy a(z) {appName} és a Zitadel a saját felhasználási feltételeik és adatvédelmi irányelveik szerint használja az adataidat. Ezt a hozzáférést bármikor visszavonhatod.",
         "submit": "Engedélyezés",
-        "deny": "Elutasítás"
+        "deny": "Elutasítás",
+        "errors": {
+          "couldNotComplete": "Nem sikerült teljesíteni a kérést"
+        }
       },
       "scope": {
         "openid": "A személyazonosságod igazolása.",
@@ -5834,7 +6050,12 @@
   "fr": {
     "common": {
       "back": "Retour",
-      "title": "Connexion avec Zitadel"
+      "title": "Connexion avec Zitadel",
+      "themeSwitch": {
+        "light": "Passer en mode clair",
+        "system": "Passer en mode système",
+        "dark": "Passer en mode sombre"
+      }
     },
     "accounts": {
       "title": "Comptes",
@@ -6140,7 +6361,11 @@
           "link": "Authentification par clé d'accès"
         },
         "skip": "Ignorer",
-        "submit": "Continuer"
+        "submit": "Continuer",
+        "errors": {
+          "missingSessionOrUser": "Informations de session ou d'utilisateur manquantes",
+          "missingCode": "Code manquant pour l'enregistrement basé sur l'utilisateur"
+        }
       }
     },
     "u2f": {
@@ -6151,7 +6376,11 @@
       "set": {
         "title": "Configurer la double authentification",
         "description": "Configurez un appareil comme second facteur.",
-        "submit": "Continuer"
+        "submit": "Continuer",
+        "errors": {
+          "couldNotRegister": "Impossible d'enregistrer la clé de sécurité",
+          "couldNotVerify": "Impossible de vérifier la clé de sécurité"
+        }
       }
     },
     "register": {
@@ -6191,12 +6420,14 @@
       "labels": {
         "firstname": "Prénom",
         "lastname": "Nom",
-        "email": "E-mail"
+        "email": "E-mail",
+        "username": "Nom d'utilisateur"
       },
       "required": {
         "firstname": "Ce champ est requis",
         "lastname": "Ce champ est requis",
-        "email": "Ce champ est requis"
+        "email": "Ce champ est requis",
+        "username": "Ce champ est requis"
       },
       "errors": {
         "couldNotCreateUser": "Impossible de créer l'utilisateur",
@@ -6298,7 +6529,10 @@
         "description": "{appName} aura accès à :",
         "disclaimer": "En cliquant sur Autoriser, vous permettez à {appName} et à Zitadel d'utiliser vos informations conformément à leurs conditions d'utilisation et politiques de confidentialité respectives. Vous pouvez révoquer cet accès à tout moment.",
         "submit": "Autoriser",
-        "deny": "Refuser"
+        "deny": "Refuser",
+        "errors": {
+          "couldNotComplete": "Impossible de terminer la demande"
+        }
       },
       "scope": {
         "openid": "Vérifiez votre identité.",
@@ -6320,7 +6554,12 @@
   "ja": {
     "common": {
       "back": "戻る",
-      "title": "Zitadelでログイン"
+      "title": "Zitadelでログイン",
+      "themeSwitch": {
+        "light": "ライトモードに切り替え",
+        "system": "システムモードに切り替え",
+        "dark": "ダークモードに切り替え"
+      }
     },
     "accounts": {
       "title": "アカウント",
@@ -6626,7 +6865,11 @@
           "link": "パスキー認証"
         },
         "skip": "スキップ",
-        "submit": "続行"
+        "submit": "続行",
+        "errors": {
+          "missingSessionOrUser": "セッションまたはユーザー情報がありません",
+          "missingCode": "ユーザーベースの登録用コードがありません"
+        }
       }
     },
     "u2f": {
@@ -6637,7 +6880,11 @@
       "set": {
         "title": "二要素認証の設定",
         "description": "デバイスを二要素認証として設定します。",
-        "submit": "続行"
+        "submit": "続行",
+        "errors": {
+          "couldNotRegister": "セキュリティキーを登録できませんでした",
+          "couldNotVerify": "セキュリティキーを確認できませんでした"
+        }
       }
     },
     "register": {
@@ -6677,12 +6924,14 @@
       "labels": {
         "firstname": "名",
         "lastname": "姓",
-        "email": "メールアドレス"
+        "email": "メールアドレス",
+        "username": "ユーザー名"
       },
       "required": {
         "firstname": "必須項目です",
         "lastname": "必須項目です",
-        "email": "必須項目です"
+        "email": "必須項目です",
+        "username": "必須項目です"
       },
       "errors": {
         "couldNotCreateUser": "ユーザーを作成できませんでした",
@@ -6784,7 +7033,10 @@
         "description": "{appName}は以下にアクセスします：",
         "disclaimer": "「許可」をクリックすることで、{appName}とZitadelがそれぞれの利用規約およびプライバシーポリシーに従ってあなたの情報を使用することを許可します。このアクセスはいつでも取り消すことができます。",
         "submit": "許可",
-        "deny": "拒否"
+        "deny": "拒否",
+        "errors": {
+          "couldNotComplete": "リクエストを完了できませんでした"
+        }
       },
       "scope": {
         "openid": "本人確認を行います。",
@@ -6806,7 +7058,12 @@
   "pt": {
     "common": {
       "back": "Voltar",
-      "title": "Entrar com Zitadel"
+      "title": "Entrar com Zitadel",
+      "themeSwitch": {
+        "light": "Mudar para o modo claro",
+        "system": "Mudar para o modo do sistema",
+        "dark": "Mudar para o modo escuro"
+      }
     },
     "accounts": {
       "title": "Contas",
@@ -7112,7 +7369,11 @@
           "link": "Autenticação por Chave de Acesso"
         },
         "skip": "Pular",
-        "submit": "Continuar"
+        "submit": "Continuar",
+        "errors": {
+          "missingSessionOrUser": "Faltam informações da sessão ou do usuário",
+          "missingCode": "Falta o código para o registro baseado em usuário"
+        }
       }
     },
     "u2f": {
@@ -7123,7 +7384,11 @@
       "set": {
         "title": "Configurar 2º Fator",
         "description": "Configure um dispositivo como segundo fator.",
-        "submit": "Continuar"
+        "submit": "Continuar",
+        "errors": {
+          "couldNotRegister": "Não foi possível registrar a chave de segurança",
+          "couldNotVerify": "Não foi possível verificar a chave de segurança"
+        }
       }
     },
     "register": {
@@ -7163,12 +7428,14 @@
       "labels": {
         "firstname": "Nome",
         "lastname": "Sobrenome",
-        "email": "E-mail"
+        "email": "E-mail",
+        "username": "Usuário"
       },
       "required": {
         "firstname": "Este campo é obrigatório",
         "lastname": "Este campo é obrigatório",
-        "email": "Este campo é obrigatório"
+        "email": "Este campo é obrigatório",
+        "username": "Este campo é obrigatório"
       },
       "errors": {
         "couldNotCreateUser": "Não foi possível criar o usuário",
@@ -7270,7 +7537,10 @@
         "description": "{appName} terá acesso a:",
         "disclaimer": "Ao clicar em Permitir, você autoriza {appName} e Zitadel a usar suas informações de acordo com seus respectivos termos de serviço e políticas de privacidade. Você pode revogar este acesso a qualquer momento.",
         "submit": "Permitir",
-        "deny": "Negar"
+        "deny": "Negar",
+        "errors": {
+          "couldNotComplete": "Não foi possível concluir a solicitação"
+        }
       },
       "scope": {
         "openid": "Verificar sua identidade.",

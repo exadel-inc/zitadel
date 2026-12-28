@@ -81,7 +81,7 @@ export function RegisterFormIDPIncomplete({
 
       handleServerActionResponse(response, router, setError);
     } catch {
-      setError("Could not register user");
+      setError(t("errors.couldNotRegisterUser"));
     } finally {
       setLoading(false);
     }
@@ -100,8 +100,8 @@ export function RegisterFormIDPIncomplete({
                 autoComplete="username"
                 autoFocus
                 required
-                {...register("username", { required: "Username is required" })}
-                label="Username"
+                {...register("username", { required: t("required.username") })}
+                label={t("labels.username")}
                 error={errors.username?.message as string}
                 data-testid="username-text-input"
               />

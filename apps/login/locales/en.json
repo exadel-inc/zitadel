@@ -1,7 +1,12 @@
 {
   "common": {
     "back": "Back",
-    "title": "Login with Zitadel"
+    "title": "Login with Zitadel",
+    "themeSwitch": {
+      "light": "Switch to light mode",
+      "system": "Switch to system mode",
+      "dark": "Switch to dark mode"
+    }
   },
   "accounts": {
     "title": "Accounts",
@@ -316,7 +321,9 @@
         "registrationCancelled": "The passkey registration was cancelled or not allowed. Press Continue to try again.",
         "alreadyRegistered": "This device already has a passkey for this account.",
         "registrationFailed": "An error occurred during passkey registration",
-        "couldNotVerify": "Could not verify passkey"
+        "couldNotVerify": "Could not verify passkey",
+        "missingSessionOrUser": "Missing session or user information",
+        "missingCode": "Missing code for user-based registration"
       }
     }
   },
@@ -328,7 +335,11 @@
     "set": {
       "title": "Set up 2-Factor",
       "description": "Set up a device as a second factor.",
-      "submit": "Continue"
+      "submit": "Continue",
+      "errors": {
+        "couldNotRegister": "Could not register the security key",
+        "couldNotVerify": "Could not verify the security key"
+      }
     }
   },
   "register": {
@@ -368,12 +379,14 @@
     "labels": {
       "firstname": "First name",
       "lastname": "Last name",
-      "email": "E-mail"
+      "email": "E-mail",
+      "username": "Username"
     },
     "required": {
       "firstname": "This field is required",
       "lastname": "This field is required",
-      "email": "This field is required"
+      "email": "This field is required",
+      "username": "This field is required"
     },
     "errors": {
       "couldNotCreateUser": "Could not create user",
@@ -475,7 +488,10 @@
       "disclaimer": "By clicking Allow, you allow {appName} and Zitadel to use your information in accordance with their respective terms of service and privacy policies. You can revoke this access at any time.",
       "usercode": "Code displayed on your device:",
       "submit": "Allow",
-      "deny": "Deny"
+      "deny": "Deny",
+      "errors": {
+        "couldNotComplete": "Could not complete the request"
+      }
     },
     "scope": {
       "openid": "Verify your identity.",

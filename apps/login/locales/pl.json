@@ -1,7 +1,12 @@
 {
   "common": {
     "back": "Powrót",
-    "title": "Zaloguj się za pomocą Zitadel"
+    "title": "Zaloguj się za pomocą Zitadel",
+    "themeSwitch": {
+      "light": "Przełącz na tryb jasny",
+      "system": "Przełącz na tryb systemowy",
+      "dark": "Przełącz na tryb ciemny"
+    }
   },
   "accounts": {
     "title": "Konta",
@@ -316,7 +321,9 @@
         "registrationCancelled": "Rejestracja klucza dostępu została anulowana lub nie była dozwolona. Naciśnij Kontynuuj, aby spróbować ponownie.",
         "alreadyRegistered": "To urządzenie ma już klucz dostępu dla tego konta.",
         "registrationFailed": "Wystąpił błąd podczas rejestracji klucza dostępu",
-        "couldNotVerify": "Nie można zweryfikować klucza dostępu"
+        "couldNotVerify": "Nie można zweryfikować klucza dostępu",
+        "missingSessionOrUser": "Brak informacji o sesji lub użytkowniku",
+        "missingCode": "Brak kodu do rejestracji opartej na użytkowniku"
       }
     }
   },
@@ -328,7 +335,11 @@
     "set": {
       "title": "Skonfiguruj uwierzytelnianie dwuskładnikowe",
       "description": "Skonfiguruj urządzenie jako dodatkowy czynnik uwierzytelniania.",
-      "submit": "Kontynuuj"
+      "submit": "Kontynuuj",
+      "errors": {
+        "couldNotRegister": "Nie udało się zarejestrować klucza bezpieczeństwa",
+        "couldNotVerify": "Nie udało się zweryfikować klucza bezpieczeństwa"
+      }
     }
   },
   "register": {
@@ -368,12 +379,14 @@
     "labels": {
       "firstname": "Imię",
       "lastname": "Nazwisko",
-      "email": "E-mail"
+      "email": "E-mail",
+      "username": "Nazwa użytkownika"
     },
     "required": {
       "firstname": "To pole jest wymagane",
       "lastname": "To pole jest wymagane",
-      "email": "To pole jest wymagane"
+      "email": "To pole jest wymagane",
+      "username": "To pole jest wymagane"
     },
     "errors": {
       "couldNotCreateUser": "Nie udało się utworzyć użytkownika",
@@ -474,7 +487,10 @@
       "description": "{appName} będzie miało dostęp do:",
       "disclaimer": "Klikając Zezwól, pozwalasz tej aplikacji i Zitadel na korzystanie z Twoich informacji zgodnie z ich odpowiednimi warunkami użytkowania i politykami prywatności. Możesz cofnąć ten dostęp w dowolnym momencie.",
       "submit": "Zezwól",
-      "deny": "Odmów"
+      "deny": "Odmów",
+      "errors": {
+        "couldNotComplete": "Nie udało się zrealizować żądania"
+      }
     },
     "scope": {
       "openid": "Zweryfikuj swoją tożsamość.",
