@@ -32,6 +32,19 @@ export type Cookie = {
 
 type SessionCookie<T> = Cookie & T;
 
+/**
+ * Whether cookies get the `Secure` attribute. ZITADEL_COOKIE_SECURE ("true"/"false") overrides the default,
+ * which is secure in production. Plain-HTTP deployments (ExternalSecure: false) need "false", otherwise
+ * browsers drop the cookies.
+ */
+export function secureCookiesEnabled(): boolean {
+  const configured = process.env.ZITADEL_COOKIE_SECURE?.trim().toLowerCase();
+  if (configured === "true" || configured === "false") {
+    return configured === "true";
+  }
+  return process.env.NODE_ENV === "production";
+}
+
 function isExpired(session: Cookie, now: Date): boolean {
   return session.expirationTs ? timestampDate(timestampFromMs(Number(session.expirationTs))) <= now : false;
 }
@@ -107,7 +120,7 @@ async function setSessionHttpOnlyCookie<T>(sessions: SessionCookie<T>[], iFrameE
     path: "/",
     sameSite: resolvedSameSite,
     // "none" is only accepted by browsers together with "secure", otherwise the cookie is silently dropped
-    secure: process.env.NODE_ENV === "production" || resolvedSameSite === "none",
+    secure: secureCookiesEnabled() || resolvedSameSite === "none",
   });
 }
 

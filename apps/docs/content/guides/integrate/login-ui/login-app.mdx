@@ -151,4 +151,8 @@ If you want to enable automatic code submission (e.g. for a smoother UX when lin
 A new OTP SMS code can only be requested 30 seconds after the previous one for the same session; the "Resend code" button shows a countdown until then.
 Set `OTP_SMS_RESEND_COOLDOWN_SECONDS` to change the cooldown, or to `0` to disable it.
 
+The Login app's cookies (e.g. the `sessions` cookie) carry the `Secure` attribute by default, so browsers drop them on plain-HTTP origins.
+If you serve the Login over HTTP (e.g. a dev or test setup with `ExternalSecure: false`), set `ZITADEL_COOKIE_SECURE` to `false`, otherwise sessions are not kept between requests.
+Cookies for iframe embedding (`SameSite=None`) are always `Secure`.
+
 ![](../../../../public/img/deploy-to-vercel.png)

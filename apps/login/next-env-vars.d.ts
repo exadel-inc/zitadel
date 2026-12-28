@@ -40,6 +40,14 @@ declare namespace NodeJS {
     ZITADEL_SESSION_COOKIE_SECRET?: string;
 
     /**
+     * Optional: whether the login's cookies get the `Secure` attribute ("true" or "false").
+     * Defaults to secure when NODE_ENV is "production" (always the case in the official image).
+     * Set to "false" for plain-HTTP deployments (ExternalSecure: false), where browsers drop Secure cookies.
+     * Cookies for iframe embedding (sameSite "none") are always secure.
+     */
+    ZITADEL_COOKIE_SECURE?: string;
+
+    /**
      * Path to a private key file for login client JWT authentication.
      * When set, the login service reads this key and signs JWTs with a
      * hardcoded subject of "login-client".
