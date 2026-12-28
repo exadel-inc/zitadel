@@ -12,6 +12,7 @@ type limitsWriteModel struct {
 	rollingAggregateID string
 	auditLogRetention  *time.Duration
 	block              *bool
+	ldapIDPs           *limits.Limit
 }
 
 // newLimitsWriteModel aggregateId is filled by reducing unit matching events
@@ -50,10 +51,14 @@ func (wm *limitsWriteModel) Reduce() error {
 			if e.Block != nil {
 				wm.block = e.Block
 			}
+			if e.LDAPIDPs != nil {
+				wm.ldapIDPs = e.LDAPIDPs
+			}
 		case *limits.ResetEvent:
 			wm.rollingAggregateID = ""
 			wm.auditLogRetention = nil
 			wm.block = nil
+			wm.ldapIDPs = nil
 		}
 	}
 	if err := wm.WriteModel.Reduce(); err != nil {
@@ -76,6 +81,9 @@ func (wm *limitsWriteModel) NewChanges(setLimits *SetLimits) (changes []limits.L
 	}
 	if setLimits.Block != nil && (wm.block == nil || *wm.block != *setLimits.Block) {
 		changes = append(changes, limits.ChangeBlock(setLimits.Block))
+	}
+	if setLimits.LDAPIDPs != nil && (wm.ldapIDPs == nil || *wm.ldapIDPs != *setLimits.LDAPIDPs) {
+		changes = append(changes, limits.ChangeLDAPIDPs(setLimits.LDAPIDPs))
 	}
 	return changes
 }

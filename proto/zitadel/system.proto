@@ -871,6 +871,18 @@ message SetLimitsRequest {
       description: "if block is true, requests are responded with a resource exhausted error code.";
     }
   ];
+  Limit ldap_idps = 4 [
+    (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+      description: "ldapIdps limits the number of LDAP identity providers. If resource_disabled is true, LDAP identity providers are disabled. If resource_disabled is false and limit is 0, no limit is applied.";
+    }
+  ];
+}
+
+message Limit {
+  // if true, the resource is disabled altogether
+  bool resource_disabled = 1;
+  // the maximum number of resources, 0 means no limit if the resource is not disabled
+  uint32 limit = 2;
 }
 
 

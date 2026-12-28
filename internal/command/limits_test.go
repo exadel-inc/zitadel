@@ -160,6 +160,83 @@ func TestLimits_SetLimits(t *testing.T) {
 			},
 		},
 		{
+			name: "update limits disable ldap idps, ok",
+			fields: func(*testing.T) (*eventstore.Eventstore, id.Generator) {
+				return eventstoreExpect(
+						t,
+						expectFilter(
+							eventFromEventPusher(
+								limits.NewSetEvent(
+									eventstore.NewBaseEventForPush(
+										context.Background(),
+										&limits.NewAggregate("limits1", "instance1").Aggregate,
+										limits.SetEventType,
+									),
+									limits.ChangeLDAPIDPs(&limits.Limit{Limit: 5}),
+								),
+							),
+						),
+						expectPush(
+							eventFromEventPusherWithInstanceID(
+								"instance1",
+								limits.NewSetEvent(
+									eventstore.NewBaseEventForPush(
+										context.Background(),
+										&limits.NewAggregate("limits1", "instance1").Aggregate,
+										limits.SetEventType,
+									),
+									limits.ChangeLDAPIDPs(&limits.Limit{ResourceDisabled: true}),
+								),
+							),
+						),
+					),
+					nil
+			},
+			args: args{
+				ctx: authz.WithInstanceID(context.Background(), "instance1"),
+				setLimits: &SetLimits{
+					LDAPIDPs: &limits.Limit{ResourceDisabled: true},
+				},
+			},
+			res: res{
+				want: &domain.ObjectDetails{
+					ResourceOwner: "instance1",
+				},
+			},
+		},
+		{
+			name: "update limits ldap idps unchanged, no push",
+			fields: func(*testing.T) (*eventstore.Eventstore, id.Generator) {
+				return eventstoreExpect(
+						t,
+						expectFilter(
+							eventFromEventPusher(
+								limits.NewSetEvent(
+									eventstore.NewBaseEventForPush(
+										context.Background(),
+										&limits.NewAggregate("limits1", "instance1").Aggregate,
+										limits.SetEventType,
+									),
+									limits.ChangeLDAPIDPs(&limits.Limit{Limit: 5}),
+								),
+							),
+						),
+					),
+					nil
+			},
+			args: args{
+				ctx: authz.WithInstanceID(context.Background(), "instance1"),
+				setLimits: &SetLimits{
+					LDAPIDPs: &limits.Limit{Limit: 5},
+				},
+			},
+			res: res{
+				want: &domain.ObjectDetails{
+					ResourceOwner: "instance1",
+				},
+			},
+		},
+		{
 			name: "set limits after resetting limits, ok",
 			fields: func(*testing.T) (*eventstore.Eventstore, id.Generator) {
 				return eventstoreExpect(
