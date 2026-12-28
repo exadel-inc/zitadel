@@ -2,9 +2,11 @@ package management
 
 import (
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	"github.com/zitadel/zitadel/internal/command"
 	"github.com/zitadel/zitadel/internal/repository/idp"
@@ -288,4 +290,53 @@ func Test_updateZitadelProviderToCommand(t *testing.T) {
 			assert.Equal(t, tt.want, got)
 		})
 	}
+}
+
+func Test_JWTProviderToCommand(t *testing.T) {
+	t.Parallel()
+	want := command.JWTProvider{
+		Name:        "jwt",
+		Issuer:      "issuer",
+		JWTEndpoint: "https://jwt",
+		KeyEndpoint: "https://keys",
+		HeaderName:  "header",
+		Audience:    "audience",
+		ClockSkew:   5 * time.Second,
+		MaxAge:      30 * time.Minute,
+	}
+	t.Run("add", func(t *testing.T) {
+		t.Parallel()
+		got := addJWTProviderToCommand(&mgmt_pb.AddJWTProviderRequest{
+			Name:         "jwt",
+			Issuer:       "issuer",
+			JwtEndpoint:  "https://jwt",
+			KeysEndpoint: "https://keys",
+			HeaderName:   "header",
+			Audience:     "audience",
+			ClockSkew:    durationpb.New(5 * time.Second),
+			MaxAge:       durationpb.New(30 * time.Minute),
+		})
+		assert.Equal(t, want, got)
+	})
+	t.Run("update", func(t *testing.T) {
+		t.Parallel()
+		got := updateJWTProviderToCommand(&mgmt_pb.UpdateJWTProviderRequest{
+			Id:           "id",
+			Name:         "jwt",
+			Issuer:       "issuer",
+			JwtEndpoint:  "https://jwt",
+			KeysEndpoint: "https://keys",
+			HeaderName:   "header",
+			Audience:     "audience",
+			ClockSkew:    durationpb.New(5 * time.Second),
+			MaxAge:       durationpb.New(30 * time.Minute),
+		})
+		assert.Equal(t, want, got)
+	})
+	t.Run("not set", func(t *testing.T) {
+		t.Parallel()
+		got := addJWTProviderToCommand(&mgmt_pb.AddJWTProviderRequest{})
+		assert.Zero(t, got.ClockSkew)
+		assert.Zero(t, got.MaxAge)
+	})
 }

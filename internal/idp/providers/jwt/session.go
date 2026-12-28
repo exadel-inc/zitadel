@@ -73,9 +73,6 @@ func (s *Session) ExpiresAt() time.Time {
 
 func (s *Session) validateToken(ctx context.Context, token string) (*oidc.IDTokenClaims, error) {
 	logging.Debug("begin token validation")
-	// TODO: be able to specify them in the template: https://github.com/zitadel/zitadel/issues/5322
-	offset := 3 * time.Second
-	maxAge := time.Hour
 	claims := new(oidc.IDTokenClaims)
 	payload, err := oidc.ParseToken(token, claims)
 	if err != nil {
@@ -92,11 +89,11 @@ func (s *Session) validateToken(ctx context.Context, token string) (*oidc.IDToke
 		return nil, fmt.Errorf("%w: invalid signature: %v", ErrInvalidToken, err)
 	}
 
-	if err = oidc.CheckExpiration(claims, offset); err != nil {
+	if err = oidc.CheckExpiration(claims, s.clockSkew); err != nil {
 		return nil, fmt.Errorf("%w: expired: %v", ErrInvalidToken, err)
 	}
 
-	if err = oidc.CheckIssuedAt(claims, maxAge, offset); err != nil {
+	if err = oidc.CheckIssuedAt(claims, s.maxAge, s.clockSkew); err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrInvalidToken, err)
 	}
 

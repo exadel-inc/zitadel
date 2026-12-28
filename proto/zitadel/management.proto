@@ -13362,6 +13362,20 @@ message AddJWTProviderRequest {
             description: "the expected audience in the JWT, if not provided the audience is not validated";
         }
     ];
+    google.protobuf.Duration clock_skew = 8 [
+        (validate.rules).duration = {gte: {}},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            example: "\"5s\"";
+            description: "the allowed clock skew for the validation of the time based claims (exp, iat) of the JWT, if not provided the default of 3 seconds is used";
+        }
+    ];
+    google.protobuf.Duration max_age = 9 [
+        (validate.rules).duration = {gte: {}},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            example: "\"3600s\"";
+            description: "the maximum age of the JWT since it was issued (iat), if not provided the default of 1 hour is used";
+        }
+    ];
 }
 
 message AddJWTProviderResponse {
@@ -13387,6 +13401,20 @@ message UpdateJWTProviderRequest {
         (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
             example: "\"my-audience\"";
             description: "the expected audience in the JWT, if not provided the audience is not validated";
+        }
+    ];
+    google.protobuf.Duration clock_skew = 9 [
+        (validate.rules).duration = {gte: {}},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            example: "\"5s\"";
+            description: "the allowed clock skew for the validation of the time based claims (exp, iat) of the JWT, if not provided the default of 3 seconds is used";
+        }
+    ];
+    google.protobuf.Duration max_age = 10 [
+        (validate.rules).duration = {gte: {}},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            example: "\"3600s\"";
+            description: "the maximum age of the JWT since it was issued (iat), if not provided the default of 1 hour is used";
         }
     ];
 }

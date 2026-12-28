@@ -92,12 +92,14 @@ type IDPOIDC struct {
 }
 
 type JWT struct {
-	IDPConfigID  string `json:"idpConfigId"`
-	JWTEndpoint  string `json:"jwtEndpoint,omitempty"`
-	Issuer       string `json:"issuer,omitempty"`
-	KeysEndpoint string `json:"keysEndpoint,omitempty"`
-	HeaderName   string `json:"headerName,omitempty"`
-	Audience     string `json:"audience,omitempty"`
+	IDPConfigID  string        `json:"idpConfigId"`
+	JWTEndpoint  string        `json:"jwtEndpoint,omitempty"`
+	Issuer       string        `json:"issuer,omitempty"`
+	KeysEndpoint string        `json:"keysEndpoint,omitempty"`
+	HeaderName   string        `json:"headerName,omitempty"`
+	Audience     string        `json:"audience,omitempty"`
+	ClockSkew    time.Duration `json:"clockSkew,omitempty"`
+	MaxAge       time.Duration `json:"maxAge,omitempty"`
 }
 
 type IDPJWT struct {

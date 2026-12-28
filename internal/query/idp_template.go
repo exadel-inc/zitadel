@@ -84,6 +84,8 @@ type JWTIDPTemplate struct {
 	HeaderName   string
 	Endpoint     string
 	Audience     string
+	ClockSkew    time.Duration
+	MaxAge       time.Duration
 }
 
 type AzureADIDPTemplate struct {
@@ -368,6 +370,14 @@ var (
 	}
 	JWTAudienceCol = Column{
 		name:  projection.JWTAudienceCol,
+		table: jwtIdpTemplateTable,
+	}
+	JWTClockSkewCol = Column{
+		name:  projection.JWTClockSkewCol,
+		table: jwtIdpTemplateTable,
+	}
+	JWTMaxAgeCol = Column{
+		name:  projection.JWTMaxAgeCol,
 		table: jwtIdpTemplateTable,
 	}
 )
@@ -964,6 +974,8 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 			JWTKeysEndpointCol.identifier(),
 			JWTHeaderNameCol.identifier(),
 			JWTAudienceCol.identifier(),
+			JWTClockSkewCol.identifier(),
+			JWTMaxAgeCol.identifier(),
 			// azure
 			AzureADIDCol.identifier(),
 			AzureADClientIDCol.identifier(),
@@ -1094,6 +1106,8 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 			jwtKeysEndpoint := sql.NullString{}
 			jwtHeaderName := sql.NullString{}
 			jwtAudience := sql.NullString{}
+			jwtClockSkew := sql.NullInt64{}
+			jwtMaxAge := sql.NullInt64{}
 
 			azureadID := sql.NullString{}
 			azureadClientID := sql.NullString{}
@@ -1221,6 +1235,8 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 				&jwtKeysEndpoint,
 				&jwtHeaderName,
 				&jwtAudience,
+				&jwtClockSkew,
+				&jwtMaxAge,
 				// azure
 				&azureadID,
 				&azureadClientID,
@@ -1349,6 +1365,8 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 					HeaderName:   jwtHeaderName.String,
 					Endpoint:     jwtEndpoint.String,
 					Audience:     jwtAudience.String,
+					ClockSkew:    time.Duration(jwtClockSkew.Int64),
+					MaxAge:       time.Duration(jwtMaxAge.Int64),
 				}
 			}
 			if azureadID.Valid {
@@ -1515,6 +1533,8 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 			JWTKeysEndpointCol.identifier(),
 			JWTHeaderNameCol.identifier(),
 			JWTAudienceCol.identifier(),
+			JWTClockSkewCol.identifier(),
+			JWTMaxAgeCol.identifier(),
 			// azure
 			AzureADIDCol.identifier(),
 			AzureADClientIDCol.identifier(),
@@ -1650,6 +1670,8 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 				jwtKeysEndpoint := sql.NullString{}
 				jwtHeaderName := sql.NullString{}
 				jwtAudience := sql.NullString{}
+				jwtClockSkew := sql.NullInt64{}
+				jwtMaxAge := sql.NullInt64{}
 
 				azureadID := sql.NullString{}
 				azureadClientID := sql.NullString{}
@@ -1777,6 +1799,8 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 					&jwtKeysEndpoint,
 					&jwtHeaderName,
 					&jwtAudience,
+					&jwtClockSkew,
+					&jwtMaxAge,
 					// azure
 					&azureadID,
 					&azureadClientID,
@@ -1904,6 +1928,8 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 						HeaderName:   jwtHeaderName.String,
 						Endpoint:     jwtEndpoint.String,
 						Audience:     jwtAudience.String,
+						ClockSkew:    time.Duration(jwtClockSkew.Int64),
+						MaxAge:       time.Duration(jwtMaxAge.Int64),
 					}
 				}
 				if azureadID.Valid {

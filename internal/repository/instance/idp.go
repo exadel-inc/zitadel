@@ -307,6 +307,8 @@ func NewJWTIDPAddedEvent(
 	keysEndpoint,
 	headerName,
 	audience string,
+	clockSkew,
+	maxAge time.Duration,
 	options idp.Options,
 ) *JWTIDPAddedEvent {
 
@@ -324,6 +326,8 @@ func NewJWTIDPAddedEvent(
 			keysEndpoint,
 			headerName,
 			audience,
+			clockSkew,
+			maxAge,
 			options,
 		),
 	}

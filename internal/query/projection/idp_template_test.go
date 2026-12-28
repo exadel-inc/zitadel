@@ -4281,7 +4281,9 @@ func TestIDPTemplateProjection_reducesJWT(t *testing.T) {
 	"isAutoCreation": true,
 	"isAutoUpdate": true,
 	"autoLinkingOption": 1,
-	"audience": "audience"
+	"audience": "audience",
+	"clockSkew": 5000000000,
+	"maxAge": 1800000000000
 }`),
 					), instance.JWTIDPAddedEventMapper),
 			},
@@ -4312,7 +4314,7 @@ func TestIDPTemplateProjection_reducesJWT(t *testing.T) {
 							},
 						},
 						{
-							expectedStmt: "INSERT INTO projections.idp_templates6_jwt (idp_id, instance_id, issuer, jwt_endpoint, keys_endpoint, header_name, audience) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+							expectedStmt: "INSERT INTO projections.idp_templates6_jwt (idp_id, instance_id, issuer, jwt_endpoint, keys_endpoint, header_name, audience, clock_skew, max_age) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
 							expectedArgs: []interface{}{
 								"idp-id",
 								"instance-id",
@@ -4321,6 +4323,8 @@ func TestIDPTemplateProjection_reducesJWT(t *testing.T) {
 								"keys",
 								"header",
 								"audience",
+								5 * time.Second,
+								30 * time.Minute,
 							},
 						},
 					},
@@ -4376,7 +4380,7 @@ func TestIDPTemplateProjection_reducesJWT(t *testing.T) {
 							},
 						},
 						{
-							expectedStmt: "INSERT INTO projections.idp_templates6_jwt (idp_id, instance_id, issuer, jwt_endpoint, keys_endpoint, header_name, audience) VALUES ($1, $2, $3, $4, $5, $6, $7)",
+							expectedStmt: "INSERT INTO projections.idp_templates6_jwt (idp_id, instance_id, issuer, jwt_endpoint, keys_endpoint, header_name, audience, clock_skew, max_age) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
 							expectedArgs: []interface{}{
 								"idp-id",
 								"instance-id",
@@ -4385,6 +4389,8 @@ func TestIDPTemplateProjection_reducesJWT(t *testing.T) {
 								"keys",
 								"header",
 								"audience",
+								time.Duration(0),
+								time.Duration(0),
 							},
 						},
 					},
@@ -4447,6 +4453,8 @@ func TestIDPTemplateProjection_reducesJWT(t *testing.T) {
 	"keysEndpoint": "keys",
 	"headerName": "header",
 	"audience": "audience",
+	"clockSkew": 5000000000,
+	"maxAge": 1800000000000,
 	"isCreationAllowed": true,
 	"isLinkingAllowed": true,
 	"isAutoCreation": true,
@@ -4476,13 +4484,15 @@ func TestIDPTemplateProjection_reducesJWT(t *testing.T) {
 							},
 						},
 						{
-							expectedStmt: "UPDATE projections.idp_templates6_jwt SET (jwt_endpoint, keys_endpoint, header_name, issuer, audience) = ($1, $2, $3, $4, $5) WHERE (idp_id = $6) AND (instance_id = $7)",
+							expectedStmt: "UPDATE projections.idp_templates6_jwt SET (jwt_endpoint, keys_endpoint, header_name, issuer, audience, clock_skew, max_age) = ($1, $2, $3, $4, $5, $6, $7) WHERE (idp_id = $8) AND (instance_id = $9)",
 							expectedArgs: []interface{}{
 								"jwt",
 								"keys",
 								"header",
 								"issuer",
 								"audience",
+								5 * time.Second,
+								30 * time.Minute,
 								"idp-id",
 								"instance-id",
 							},

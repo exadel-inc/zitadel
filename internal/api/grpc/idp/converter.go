@@ -1,6 +1,8 @@
 package idp
 
 import (
+	"time"
+
 	"github.com/crewjam/saml"
 	"github.com/muhlemmer/gu"
 	dsig "github.com/russellhaering/goxmldsig"
@@ -536,8 +538,17 @@ func jwtConfigToPb(providerConfig *idp_pb.ProviderConfig, template *query.JWTIDP
 			KeysEndpoint: template.KeysEndpoint,
 			HeaderName:   template.HeaderName,
 			Audience:     template.Audience,
+			ClockSkew:    durationOrNil(template.ClockSkew),
+			MaxAge:       durationOrNil(template.MaxAge),
 		},
 	}
+}
+
+func durationOrNil(d time.Duration) *durationpb.Duration {
+	if d == 0 {
+		return nil
+	}
+	return durationpb.New(d)
 }
 
 func azureConfigToPb(providerConfig *idp_pb.ProviderConfig, template *query.AzureADIDPTemplate) {

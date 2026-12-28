@@ -29,6 +29,8 @@ func TestSession_FetchUser(t *testing.T) {
 		keysEndpoint  string
 		headerName    string
 		audience      string
+		clockSkew     time.Duration
+		maxAge        time.Duration
 		encryptionAlg func(t *testing.T) crypto.EncryptionAlgorithm
 		httpMock      func(issuer string)
 		authURL       string
@@ -364,6 +366,76 @@ func TestSession_FetchUser(t *testing.T) {
 				profile:           "profile",
 			},
 		},
+		{
+			name: "invalid token (issuedAt older than max age)",
+			fields: fields{
+				issuer:       "https://jwt.com",
+				jwtEndpoint:  "https://auth.com/jwt",
+				keysEndpoint: "https://jwt.com/keys",
+				headerName:   "jwt-header",
+				maxAge:       30 * time.Second,
+				encryptionAlg: func(t *testing.T) crypto.EncryptionAlgorithm {
+					return crypto.CreateMockEncryptionAlg(gomock.NewController(t))
+				},
+				httpMock: func(issuer string) {
+					gock.New(issuer).
+						Get("/keys").
+						Reply(200).
+						JSON(keys(t))
+				},
+				authURL: "https://auth.com/jwt?authRequestID=testState",
+				tokens: &oidc.Tokens[*oidc.IDTokenClaims]{
+					Token: &oauth2.Token{},
+					// iat is one minute in the past, which exceeds the configured max age of 30 seconds
+					IDToken: idToken(t, "https://jwt.com", time.Now().Add(time.Hour), time.Minute),
+				},
+			},
+			want: want{
+				err: func(err error) bool {
+					return errors.Is(err, ErrInvalidToken)
+				},
+			},
+		},
+		{
+			name: "successful fetch (issuedAt in the future within clock skew)",
+			fields: fields{
+				issuer:       "https://jwt.com",
+				jwtEndpoint:  "https://auth.com/jwt",
+				keysEndpoint: "https://jwt.com/keys",
+				headerName:   "jwt-header",
+				clockSkew:    2 * time.Minute,
+				encryptionAlg: func(t *testing.T) crypto.EncryptionAlgorithm {
+					return crypto.CreateMockEncryptionAlg(gomock.NewController(t))
+				},
+				httpMock: func(issuer string) {
+					gock.New(issuer).
+						Get("/keys").
+						Reply(200).
+						JSON(keys(t))
+				},
+				authURL: "https://auth.com/jwt?authRequestID=testState",
+				tokens: &oidc.Tokens[*oidc.IDTokenClaims]{
+					Token: &oauth2.Token{},
+					// iat is one minute in the future, which is tolerated by the configured clock skew of 2 minutes
+					IDToken: idToken(t, "https://jwt.com", time.Now().Add(time.Hour), -time.Minute),
+				},
+			},
+			want: want{
+				id:                "sub",
+				firstName:         "firstname",
+				lastName:          "lastname",
+				displayName:       "firstname lastname",
+				nickName:          "nickname",
+				preferredUsername: "username",
+				email:             "email",
+				isEmailVerified:   true,
+				phone:             "phone",
+				isPhoneVerified:   true,
+				preferredLanguage: language.English,
+				avatarURL:         "picture",
+				profile:           "profile",
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -380,6 +452,8 @@ func TestSession_FetchUser(t *testing.T) {
 				tt.fields.audience,
 				tt.fields.encryptionAlg(t),
 				http.DefaultClient,
+				WithClockSkew(tt.fields.clockSkew),
+				WithMaxAge(tt.fields.maxAge),
 			)
 			require.NoError(t, err)
 

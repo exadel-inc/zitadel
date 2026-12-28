@@ -124,6 +124,8 @@ func (p *relationalTablesProjection) reduceJWTIDPAdded(event eventstore.Event) (
 		Issuer:       idpEvent.Issuer,
 		KeysEndpoint: idpEvent.KeysEndpoint,
 		HeaderName:   idpEvent.HeaderName,
+		ClockSkew:    idpEvent.ClockSkew,
+		MaxAge:       idpEvent.MaxAge,
 	}
 
 	payloadJSON, err := json.Marshal(jwt)
@@ -224,6 +226,14 @@ func (p *relationalTablesProjection) reduceJWTIDPChangedColumns(payload *domain.
 	if idpEvent.Audience != nil && *idpEvent.Audience != payload.Audience {
 		payloadChanged = true
 		payload.Audience = *idpEvent.Audience
+	}
+	if idpEvent.ClockSkew != nil && *idpEvent.ClockSkew != payload.ClockSkew {
+		payloadChanged = true
+		payload.ClockSkew = *idpEvent.ClockSkew
+	}
+	if idpEvent.MaxAge != nil && *idpEvent.MaxAge != payload.MaxAge {
+		payloadChanged = true
+		payload.MaxAge = *idpEvent.MaxAge
 	}
 	return payloadChanged
 }
