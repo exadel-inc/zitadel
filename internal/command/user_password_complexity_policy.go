@@ -3,13 +3,12 @@ package command
 import (
 	"context"
 
-	"github.com/zitadel/zitadel/internal/api/authz"
 	"github.com/zitadel/zitadel/internal/command/preparation"
 	"github.com/zitadel/zitadel/internal/zerrors"
 )
 
-func passwordComplexityPolicyWriteModel(ctx context.Context, filter preparation.FilterToQueryReducer) (*PasswordComplexityPolicyWriteModel, error) {
-	wm, err := customPasswordComplexityPolicy(ctx, filter)
+func passwordComplexityPolicyWriteModel(ctx context.Context, filter preparation.FilterToQueryReducer, resourceOwner string) (*PasswordComplexityPolicyWriteModel, error) {
+	wm, err := customPasswordComplexityPolicy(ctx, filter, resourceOwner)
 	if err != nil || wm != nil && wm.State.Exists() {
 		return wm, err
 	}
@@ -20,8 +19,8 @@ func passwordComplexityPolicyWriteModel(ctx context.Context, filter preparation.
 	return nil, zerrors.ThrowInternal(nil, "USER-uQ96e", "Errors.Internal")
 }
 
-func customPasswordComplexityPolicy(ctx context.Context, filter preparation.FilterToQueryReducer) (*PasswordComplexityPolicyWriteModel, error) {
-	policy := NewOrgPasswordComplexityPolicyWriteModel(authz.GetCtxData(ctx).OrgID)
+func customPasswordComplexityPolicy(ctx context.Context, filter preparation.FilterToQueryReducer, resourceOwner string) (*PasswordComplexityPolicyWriteModel, error) {
+	policy := NewOrgPasswordComplexityPolicyWriteModel(resourceOwner)
 	events, err := filter(ctx, policy.Query())
 	if err != nil {
 		return nil, err
