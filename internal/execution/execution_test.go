@@ -18,6 +18,9 @@ import (
 	"github.com/go-jose/go-jose/v4"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/propagation"
+	"go.opentelemetry.io/otel/trace"
 	"go.uber.org/mock/gomock"
 	"google.golang.org/protobuf/types/known/structpb"
 
@@ -134,6 +137,34 @@ func Test_Call(t *testing.T) {
 			}
 		})
 	}
+}
+
+func Test_Call_propagatesTraceContext(t *testing.T) {
+	prev := otel.GetTextMapPropagator()
+	otel.SetTextMapPropagator(propagation.TraceContext{})
+	t.Cleanup(func() { otel.SetTextMapPropagator(prev) })
+
+	traceState, err := trace.ParseTraceState("vendor=value")
+	require.NoError(t, err)
+	parent := trace.NewSpanContext(trace.SpanContextConfig{
+		TraceID:    trace.TraceID{0x01},
+		SpanID:     trace.SpanID{0x02},
+		TraceFlags: trace.FlagsSampled,
+		TraceState: traceState,
+	})
+	ctx := trace.ContextWithRemoteSpanContext(context.Background(), parent)
+
+	var header http.Header
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		header = r.Header.Clone()
+	}))
+	defer server.Close()
+
+	_, err = execution.Call(ctx, server.URL, time.Minute, []byte("{}"), "", http.DefaultClient)
+	require.NoError(t, err)
+
+	assert.Equal(t, "00-01000000000000000000000000000000-0200000000000000-01", header.Get("traceparent"))
+	assert.Equal(t, "vendor=value", header.Get("tracestate"))
 }
 
 func Test_CallTarget(t *testing.T) {
