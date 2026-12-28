@@ -29,7 +29,7 @@ Follow the links below to assign roles to your users.
 
 ## Retrieve roles
 
-Roles can be requested via our auth and management APIs, from userinfo endpoint or ID token. Currently, administrator roles cannot be directly included in the token. You will need to use the ZITADEL APIs to retrieve them.
+Roles can be requested via the ZITADEL v2 APIs (Authorization Service and Internal Permission Service), from the userinfo endpoint or the ID token. Currently, administrator roles cannot be directly included in the token. You will need to use the ZITADEL APIs to retrieve them.
 
 ### Generate a token
 
@@ -214,278 +214,252 @@ If your application requires a custom role structure, [ZITADEL actions](/apis/ac
 
 </details>
 
-### Retrieve roles using the auth API
+### Retrieve roles using the Authorization Service API
 
-Now we will use the auth API to retrieve roles from a logged-in user using the user’s token
-The base URL is: **https://`${CUSTOM_DOMAIN}`/auth/v1**
+You can use the [Authorization Service](/reference/api/authorization/zitadel.authorization.v2.AuthorizationService.ListAuthorizations) (v2) to retrieve the role assignments of a user.
+In the API, role assignments are called authorizations. Each authorization consists of a project, an organization, a user and the granted roles.
 
-Let’s start with a user who has multiple roles in different organizations in a multi-tenanted setup. You can use the logged-in user’s token or the service account’s token to retrieve the roles assigned to this user using the [APIs listed under user authorizations/grants in the auth API](/reference/api/authorization/zitadel.authorization.v2.AuthorizationService.ListAuthorizations).
+The endpoint is served via the Connect protocol (gRPC and HTTP/JSON) under: **https://`${CUSTOM_DOMAIN}`/zitadel.authorization.v2.AuthorizationService/**
+
 **Scope used:** `openid urn:zitadel:iam:org:project:id:zitadel:aud`
 
-#### **1. List my project roles**
+#### **1. List my role assignments**
 
-Returns a list of roles for the authenticated user and for the requesting project (based on the token). See the [ListMyProjectPermissions](/reference/api/auth/zitadel.auth.v1.AuthService.ListMyProjectPermissions) API reference.
+Let’s start with a user who has multiple roles in different organizations in a multi-tenanted setup.
+A user does not need any permissions to list their own role assignments.
+Use the logged-in user’s token and filter by the user’s own ID. See the [ListAuthorizations](/reference/api/authorization/zitadel.authorization.v2.AuthorizationService.ListAuthorizations) API reference.
 
-**URL: https://`${CUSTOM_DOMAIN}`/auth/v1/permissions/me/_search**
-
-**cURL request:**
-```bash
-curl -L -X POST 'https://${CUSTOM_DOMAIN}/auth/v1/permissions/me/_search' \
--H 'Accept: application/json' \
--H 'Authorization: Bearer <TOKEN>'
-```
-
-**Sample response:**
-
-```bash
-{
-  "result": [
-    "cfo"
-  ]
-}
-```
-
-#### **2. List my ZITADEL permissions**
-
-Returns a list of permissions the authenticated user has in ZITADEL based on the administrator roles the user has. (e.g: `ORG_OWNER` = `org.read`, `org.write`, ...). See the [ListMyZitadelPermissions](/reference/api/auth/zitadel.auth.v1.AuthService.ListMyZitadelPermissions) API reference.
-
-This request can be used if you are building a management UI. For instance, if the UI is managing users, you can show the management functionality based on the permissions the user has. Here’s an example: if the user has `user.read` and `user.write` permission you can show the edit buttons, if the user only has `user.read` permission, you can hide the edit buttons.
-
-**URL: https://`${CUSTOM_DOMAIN}`/auth/v1/permissions/zitadel/me/_search**
-
-**cURL Request:**
-
-```bash
-curl -L -X POST 'https://${CUSTOM_DOMAIN}/auth/v1/permissions/zitadel/me/_search' \
--H 'Accept: application/json' \
--H 'Authorization: Bearer <TOKEN>'
-```
-
-**Sample result:**
-
-```bash
-{
-  "result": [
-    "org.read",
-    "user.read",
-    "user.global.read",
-    "user.write",
-    "user.delete",
-    "user.grant.read",
-    "user.grant.write",
-    "user.grant.delete",
-    "user.membership.read",
-    "policy.read",
-    "project.read",
-    "project.role.read",
-    "org.member.read",
-    "org.idp.read",
-    "org.action.read",
-    "org.flow.read",
-    "project.member.read",
-    "project.app.read",
-    "project.grant.read",
-    "project.grant.member.read",
-    "project.grant.user.grant.read",
-    "project.read:self",
-    "project.create"
-  ]
-}
-```
-
-#### **3. List my role assignments**
-
-Returns a list of roles the authenticated user has been assigned. Role assignments (referred to as user grants in the APIs) consist of an organization, a project, and roles. See the [ListMyUserGrants](/reference/api/auth/zitadel.auth.v1.AuthService.ListMyUserGrants) API reference.
-
-**URL: https://`${CUSTOM-DOMAIN}`/auth/v1/usergrants/me/_search**
+**URL: https://`${CUSTOM_DOMAIN}`/zitadel.authorization.v2.AuthorizationService/ListAuthorizations**
 
 **cURL request:**
 
 ```bash
-curl -L -X POST 'https://${CUSTOM_DOMAIN}/auth/v1/usergrants/me/_search' \
+curl -L -X POST 'https://${CUSTOM_DOMAIN}/zitadel.authorization.v2.AuthorizationService/ListAuthorizations' \
 -H 'Content-Type: application/json' \
 -H 'Accept: application/json' \
 -H 'Authorization: Bearer <TOKEN>' \
 --data-raw '{
-  "query": {
-    "offset": "0",
-    "limit": 100,
-    "asc": true
-  }
-}'
-```
-
-**Sample result:**
-```bash
-{
-  "details": {
-    "totalResult": "3",
-    "processedSequence": "339",
-    "viewTimestamp": "2023-07-19T09:20:34.371331Z"
-  },
-  "result": [
-    {
-      "orgId": "223279178798072065",
-      "projectId": "223281986649719041",
-      "userId": "223427827918176513",
-      "roles": [
-        "corporate member"
-      ],
-      "orgName": "Org A",
-      "grantId": "223428842084106497",
-      "details": {
-        "sequence": "296",
-        "creationDate": "2023-07-18T08:46:07.692435Z",
-        "changeDate": "2023-07-18T08:46:07.692435Z",
-        "resourceOwner": "223279178798072065"
-      },
-      "orgDomain": "org-a.user-authorizations-io8epz.zitadel.cloud",
-      "projectName": "HR",
-      "projectGrantId": "223282340514758913",
-      "roleKeys": [
-        "corporate member"
-      ],
-      "userType": "TYPE_HUMAN"
-    },
-    {
-      "orgId": "223279223391912193",
-      "projectId": "223281986649719041",
-      "userId": "223427827918176513",
-      "roles": [
-        "corporate member"
-      ],
-      "orgName": "Org B",
-      "grantId": "223428980244480257",
-      "details": {
-        "sequence": "298",
-        "creationDate": "2023-07-18T08:47:30.015324Z",
-        "changeDate": "2023-07-18T08:47:30.015324Z",
-        "resourceOwner": "223279223391912193"
-      },
-      "orgDomain": "org-b.user-authorizations-io8epz.zitadel.cloud",
-      "projectName": "HR",
-      "projectGrantId": "223282930787549441",
-      "roleKeys": [
-        "corporate member"
-      ],
-      "userType": "TYPE_HUMAN"
-    },
-    {
-      "orgId": "223281939119866113",
-      "projectId": "223281986649719041",
-      "userId": "223427827918176513",
-      "roles": [
-        "cfo"
-      ],
-      "orgName": "Corporate",
-      "grantId": "223428420858544385",
-      "details": {
-        "sequence": "293",
-        "creationDate": "2023-07-18T08:41:56.649257Z",
-        "changeDate": "2023-07-18T08:44:33.094117Z",
-        "resourceOwner": "223281939119866113"
-      },
-      "orgDomain": "corporate.user-authorizations-io8epz.zitadel.cloud",
-      "projectName": "HR",
-      "roleKeys": [
-        "cfo"
-      ],
-      "userType": "TYPE_HUMAN"
-    }
-  ]
-}
-```
-
-### Retrieve roles using the management API
-Now we will use the management API to retrieve user roles under an admin user.
-
-The base URL is: **https://`${CUSTOM_DOMAIN}`/management/v1**
-
-In [APIs listed under user grants in the management API](/reference/api/management), you will see that you can use the management API to retrieve and modify user grants. The two API paths that we are interested in to fetch user roles are given below.
-
-**Scope used:** `openid urn:zitadel:iam:org:project:id:zitadel:aud`
-
-#### **1. Search user grants**
-
-Returns a list of user roles that match the search queries. A user with administrator permissions will call this API and will also have to reside in the same organization as the user. See the [ListUserGrants](/reference/api/management/zitadel.management.v1.ManagementService.ListUserGrants) API reference.
-
-**URL: https://`${CUSTOM_DOMAIN}`/management/v1/users/grants/_search**
-
-**cURL request:**
-
-```bash
-curl -L -X POST 'https://${CUSTOM_DOMAIN}/management/v1/users/grants/_search' \
--H 'Content-Type: application/json' \
--H 'Accept: application/json' \
--H 'Authorization: Bearer <TOKEN>' \
---data '{
-  "query": {
+  "pagination": {
     "offset": "0",
     "limit": 100,
     "asc": true
   },
-  "queries": [
+  "filters": [
     {
-      "user_id_query": {
-        "user_id": "223427827918176513"
+      "inUserIds": {
+        "ids": ["223427827918176513"]
       }
     }
   ]
-}
+}'
 ```
 
-**Sample result:**
+**Sample response:**
 
-```bash
+```json
 {
-  "details": {
-    "totalResult": "1",
-    "processedSequence": "342",
-    "viewTimestamp": "2023-07-19T11:24:58.769023Z"
+  "pagination": {
+    "totalResult": "3",
+    "appliedLimit": "100"
   },
-  "result": [
+  "authorizations": [
+    {
+      "id": "223428842084106497",
+      "creationDate": "2023-07-18T08:46:07.692435Z",
+      "changeDate": "2023-07-18T08:46:07.692435Z",
+      "project": {
+        "id": "223281986649719041",
+        "name": "HR",
+        "organizationId": "223281939119866113"
+      },
+      "organization": {
+        "id": "223279178798072065",
+        "name": "Org A"
+      },
+      "user": {
+        "id": "223427827918176513",
+        "preferredLoginName": "david.wallace",
+        "displayName": "David Wallace",
+        "organizationId": "223281939119866113"
+      },
+      "state": "STATE_ACTIVE",
+      "roles": [
+        {
+          "key": "corporate member",
+          "displayName": "Corporate Member"
+        }
+      ]
+    },
+    {
+      "id": "223428980244480257",
+      "creationDate": "2023-07-18T08:47:30.015324Z",
+      "changeDate": "2023-07-18T08:47:30.015324Z",
+      "project": {
+        "id": "223281986649719041",
+        "name": "HR",
+        "organizationId": "223281939119866113"
+      },
+      "organization": {
+        "id": "223279223391912193",
+        "name": "Org B"
+      },
+      "user": {
+        "id": "223427827918176513",
+        "preferredLoginName": "david.wallace",
+        "displayName": "David Wallace",
+        "organizationId": "223281939119866113"
+      },
+      "state": "STATE_ACTIVE",
+      "roles": [
+        {
+          "key": "corporate member",
+          "displayName": "Corporate Member"
+        }
+      ]
+    },
     {
       "id": "223428420858544385",
-      "details": {
-        "sequence": "293",
-        "creationDate": "2023-07-18T08:41:56.649257Z",
-        "changeDate": "2023-07-18T08:44:33.094117Z",
-        "resourceOwner": "223281939119866113"
+      "creationDate": "2023-07-18T08:41:56.649257Z",
+      "changeDate": "2023-07-18T08:44:33.094117Z",
+      "project": {
+        "id": "223281986649719041",
+        "name": "HR",
+        "organizationId": "223281939119866113"
       },
-      "roleKeys": [
-        "cfo"
-      ],
-      "state": "USER_GRANT_STATE_ACTIVE",
-      "userId": "223427827918176513",
-      "userName": "david.wallace",
-      "firstName": "David",
-      "lastName": "Wallace",
-      "email": "david.wallace@dundermifflin.com",
-      "displayName": "David Wallace",
-      "orgId": "223281939119866113",
-      "orgName": "Corporate",
-      "orgDomain": "corporate.user-authorizations-io8epz.zitadel.cloud",
-      "projectId": "223281986649719041",
-      "projectName": "HR",
-      "preferredLoginName": "david.wallace",
-      "userType": "TYPE_HUMAN"
+      "organization": {
+        "id": "223281939119866113",
+        "name": "Corporate"
+      },
+      "user": {
+        "id": "223427827918176513",
+        "preferredLoginName": "david.wallace",
+        "displayName": "David Wallace",
+        "organizationId": "223281939119866113"
+      },
+      "state": "STATE_ACTIVE",
+      "roles": [
+        {
+          "key": "cfo",
+          "displayName": "CFO"
+        }
+      ]
     }
   ]
 }
 ```
 
-#### **2. User grant by ID**
+#### **2. Search role assignments as an administrator**
 
-Returns a user grant per ID. A user grant is a role a user has for a specific project and organization. See the [GetUserGrantByID](/reference/api/management/zitadel.management.v1.ManagementService.GetUserGrantByID) API reference.
+A user or service account with the `user.grant.read` permission (for example an `ORG_OWNER` or `ORG_USER_MANAGER`) can use the same endpoint to search the role assignments of other users.
+Combine the available filters, for example by user ID, project ID, organization ID, role key or state, to narrow down the result.
 
-**URL: https://`${CUSTOM_DOMAIN}`/management/v1/users/:userId/grants/:grantId**
+The following request returns the active role assignments of a user for a specific project:
+
+```bash
+curl -L -X POST 'https://${CUSTOM_DOMAIN}/zitadel.authorization.v2.AuthorizationService/ListAuthorizations' \
+-H 'Content-Type: application/json' \
+-H 'Accept: application/json' \
+-H 'Authorization: Bearer <TOKEN>' \
+--data-raw '{
+  "filters": [
+    {
+      "inUserIds": {
+        "ids": ["223427827918176513"]
+      }
+    },
+    {
+      "projectId": {
+        "id": "223281986649719041"
+      }
+    },
+    {
+      "state": {
+        "state": "STATE_ACTIVE"
+      }
+    }
+  ]
+}'
+```
+
+To retrieve a single role assignment by its ID, use the `authorizationIds` filter:
+
+```bash
+curl -L -X POST 'https://${CUSTOM_DOMAIN}/zitadel.authorization.v2.AuthorizationService/ListAuthorizations' \
+-H 'Content-Type: application/json' \
+-H 'Accept: application/json' \
+-H 'Authorization: Bearer <TOKEN>' \
+--data-raw '{
+  "filters": [
+    {
+      "authorizationIds": {
+        "ids": ["223428420858544385"]
+      }
+    }
+  ]
+}'
+```
+
+The response has the same structure as shown above.
+
+### Retrieve administrator roles using the Internal Permission Service API
+
+Administrator roles (e.g., `IAM_OWNER`, `ORG_OWNER`, `PROJECT_OWNER`) are not part of the token.
+Use the [Internal Permission Service](/reference/api/internal_permission/zitadel.internal_permission.v2.InternalPermissionService.ListAdministrators) (v2) to retrieve them.
+
+This request can be used if you are building a management UI. For instance, if the UI is managing users, you can show the management functionality based on the administrator roles the user has on an instance, organization, project or project grant.
+
+A user does not need any permissions to list their own administrator roles. To list the administrator roles of other users, the caller needs the respective `iam.member.read`, `org.member.read`, `project.member.read` or `project.grant.member.read` permission.
+
+**Scope used:** `openid urn:zitadel:iam:org:project:id:zitadel:aud`
+
+**URL: https://`${CUSTOM_DOMAIN}`/zitadel.internal_permission.v2.InternalPermissionService/ListAdministrators**
 
 **cURL request:**
 
 ```bash
-curl -L -X GET 'https://${CUSTOM_DOMAIN}/management/v1/users/:userId/grants/:grantId' \
+curl -L -X POST 'https://${CUSTOM_DOMAIN}/zitadel.internal_permission.v2.InternalPermissionService/ListAdministrators' \
+-H 'Content-Type: application/json' \
 -H 'Accept: application/json' \
--H 'Authorization: Bearer <TOKEN>'
+-H 'Authorization: Bearer <TOKEN>' \
+--data-raw '{
+  "filters": [
+    {
+      "inUserIdsFilter": {
+        "ids": ["223427827918176513"]
+      }
+    }
+  ]
+}'
+```
+
+**Sample response:**
+
+```json
+{
+  "pagination": {
+    "totalResult": "1",
+    "appliedLimit": "100"
+  },
+  "administrators": [
+    {
+      "creationDate": "2023-07-18T08:41:56.649257Z",
+      "changeDate": "2023-07-18T08:41:56.649257Z",
+      "user": {
+        "id": "223427827918176513",
+        "preferredLoginName": "david.wallace",
+        "displayName": "David Wallace",
+        "organizationId": "223281939119866113"
+      },
+      "organization": {
+        "id": "223281939119866113",
+        "name": "Corporate"
+      },
+      "roles": [
+        "ORG_OWNER"
+      ]
+    }
+  ]
+}
 ```
 
 ## Summary
