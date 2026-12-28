@@ -2,6 +2,7 @@ package query
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -543,6 +544,43 @@ func TestPrepareUsersQuery_MetadataFilterKeepsDistinctJoin(t *testing.T) {
 	}
 	assert.NotContains(t, inner[distinctIdx:idsIdx], "SELECT COUNT(*)")
 	assert.NotContains(t, inner[distinctIdx:idsIdx], "COUNT(DISTINCT")
+}
+
+func TestPrepareUsersQuery_IDPLinkFilterJoinsLinksDistinct(t *testing.T) {
+	ctx := authz.WithInstanceID(t.Context(), "inst-1")
+	tests := []struct {
+		hasLink  bool
+		wantCond string
+	}{
+		{hasLink: true, wantCond: IDPUserLinkIDPIDCol.identifier() + " IS NOT NULL"},
+		{hasLink: false, wantCond: IDPUserLinkIDPIDCol.identifier() + " IS NULL"},
+	}
+	for _, tt := range tests {
+		t.Run(strconv.FormatBool(tt.hasLink), func(t *testing.T) {
+			idpLinkQuery, err := NewUserIDPLinkSearchQuery(tt.hasLink)
+			require.NoError(t, err)
+
+			q := &UserSearchQueries{
+				Queries: []SearchQuery{idpLinkQuery},
+			}
+			builder, _ := q.prepareUsersQuery(ctx, false)
+			sql, _, err := builder.ToSql()
+			require.NoError(t, err)
+
+			inner := usersPageSubquery(t, sql)
+			assert.Contains(t, inner, "SELECT DISTINCT")
+			assert.Contains(t, inner, "LEFT JOIN "+join(IDPUserLinkUserIDCol, UserIDCol))
+			assert.Contains(t, inner, tt.wantCond)
+			assert.Contains(t, sql, "COUNT(DISTINCT")
+
+			countBuilder, _ := q.prepareUsersCountQuery(ctx, false)
+			countSQL, _, err := countBuilder.ToSql()
+			require.NoError(t, err)
+			assert.Contains(t, countSQL, "COUNT(DISTINCT")
+			assert.Contains(t, countSQL, "LEFT JOIN "+join(IDPUserLinkUserIDCol, UserIDCol))
+			assert.Contains(t, countSQL, tt.wantCond)
+		})
+	}
 }
 
 func TestPrepareUsersQuery_PaginatesBeforeLoginNamesJoin(t *testing.T) {
