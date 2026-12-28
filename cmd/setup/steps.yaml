@@ -78,7 +78,7 @@ Instrumentation:
     #   - "json": Logs are printed on StdErr as JSON objects
     #   - "gcp": JSON formatted logs compatible with Google Cloud Platform logging.
     #   - "gcp_error_reporting": JSON formatted logs compatible with Google Cloud Platform Error Reporting.
-    Format: "disabled" # ZITADEL_INSTRUMENTATION_LOG_STDERR
+    Format: "disabled" # ZITADEL_INSTRUMENTATION_LOG_FORMAT
     # Adds the source file and line number where the log line was emitted.
     # Not to be confused with the source of an error.
     AddSource: true # ZITADEL_INSTRUMENTATION_LOG_ADDSOURCE

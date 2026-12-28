@@ -2,6 +2,8 @@ package cmd
 
 import (
 	"bytes"
+	"regexp"
+	"strings"
 	"testing"
 
 	"github.com/spf13/viper"
@@ -72,4 +74,17 @@ func TestLoadDefaultConfig_FIPSVerifierKeysEmpty(t *testing.T) {
 	require.NoError(t, applyFipsDefaultOverlay(v))
 	assert.Empty(t, v.GetStringSlice("SystemDefaults.PasswordHasher.Verifiers"))
 	assert.Empty(t, v.GetStringSlice("SystemDefaults.SecretHasher.Verifiers"))
+}
+
+func TestDefaultConfig_InstrumentationLogFormatEnvComment(t *testing.T) {
+	match := regexp.MustCompile(`(?m)^\s+Format: .*# (ZITADEL_INSTRUMENTATION_LOG_\w+)$`).FindSubmatch(defaultConfig)
+	require.NotNil(t, match, "Instrumentation.Log.Format must document its environment variable")
+	t.Setenv(string(match[1]), "json")
+
+	v := testViper(t)
+	v.AutomaticEnv()
+	v.SetEnvPrefix("ZITADEL")
+	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
+	loadBaseDefaultConfig(t, v)
+	assert.Equal(t, "json", v.GetString("Instrumentation.Log.Format"))
 }
