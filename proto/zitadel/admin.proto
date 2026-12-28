@@ -7288,6 +7288,9 @@ message AddSAMLProviderRequest {
     // Specify a Signature Algorithm that should be used to sign SAML requests and responses.
     // Can be used only if the `with_signed_request` option is set to true.
     zitadel.idp.v1.SAMLSignatureAlgorithm signature_algorithm = 10;
+    // Optionally specify the binding used for SAML Single Logout (SLO), which is also published in the service provider metadata.
+    // Only HTTP-POST and HTTP-Redirect are supported. If unspecified, HTTP-POST is used.
+    zitadel.idp.v1.SAMLBinding logout_binding = 11 [(validate.rules).enum = {in: [0, 1, 2]}];
 }
 
 message AddSAMLProviderResponse {
@@ -7328,6 +7331,9 @@ message UpdateSAMLProviderRequest {
     // Specify a Signature Algorithm that should be used to sign SAML requests and responses.
     // Can be used only if the `with_signed_request` option is set to true.
     zitadel.idp.v1.SAMLSignatureAlgorithm signature_algorithm = 11;
+    // Optionally specify the binding used for SAML Single Logout (SLO), which is also published in the service provider metadata.
+    // Only HTTP-POST and HTTP-Redirect are supported. If unspecified, HTTP-POST is used.
+    zitadel.idp.v1.SAMLBinding logout_binding = 12 [(validate.rules).enum = {in: [0, 1, 2]}];
 }
 
 message UpdateSAMLProviderResponse {

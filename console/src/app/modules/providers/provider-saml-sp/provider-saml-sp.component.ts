@@ -43,6 +43,7 @@ interface SAMLProviderForm {
   nameIdFormat: FormControl<string>;
   transientMappingAttributeName: FormControl<string>;
   federatedLogoutEnabled: FormControl<boolean>;
+  logoutBinding: FormControl<string>;
 }
 
 @Component({
@@ -67,6 +68,10 @@ export class ProviderSamlSpComponent {
   // DEPRECATED: use service$ instead
   private service!: ManagementService | AdminService;
   bindingValues: string[] = getEnumKeys(SAMLBinding);
+  // single logout supports only the POST and Redirect bindings
+  logoutBindingValues: string[] = this.bindingValues.filter(
+    (key) => SAMLBinding[key as keyof typeof SAMLBinding] !== SAMLBinding.SAML_BINDING_ARTIFACT,
+  );
   nameIDFormatValues: string[] = getEnumKeys(SAMLNameIDFormat);
   signatureAlgorithmValues: string[] = Object.keys(SAMLSignatureAlgorithm);
 
@@ -135,6 +140,8 @@ export class ProviderSamlSpComponent {
 
   private _initializeForm(): void {
     const defaultBinding = getEnumKeyFromValue(SAMLBinding, SAMLBinding.SAML_BINDING_POST) || this.bindingValues[0];
+    const defaultLogoutBinding =
+      getEnumKeyFromValue(SAMLBinding, SAMLBinding.SAML_BINDING_UNSPECIFIED) || this.logoutBindingValues[0];
     const defaultSignatureAlgorithm =
       getEnumKeyFromValue(SAMLSignatureAlgorithm, SAMLSignatureAlgorithm.SAML_SIGNATURE_UNSPECIFIED) ||
       this.signatureAlgorithmValues[0];
@@ -152,6 +159,7 @@ export class ProviderSamlSpComponent {
         nameIdFormat: new FormControl(defaultNameIdFormat, { nonNullable: true }),
         transientMappingAttributeName: new FormControl('', { nonNullable: true }),
         federatedLogoutEnabled: new FormControl(false, { nonNullable: true }),
+        logoutBinding: new FormControl(defaultLogoutBinding, { nonNullable: true }),
       },
       atLeastOneIsFilled('metadataXml', 'metadataUrl'),
     );
@@ -238,6 +246,7 @@ export class ProviderSamlSpComponent {
       req.setNameIdFormat(SAMLNameIDFormat[this.nameIDFormat.value as keyof typeof SAMLNameIDFormat]);
       req.setTransientMappingAttributeName(this.transientMapping.value);
       req.setFederatedLogoutEnabled(this.federatedLogoutEnabled.value);
+      req.setLogoutBinding(SAMLBinding[this.logoutBinding.value as keyof typeof SAMLBinding]);
       req.setProviderOptions(this.options);
 
       this.loading = true;
@@ -283,6 +292,7 @@ export class ProviderSamlSpComponent {
     }
     req.setTransientMappingAttributeName(this.transientMapping.value);
     req.setFederatedLogoutEnabled(this.federatedLogoutEnabled.value);
+    req.setLogoutBinding(SAMLBinding[this.logoutBinding.value as keyof typeof SAMLBinding]);
     this.loading = true;
     this.service
       .addSAMLProvider(req)
@@ -315,6 +325,7 @@ export class ProviderSamlSpComponent {
         if (this.provider?.config?.saml) {
           const samlConfig = this.provider.config.saml;
           const bindingKey = getEnumKeyFromValue(SAMLBinding, samlConfig.binding) || '';
+          const logoutBindingKey = getEnumKeyFromValue(SAMLBinding, samlConfig.logoutBinding) || '';
           const nameIdFormatKey = getEnumKeyFromValue(SAMLNameIDFormat, samlConfig.nameIdFormat) || '';
           const signatureAlgorithmKey =
             getEnumKeyFromValue(
@@ -330,6 +341,7 @@ export class ProviderSamlSpComponent {
             nameIdFormat: nameIdFormatKey,
             transientMappingAttributeName: samlConfig.transientMappingAttributeName || '',
             federatedLogoutEnabled: samlConfig.federatedLogoutEnabled || false,
+            logoutBinding: logoutBindingKey,
           });
         }
       })
@@ -377,5 +389,9 @@ export class ProviderSamlSpComponent {
 
   private get federatedLogoutEnabled(): FormControl<boolean> {
     return this.form.controls.federatedLogoutEnabled;
+  }
+
+  private get logoutBinding(): FormControl<string> {
+    return this.form.controls.logoutBinding;
   }
 }

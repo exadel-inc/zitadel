@@ -2402,6 +2402,7 @@
       "METADATAXML": "Метадані Xml",
       "METADATAURL": "URL метаданих",
       "BINDING": "Прив'язка",
+      "LOGOUTBINDING": "Прив'язка виходу",
       "SIGNEDREQUEST": "Підписаний запит",
       "SIGNATUREALGORITHM": "Алгоритм підпису",
       "NAMEIDFORMAT": "Формат NameID",

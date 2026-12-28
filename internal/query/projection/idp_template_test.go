@@ -2786,6 +2786,7 @@ func TestIDPTemplateProjection_reducesSAML(t *testing.T) {
     },
 	"certificate": `+stringToJSONByte("certificate")+`,
 	"binding": "binding",
+	"logoutBinding": "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect",
 	"nameIDFormat": 3,
 	"transientMappingAttributeName": "customAttribute",
 	"withSignedRequest": true,
@@ -2826,7 +2827,7 @@ func TestIDPTemplateProjection_reducesSAML(t *testing.T) {
 							},
 						},
 						{
-							expectedStmt: "INSERT INTO projections.idp_templates6_saml (idp_id, instance_id, metadata, key, certificate, binding, with_signed_request, signature_algorithm, transient_mapping_attribute_name, federated_logout_enabled, name_id_format) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
+							expectedStmt: "INSERT INTO projections.idp_templates6_saml (idp_id, instance_id, metadata, key, certificate, binding, with_signed_request, signature_algorithm, transient_mapping_attribute_name, federated_logout_enabled, logout_binding, name_id_format) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
 							expectedArgs: []interface{}{
 								"idp-id",
 								"instance-id",
@@ -2838,6 +2839,7 @@ func TestIDPTemplateProjection_reducesSAML(t *testing.T) {
 								"",
 								"customAttribute",
 								true,
+								"urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect",
 								domain.SAMLNameIDFormatTransient,
 							},
 						},
@@ -2862,6 +2864,7 @@ func TestIDPTemplateProjection_reducesSAML(t *testing.T) {
     },
 	"certificate": `+stringToJSONByte("certificate")+`,
 	"binding": "binding",
+	"logoutBinding": "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect",
 	"nameIDFormat": 3,
 	"transientMappingAttributeName": "customAttribute",
 	"withSignedRequest": true,
@@ -2902,7 +2905,7 @@ func TestIDPTemplateProjection_reducesSAML(t *testing.T) {
 							},
 						},
 						{
-							expectedStmt: "INSERT INTO projections.idp_templates6_saml (idp_id, instance_id, metadata, key, certificate, binding, with_signed_request, signature_algorithm, transient_mapping_attribute_name, federated_logout_enabled, name_id_format) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)",
+							expectedStmt: "INSERT INTO projections.idp_templates6_saml (idp_id, instance_id, metadata, key, certificate, binding, with_signed_request, signature_algorithm, transient_mapping_attribute_name, federated_logout_enabled, logout_binding, name_id_format) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)",
 							expectedArgs: []interface{}{
 								"idp-id",
 								"instance-id",
@@ -2914,6 +2917,7 @@ func TestIDPTemplateProjection_reducesSAML(t *testing.T) {
 								"http://www.w3.org/2001/04/xmldsig-more#rsa-sha512",
 								"customAttribute",
 								true,
+								"urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect",
 								domain.SAMLNameIDFormatTransient,
 							},
 						},
@@ -3027,7 +3031,8 @@ func TestIDPTemplateProjection_reducesSAML(t *testing.T) {
 	"isAutoCreation": true,
 	"isAutoUpdate": true,
 	"autoLinkingOption": 1,
-	"federatedLogoutEnabled": true
+	"federatedLogoutEnabled": true,
+	"logoutBinding": "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST"
 }`),
 				), instance.SAMLIDPChangedEventMapper),
 			},
@@ -3053,7 +3058,7 @@ func TestIDPTemplateProjection_reducesSAML(t *testing.T) {
 							},
 						},
 						{
-							expectedStmt: "UPDATE projections.idp_templates6_saml SET (metadata, key, certificate, binding, with_signed_request, signature_algorithm, federated_logout_enabled) = ($1, $2, $3, $4, $5, $6, $7) WHERE (idp_id = $8) AND (instance_id = $9)",
+							expectedStmt: "UPDATE projections.idp_templates6_saml SET (metadata, key, certificate, binding, with_signed_request, signature_algorithm, federated_logout_enabled, logout_binding) = ($1, $2, $3, $4, $5, $6, $7, $8) WHERE (idp_id = $9) AND (instance_id = $10)",
 							expectedArgs: []interface{}{
 								[]byte("metadata"),
 								anyArg{},
@@ -3062,6 +3067,7 @@ func TestIDPTemplateProjection_reducesSAML(t *testing.T) {
 								true,
 								"http://www.w3.org/2001/04/xmldsig-more#rsa-sha512",
 								true,
+								"urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST",
 								"idp-id",
 								"instance-id",
 							},

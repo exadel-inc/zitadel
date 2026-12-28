@@ -2402,6 +2402,7 @@
       "METADATAXML": "Metaadatok Xml",
       "METADATAURL": "Metaadatok URL",
       "BINDING": "Kötés",
+      "LOGOUTBINDING": "Kijelentkezési kötés",
       "SIGNEDREQUEST": "Aláírt kérés",
       "SIGNATUREALGORITHM": "Aláírási algoritmus",
       "NAMEIDFORMAT": "NameID formátum",

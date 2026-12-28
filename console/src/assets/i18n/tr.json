@@ -2402,6 +2402,7 @@
       "METADATAXML": "Metadata Xml",
       "METADATAURL": "Metadata URL",
       "BINDING": "Binding",
+      "LOGOUTBINDING": "Çıkış Binding",
       "SIGNEDREQUEST": "İmzalı İstek",
       "SIGNATUREALGORITHM": "İmza algoritması",
       "NAMEIDFORMAT": "NameID Formatı",

@@ -2396,6 +2396,7 @@
       "METADATAXML": "XML metadata",
       "METADATAURL": "URL metadata",
       "BINDING": "Legare",
+      "LOGOUTBINDING": "Legare deconectare",
       "SIGNEDREQUEST": "Solicitare semnată",
       "SIGNATUREALGORITHM": "Algoritm de semnătură",
       "NAMEIDFORMAT": "Format ID nume",

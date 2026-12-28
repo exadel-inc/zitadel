@@ -164,6 +164,7 @@ func TestProvider_Options(t *testing.T) {
 		autoCreation                  bool
 		autoUpdate                    bool
 		binding                       string
+		logoutBinding                 string
 		nameIDFormat                  saml.NameIDFormat
 		transientMappingAttributeName string
 		withSignedRequest             bool
@@ -243,6 +244,7 @@ func TestProvider_Options(t *testing.T) {
 				creationAllowed: false,
 				autoCreation:    false,
 				autoUpdate:      false,
+				logoutBinding:   saml.HTTPPostBinding,
 				nameIDFormat:    saml.PersistentNameIDFormat,
 			},
 		},
@@ -259,6 +261,7 @@ func TestProvider_Options(t *testing.T) {
 					WithAutoCreation(),
 					WithAutoUpdate(),
 					WithBinding("binding"),
+					WithLogoutBinding(saml.HTTPRedirectBinding),
 					WithSignedRequest(),
 					WithSignatureAlgorithm("http://www.w3.org/2001/04/xmldsig-more#rsa-sha512"),
 					WithCustomRequestTracker(&requesttracker.RequestTracker{}),
@@ -274,6 +277,7 @@ func TestProvider_Options(t *testing.T) {
 				autoCreation:                  true,
 				autoUpdate:                    true,
 				binding:                       "binding",
+				logoutBinding:                 saml.HTTPRedirectBinding,
 				entityID:                      "entityID",
 				nameIDFormat:                  saml.TransientNameIDFormat,
 				transientMappingAttributeName: "attribute",
@@ -305,6 +309,12 @@ func TestProvider_Options(t *testing.T) {
 				a.Equal(tt.want.signatureAlgorithm, provider.signatureAlgorithm)
 				a.Equal(tt.want.requesttracker, provider.requestTracker)
 				a.Equal(tt.want.entityID, provider.spOptions.EntityID)
+
+				sp, err := provider.GetSP()
+				require.NoError(t, err)
+				slo := sp.ServiceProvider.Metadata().SPSSODescriptors[0].SingleLogoutServices
+				require.Len(t, slo, 1)
+				a.Equal(tt.want.logoutBinding, slo[0].Binding)
 			}
 		})
 	}

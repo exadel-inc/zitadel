@@ -120,6 +120,7 @@ type SAMLProvider struct {
 	Metadata                      []byte
 	MetadataURL                   string
 	Binding                       string
+	LogoutBinding                 string
 	WithSignedRequest             bool
 	SignatureAlgorithm            string
 	NameIDFormat                  *domain.SAMLNameIDFormat

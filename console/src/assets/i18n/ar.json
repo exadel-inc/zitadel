@@ -2392,6 +2392,7 @@
       "METADATAXML": "بيانات وصفية XML",
       "METADATAURL": "عنوان URL للبيانات الوصفية",
       "BINDING": "الربط",
+      "LOGOUTBINDING": "ربط تسجيل الخروج",
       "SIGNEDREQUEST": "طلب موقع",
       "SIGNATUREALGORITHM": "خوارزمية التوقيع",
       "NAMEIDFORMAT": "تنسيق NameID",

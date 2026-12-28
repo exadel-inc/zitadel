@@ -1306,6 +1306,9 @@ func (l *Login) samlProvider(ctx context.Context, identityProvider *query.IDPTem
 	if identityProvider.Binding != "" {
 		opts = append(opts, saml.WithBinding(identityProvider.Binding))
 	}
+	if identityProvider.LogoutBinding != "" {
+		opts = append(opts, saml.WithLogoutBinding(identityProvider.LogoutBinding))
+	}
 	if identityProvider.WithSignedRequest &&
 		identityProvider.SignatureAlgorithm != "" {
 		opts = append(opts, saml.WithSignatureAlgorithm(identityProvider.SignatureAlgorithm))
@@ -1730,7 +1733,13 @@ func samlLogoutRequest(w http.ResponseWriter, r *http.Request, provider *saml.Pr
 	if err != nil {
 		return err
 	}
-	// We ignore the configured binding and only check the available SLO endpoints from the metadata.
+	// If the POST logout binding is explicitly configured and the IdP provides a matching SLO endpoint, use it.
+	if provider.LogoutBinding() == crewjam_saml.HTTPPostBinding {
+		if slo := mw.ServiceProvider.GetSLOBindingLocation(crewjam_saml.HTTPPostBinding); slo != "" {
+			return samlPostLogoutRequest(w, mw.ServiceProvider, slo, nameID, sessionID)
+		}
+	}
+	// Otherwise we prefer the redirect binding and fall back to POST, depending on the available SLO endpoints from the metadata.
 	// For example, Azure documents that only redirect binding is possible and also only provides a redirect SLO in the metadata.
 	slo := mw.ServiceProvider.GetSLOBindingLocation(crewjam_saml.HTTPRedirectBinding)
 	if slo != "" {

@@ -1,15 +1,27 @@
 package login
 
 import (
+	"crypto/x509"
+	"encoding/base64"
+	"encoding/pem"
+	"math/big"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
+	"time"
 
+	crewjam_saml "github.com/crewjam/saml"
 	"github.com/stretchr/testify/assert"
-	"golang.org/x/text/language"
+	"github.com/stretchr/testify/require"
 	"github.com/zitadel/oidc/v3/pkg/oidc"
+	"golang.org/x/text/language"
 
+	"github.com/zitadel/zitadel/internal/crypto"
 	"github.com/zitadel/zitadel/internal/domain"
 	"github.com/zitadel/zitadel/internal/idp"
 	openid "github.com/zitadel/zitadel/internal/idp/providers/oidc"
+	"github.com/zitadel/zitadel/internal/idp/providers/saml"
 	"github.com/zitadel/zitadel/internal/query"
 	provideridp "github.com/zitadel/zitadel/internal/repository/idp"
 )
@@ -775,6 +787,65 @@ func Test_supportUserInstanceRoles(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			assert.Equal(t, tt.want, supportUserInstanceRoles(tt.provider, tt.externalUser))
+		})
+	}
+}
+
+func Test_samlLogoutRequest(t *testing.T) {
+	key, _, cert, err := crypto.GenerateCACertificate(2048, &crypto.CertificateInformations{
+		SerialNumber: big.NewInt(1),
+		NotAfter:     time.Now().Add(time.Hour),
+		KeyUsage:     x509.KeyUsageDigitalSignature,
+	})
+	require.NoError(t, err)
+	certBlock, _ := pem.Decode(cert)
+	certBase64 := base64.StdEncoding.EncodeToString(certBlock.Bytes)
+	metadata := []byte(`<EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" entityID="https://idp.example.com/metadata">
+  <IDPSSODescriptor protocolSupportEnumeration="urn:oasis:names:tc:SAML:2.0:protocol">
+    <KeyDescriptor use="signing"><KeyInfo xmlns="http://www.w3.org/2000/09/xmldsig#"><X509Data><X509Certificate>` + certBase64 + `</X509Certificate></X509Data></KeyInfo></KeyDescriptor>
+    <SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.example.com/slo/redirect"></SingleLogoutService>
+    <SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://idp.example.com/slo/post"></SingleLogoutService>
+    <SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.example.com/sso"></SingleSignOnService>
+  </IDPSSODescriptor>
+</EntityDescriptor>`)
+	tests := []struct {
+		name           string
+		options        []saml.ProviderOpts
+		wantRedirect   string
+		wantPostInBody string
+	}{
+		{
+			name:         "default, redirect preferred",
+			wantRedirect: "https://idp.example.com/slo/redirect",
+		},
+		{
+			name:         "redirect logout binding",
+			options:      []saml.ProviderOpts{saml.WithLogoutBinding(crewjam_saml.HTTPRedirectBinding)},
+			wantRedirect: "https://idp.example.com/slo/redirect",
+		},
+		{
+			name:           "post logout binding",
+			options:        []saml.ProviderOpts{saml.WithLogoutBinding(crewjam_saml.HTTPPostBinding)},
+			wantPostInBody: `action="https://idp.example.com/slo/post"`,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			provider, err := saml.New("saml", "https://zitadel.example.com/idps/id/saml", metadata, cert, crypto.PrivateKeyToBytes(key), http.DefaultClient, tt.options...)
+			require.NoError(t, err)
+			w := httptest.NewRecorder()
+			r := httptest.NewRequest(http.MethodGet, "/logout", nil)
+
+			err = samlLogoutRequest(w, r, provider, "nameID", "sessionID")
+			require.NoError(t, err)
+
+			if tt.wantRedirect != "" {
+				assert.Equal(t, http.StatusFound, w.Code)
+				assert.True(t, strings.HasPrefix(w.Header().Get("Location"), tt.wantRedirect+"?"))
+				return
+			}
+			assert.Equal(t, http.StatusOK, w.Code)
+			assert.Contains(t, w.Body.String(), tt.wantPostInBody)
 		})
 	}
 }

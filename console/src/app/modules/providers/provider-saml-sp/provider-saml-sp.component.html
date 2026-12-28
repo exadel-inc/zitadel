@@ -113,6 +113,14 @@
                   'IDP.FEDERATEDLOGOUTENABLED' | translate
                 }}</mat-checkbox>
               </div>
+              <cnsl-form-field class="formfield">
+                <cnsl-label>{{ 'IDP.SAML.LOGOUTBINDING' | translate }}</cnsl-label>
+                <mat-select formControlName="logoutBinding">
+                  @for (logoutBinding of logoutBindingValues; track logoutBinding) {
+                    <mat-option [value]="logoutBinding">{{ logoutBinding }}</mat-option>
+                  }
+                </mat-select>
+              </cnsl-form-field>
             </cnsl-info-section>
           </div>
           <cnsl-provider-options

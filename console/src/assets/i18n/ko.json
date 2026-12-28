@@ -2398,6 +2398,7 @@
       "METADATAXML": "메타데이터 XML",
       "METADATAURL": "메타데이터 URL",
       "BINDING": "바인딩",
+      "LOGOUTBINDING": "로그아웃 바인딩",
       "SIGNEDREQUEST": "서명된 요청",
       "SIGNATUREALGORITHM": "서명 알고리즘",
       "NAMEIDFORMAT": "NameID 형식",

@@ -2407,6 +2407,7 @@
       "METADATAXML": "元数据 Xml",
       "METADATAURL": "元数据 URL",
       "BINDING": "绑定",
+      "LOGOUTBINDING": "注销绑定",
       "SIGNEDREQUEST": "登录请求",
       "NAMEIDFORMAT": "名字 ID 格式",
       "TRANSIENTMAPPINGATTRIBUTENAME": "自定义映射属性名称",
