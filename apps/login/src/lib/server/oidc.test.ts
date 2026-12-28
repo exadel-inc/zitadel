@@ -13,7 +13,7 @@ vi.mock("@/lib/server/grpc/interceptors/error-classification", () => ({
 }));
 
 vi.mock("@zitadel/client", () => ({
-  Code: { FailedPrecondition: 9 },
+  Code: { FailedPrecondition: 9, NotFound: 5 },
   ConnectError: class MockConnectError extends Error {
     code: number;
     constructor(msg: string, code: number) {
@@ -287,5 +287,23 @@ describe("loginWithOIDCAndSession", () => {
       expect(result.redirect).not.toContain("data:");
       expect(result.redirect).toContain("/signedin");
     }
+  });
+
+  it("should restart sign-in at /loginname when the request no longer exists (not found)", async () => {
+    vi.mocked(sessionModule.isSessionValid).mockResolvedValue(true);
+    vi.mocked(zitadelModule.createCallback).mockRejectedValue({ code: 5, message: "Auth Request does not exist" });
+
+    const result = await loginWithOIDCAndSession({
+      serviceConfig: { baseUrl: mockServiceUrl },
+      authRequest: mockAuthRequest,
+      sessionId: mockSessionId,
+      sessions: mockSessions,
+      sessionCookies: mockCookies,
+    });
+
+    expect(result).toEqual({
+      redirect: "/loginname?requestExpired=true&loginName=test%40example.com&organization=org-123",
+    });
+    expect(zitadelModule.getLoginSettings).not.toHaveBeenCalled();
   });
 });

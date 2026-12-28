@@ -50,7 +50,8 @@
       "localAuthenticationNotAllowed": "Local authentication is not allowed! Contact your administrator for more information.",
       "passkeysNotAllowed": "Passkeys not allowed! Contact your administrator for more information.",
       "couldNotFindIdentityProvider": "Could not find identity provider.",
-      "userNotActive": "User is not active. Contact your administrator for more information."
+      "userNotActive": "User is not active. Contact your administrator for more information.",
+      "requestExpired": "Your sign-in has expired. Please sign in again."
     }
   },
   "zitadel": {

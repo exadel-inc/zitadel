@@ -50,7 +50,8 @@
       "localAuthenticationNotAllowed": "A autenticação local não é permitida! Entre em contato com o administrador para mais informações.",
       "passkeysNotAllowed": "Chaves de acesso não são permitidas! Entre em contato com o administrador para mais informações.",
       "couldNotFindIdentityProvider": "Não foi possível encontrar o provedor de identidade.",
-      "userNotActive": "O usuário não está ativo. Entre em contato com o administrador para mais informações."
+      "userNotActive": "O usuário não está ativo. Entre em contato com o administrador para mais informações.",
+      "requestExpired": "Seu login expirou. Faça login novamente."
     }
   },
   "zitadel": {

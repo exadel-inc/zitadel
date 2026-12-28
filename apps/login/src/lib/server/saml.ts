@@ -109,6 +109,16 @@ export async function loginWithSAMLAndSession({
             params.append("organization", selectedSession.factors?.user?.organizationId);
           }
           return { redirect: signedinUrl + "?" + params.toString() };
+        } else if (isClassifiedError(error) && error.code === Code.NotFound) {
+          // the request no longer exists (expired, instance restarted, stale link), so restart the sign-in
+          const params = new URLSearchParams({ requestExpired: "true" });
+          if (selectedSession.factors?.user?.loginName) {
+            params.append("loginName", selectedSession.factors?.user?.loginName);
+          }
+          if (selectedSession.factors?.user?.organizationId) {
+            params.append("organization", selectedSession.factors?.user?.organizationId);
+          }
+          return { redirect: "/loginname?" + params.toString() };
         } else {
           return { error: "Unknown error occurred" };
         }
