@@ -266,8 +266,8 @@
             "DESCRIPTION": "Vos utilisateurs sont redirigés vers leurs fournisseurs d'identité externes pendant ces périodes."
           },
           "MULTI_FACTOR_INIT": {
-            "TITLE": "Vérification d'Initiation Multifacteur",
-            "DESCRIPTION": "Il sera demandé à vos utilisateurs de configurer un second facteur ou un Multifacteur pendant ces périodes, s'ils ne l'ont pas déjà fait. Une durée de vie de 0 désactive cette demande."
+            "TITLE": "Invite de configuration multifacteur",
+            "DESCRIPTION": "Les utilisateurs sans second facteur ni Multifacteur sont invités à en configurer un lors de la connexion. S'ils ignorent l'invite, elle s'affiche de nouveau une fois cette période écoulée. Une durée de vie de 0 désactive cette invite. Si la MFA est imposée, les utilisateurs ne peuvent pas l'ignorer."
           },
           "SECOND_FACTOR_CHECK": {
             "TITLE": "Vérification du Second Facteur",

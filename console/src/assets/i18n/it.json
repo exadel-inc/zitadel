@@ -266,8 +266,8 @@
             "DESCRIPTION": "I tuoi utenti vengono reindirizzati ai loro provider di identità esterni in questi periodi."
           },
           "MULTI_FACTOR_INIT": {
-            "TITLE": "Controllo Inizializzazione Multifattore",
-            "DESCRIPTION": "Ai tuoi utenti verrà richiesto di impostare un secondo fattore o un Multifattore in questi periodi, se non lo hanno già fatto. Una durata di vita di 0 disattiva questo promemoria."
+            "TITLE": "Richiesta di configurazione multifattore",
+            "DESCRIPTION": "Agli utenti senza un secondo fattore o un Multifattore viene richiesto di configurarne uno al login. Se ignorano la richiesta, verrà mostrata di nuovo una volta trascorso questo periodo. Una durata di vita di 0 disattiva questa richiesta. Se la MFA è obbligatoria, gli utenti non possono ignorarla."
           },
           "SECOND_FACTOR_CHECK": {
             "TITLE": "Controllo Secondo Fattore",

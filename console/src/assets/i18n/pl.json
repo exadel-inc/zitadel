@@ -266,8 +266,8 @@
             "DESCRIPTION": "Twoi użytkownicy są przekierowywani do ich zewnętrznych dostawców tożsamości w tych okresach."
           },
           "MULTI_FACTOR_INIT": {
-            "TITLE": "Inicjacja Wieloskładnikowa",
-            "DESCRIPTION": "Twoi użytkownicy zostaną poproszeni o ustawienie drugiego czynnika lub autoryzacji wieloskładnikowej w tych okresach, jeśli nie zrobili tego już wcześniej. Czas życia równy 0 deaktywuje to monit."
+            "TITLE": "Monit konfiguracji wieloskładnikowej",
+            "DESCRIPTION": "Użytkownicy bez drugiego czynnika lub autoryzacji wieloskładnikowej są przy logowaniu proszeni o jej skonfigurowanie. Jeśli pominą monit, zostanie on wyświetlony ponownie po upływie tego okresu. Czas życia równy 0 dezaktywuje ten monit. Jeśli MFA jest wymagane, użytkownicy nie mogą go pominąć."
           },
           "SECOND_FACTOR_CHECK": {
             "TITLE": "Sprawdzenie Drugiego Czynnika",

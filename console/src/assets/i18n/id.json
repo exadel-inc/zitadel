@@ -266,8 +266,8 @@
             "DESCRIPTION": "Pengguna Anda dialihkan ke penyedia identitas eksternal mereka pada periode ini."
           },
           "MULTI_FACTOR_INIT": {
-            "TITLE": "Pemeriksaan Init Multifaktor",
-            "DESCRIPTION": "Pengguna Anda akan diminta untuk menyiapkan faktor kedua atau Multifaktor pada periode ini, jika mereka belum melakukannya. Seumur hidup 0 menonaktifkan prompt ini."
+            "TITLE": "Prompt Penyiapan Multifaktor",
+            "DESCRIPTION": "Pengguna tanpa faktor kedua atau Multifaktor akan diminta untuk menyiapkannya saat login. Jika mereka melewati prompt ini, prompt akan ditampilkan lagi setelah periode ini berlalu. Masa berlaku 0 menonaktifkan prompt ini. Jika MFA diwajibkan, pengguna tidak dapat melewatinya."
           },
           "SECOND_FACTOR_CHECK": {
             "TITLE": "Pemeriksaan Faktor Kedua",

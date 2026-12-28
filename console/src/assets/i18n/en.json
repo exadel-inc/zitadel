@@ -266,8 +266,8 @@
             "DESCRIPTION": "Your users are redirected to their external identity providers after this periods."
           },
           "MULTI_FACTOR_INIT": {
-            "TITLE": "Multifactor Init Check",
-            "DESCRIPTION": "Your users will be prompted to set up a second factor or a Multifactor after this periods if they haven't done so already. A lifetime of 0 deactivates this prompt."
+            "TITLE": "Multifactor Setup Prompt",
+            "DESCRIPTION": "Users without a second factor or multifactor are prompted to set one up at login. If they skip the prompt, it is shown again once this period has passed. A lifetime of 0 deactivates this prompt. If MFA is enforced, users cannot skip it."
           },
           "SECOND_FACTOR_CHECK": {
             "TITLE": "Second Factor Check",

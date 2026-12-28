@@ -266,8 +266,8 @@
             "DESCRIPTION": "A felhasználóid ezen időszak után átirányításra kerülnek a külső azonosítószolgáltatójukhoz."
           },
           "MULTI_FACTOR_INIT": {
-            "TITLE": "Többfaktoros kezdeményezés ellenőrzés",
-            "DESCRIPTION": "A felhasználóid felkérést kapnak, hogy állítsanak be egy második faktort vagy egy Többfaktort ezen időszak után, ha ezt még nem tették meg. A 0 élettartam deaktiválja ezt a felkérést."
+            "TITLE": "Többfaktoros beállítási felkérés",
+            "DESCRIPTION": "A második faktorral vagy Többfaktorral nem rendelkező felhasználók bejelentkezéskor felkérést kapnak annak beállítására. Ha kihagyják a felkérést, az csak ezen időszak elteltével jelenik meg újra. A 0 élettartam deaktiválja ezt a felkérést. Ha az MFA kötelező, a felhasználók nem hagyhatják ki."
           },
           "SECOND_FACTOR_CHECK": {
             "TITLE": "Második faktor ellenőrzés",

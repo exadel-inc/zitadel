@@ -146,10 +146,10 @@ This is due to browser restrictions: https://developer.mozilla.org/en-US/docs/We
 
 ### Disable Multi-factor (MFA) Prompt
 
-To encourage the users to more security for their accounts, a multi-factor prompt is shown after a certain time, to prompt them to configure an additional factor.
+To encourage the users to more security for their accounts, users without a multi-factor are prompted at login to configure an additional factor.
 This prompt is shown even if multi-factor is not enforced for the users.
 
-If you do want to disable the prompt for your users, go to the login behavior settings and set the "Multifactor Init Lifetime" to 0.
-If the setting is not configured to 0, it means that after that time, the user will be asked again to setup a factor.
+If you do want to disable the prompt for your users, go to the login behavior settings and set the "Multifactor Setup Prompt" (Multifactor Init Lifetime) to 0.
+If the setting is not configured to 0, the prompt is shown immediately and, once the user skips it, it is shown again after that time has passed.
 
 ![](../../../public/img/guides/scenarios/login-settings-mfa-init-lifetime.png)

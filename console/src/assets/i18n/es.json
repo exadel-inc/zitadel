@@ -266,8 +266,8 @@
             "DESCRIPTION": "Tus usuarios son redirigidos a sus proveedores de identidad externos en estos períodos."
           },
           "MULTI_FACTOR_INIT": {
-            "TITLE": "Verificación de Inicio de Multifactor",
-            "DESCRIPTION": "Se solicitará a tus usuarios configurar un segundo factor o un Multifactor en estos períodos, si aún no lo han hecho. Una duración de 0 desactiva este aviso."
+            "TITLE": "Aviso de configuración multifactor",
+            "DESCRIPTION": "A los usuarios sin un segundo factor ni Multifactor se les solicita configurar uno al iniciar sesión. Si omiten el aviso, se mostrará de nuevo una vez transcurrido este período. Una duración de 0 desactiva este aviso. Si la MFA es obligatoria, los usuarios no pueden omitirlo."
           },
           "SECOND_FACTOR_CHECK": {
             "TITLE": "Verificación de Segundo Factor",

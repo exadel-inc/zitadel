@@ -266,8 +266,8 @@
             "DESCRIPTION": "Deine Benutzer werden in nach diesem Zeitraum zu ihren externen Identitätsanbietern weitergeleitet."
           },
           "MULTI_FACTOR_INIT": {
-            "TITLE": "Multifaktor-Initialisierungsüberprüfung",
-            "DESCRIPTION": "Deine Benutzer werden aufgefordert, in diesem Zeitraum einen zweiten Faktor oder einen Multifaktor einzurichten, falls sie dies noch nicht getan haben. Eine Lebensdauer von 0 deaktiviert diese Aufforderung."
+            "TITLE": "Multifaktor-Einrichtungsaufforderung",
+            "DESCRIPTION": "Benutzer ohne zweiten Faktor oder Multifaktor werden beim Login aufgefordert, einen einzurichten. Überspringen sie die Aufforderung, wird sie erst nach Ablauf dieses Zeitraums erneut angezeigt. Eine Lebensdauer von 0 deaktiviert diese Aufforderung. Ist MFA erzwungen, können Benutzer sie nicht überspringen."
           },
           "SECOND_FACTOR_CHECK": {
             "TITLE": "Zweiter-Faktor-Überprüfung",
