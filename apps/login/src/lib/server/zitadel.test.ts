@@ -1,5 +1,5 @@
 import { createServiceForHost } from "@/lib/server/service";
-import { addHumanUser, startIdentityProviderFlow } from "@/lib/server/zitadel";
+import { createHumanUser, startIdentityProviderFlow } from "@/lib/server/zitadel";
 import { TextQueryMethod } from "@zitadel/proto/zitadel/object/v2/object_pb";
 import { getLocale } from "next-intl/server";
 import { beforeEach, describe, expect, test, vi } from "vitest";
@@ -17,18 +17,49 @@ vi.mock("@/lib/server/fingerprint", () => ({
   getUserAgent: vi.fn(),
 }));
 
-describe("addHumanUser", () => {
-  const add = vi.fn().mockResolvedValue({ userId: "user123" });
+describe("createHumanUser", () => {
+  const createUser = vi.fn().mockResolvedValue({ id: "user123" });
+  const addHumanUser = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(createServiceForHost).mockResolvedValue({ addHumanUser: add } as any);
+    vi.mocked(createServiceForHost).mockResolvedValue({ createUser, addHumanUser } as any);
   });
 
-  test.each(["de", "fr"])("saves the selected %s locale as the user's preferred language", async (locale) => {
-    vi.mocked(getLocale).mockResolvedValue(locale);
+  test("registers the user through the non-deprecated CreateUser endpoint", async () => {
+    vi.mocked(getLocale).mockResolvedValue("en");
 
-    await addHumanUser({
+    const res = await createHumanUser({
+      serviceConfig: { baseUrl: "https://api.example.com" },
+      email: "user@example.com",
+      firstName: "Test",
+      lastName: "User",
+      password: "Secret1!",
+      organization: "test-org",
+    });
+
+    expect(res).toEqual({ id: "user123" });
+    expect(addHumanUser).not.toHaveBeenCalled();
+    expect(createUser).toHaveBeenCalledWith(
+      expect.objectContaining({
+        organizationId: "test-org",
+        username: "user@example.com",
+        userType: {
+          case: "human",
+          value: expect.objectContaining({
+            email: expect.objectContaining({
+              email: "user@example.com",
+              verification: { case: "isVerified", value: false },
+            }),
+            passwordType: { case: "password", value: expect.objectContaining({ password: "Secret1!" }) },
+          }),
+        },
+      }),
+    );
+  });
+
+  test("creates a user without password when none is given", async () => {
+    await createHumanUser({
       serviceConfig: { baseUrl: "https://api.example.com" },
       email: "user@example.com",
       firstName: "Test",
@@ -36,9 +67,27 @@ describe("addHumanUser", () => {
       organization: "test-org",
     });
 
-    expect(add).toHaveBeenCalledWith(
+    expect(createUser.mock.calls[0][0].userType.value.passwordType).toEqual({ case: undefined });
+  });
+
+  test.each(["de", "fr"])("saves the selected %s locale as the user's preferred language", async (locale) => {
+    vi.mocked(getLocale).mockResolvedValue(locale);
+
+    await createHumanUser({
+      serviceConfig: { baseUrl: "https://api.example.com" },
+      email: "user@example.com",
+      firstName: "Test",
+      lastName: "User",
+      organization: "test-org",
+    });
+
+    expect(createUser).toHaveBeenCalledWith(
       expect.objectContaining({
-        profile: expect.objectContaining({ givenName: "Test", familyName: "User", preferredLanguage: locale }),
+        userType: expect.objectContaining({
+          value: expect.objectContaining({
+            profile: expect.objectContaining({ givenName: "Test", familyName: "User", preferredLanguage: locale }),
+          }),
+        }),
       }),
     );
   });

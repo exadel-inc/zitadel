@@ -4,7 +4,7 @@ import { createConnectTransport } from "@connectrpc/connect-node";
 import { Client, create, Duration } from "@zitadel/client";
 import { makeReqCtx } from "@zitadel/client/v2";
 import { IdentityProviderService } from "@zitadel/proto/zitadel/idp/v2/idp_service_pb";
-import { OrganizationSchema, TextQueryMethod } from "@zitadel/proto/zitadel/object/v2/object_pb";
+import { TextQueryMethod } from "@zitadel/proto/zitadel/object/v2/object_pb";
 import { CreateCallbackRequest, OIDCService } from "@zitadel/proto/zitadel/oidc/v2/oidc_service_pb";
 import { Organization } from "@zitadel/proto/zitadel/org/v2/org_pb";
 import { OrganizationService } from "@zitadel/proto/zitadel/org/v2/org_service_pb";
@@ -20,8 +20,8 @@ import { SearchQuery, SearchQuerySchema } from "@zitadel/proto/zitadel/user/v2/q
 import { SendInviteCodeSchema } from "@zitadel/proto/zitadel/user/v2/user_pb";
 import {
   AddHumanUserRequest,
-  AddHumanUserRequestSchema,
   CreateUserRequest,
+  CreateUserRequestSchema,
   ResendEmailCodeRequest,
   ResendEmailCodeRequestSchema,
   SendEmailCodeRequestSchema,
@@ -455,7 +455,7 @@ export async function listSessions({ serviceConfig, ids }: ListSessionsCommand) 
   );
 }
 
-export type AddHumanUserData = WithServiceConfig<{
+export type CreateHumanUserData = WithServiceConfig<{
   firstName: string;
   lastName: string;
   email: string;
@@ -463,34 +463,30 @@ export type AddHumanUserData = WithServiceConfig<{
   organization: string;
 }>;
 
-export async function addHumanUser({ serviceConfig, email, firstName, lastName, password, organization }: AddHumanUserData) {
-  const userService: Client<typeof UserService> = await createServiceForHost(UserService, serviceConfig);
-
-  let addHumanUserRequest: AddHumanUserRequest = create(AddHumanUserRequestSchema, {
-    email: {
-      email,
-      verification: {
-        case: "isVerified",
-        value: false,
+// createHumanUser registers a human user through the non-deprecated CreateUser endpoint.
+export async function createHumanUser({
+  serviceConfig,
+  email,
+  firstName,
+  lastName,
+  password,
+  organization,
+}: CreateHumanUserData) {
+  return createUser({
+    serviceConfig,
+    request: create(CreateUserRequestSchema, {
+      organizationId: organization,
+      username: email,
+      userType: {
+        case: "human",
+        value: {
+          email: { email, verification: { case: "isVerified", value: false } },
+          profile: { givenName: firstName, familyName: lastName, preferredLanguage: await getLocale() },
+          passwordType: password ? { case: "password", value: { password } } : undefined,
+        },
       },
-    },
-    username: email,
-    profile: { givenName: firstName, familyName: lastName, preferredLanguage: await getLocale() },
-    passwordType: password ? { case: "password", value: { password } } : undefined,
+    }),
   });
-
-  if (organization) {
-    const organizationSchema = create(OrganizationSchema, {
-      org: { case: "orgId", value: organization },
-    });
-
-    addHumanUserRequest = {
-      ...addHumanUserRequest,
-      organization: organizationSchema,
-    };
-  }
-
-  return userService.addHumanUser(addHumanUserRequest);
 }
 
 export async function addHuman({ serviceConfig, request }: WithServiceConfig<{ request: AddHumanUserRequest }>) {
@@ -511,7 +507,7 @@ export async function updateHuman({
 }
 
 // createUser calls the non-deprecated CreateUser endpoint, which supports user metadata
-// (unlike the deprecated addHumanUser/AddHumanUserRequest flow).
+// (unlike the deprecated AddHumanUser endpoint).
 export async function createUser({ serviceConfig, request }: WithServiceConfig<{ request: CreateUserRequest }>) {
   const userService: Client<typeof UserService> = await createServiceForHost(UserService, serviceConfig);
 
