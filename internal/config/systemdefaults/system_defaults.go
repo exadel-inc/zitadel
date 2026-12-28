@@ -111,6 +111,8 @@ func (r RecoveryCodesConfig) Validate() error {
 
 type DomainVerification struct {
 	VerificationGenerator crypto.GeneratorConfig
+	// ChallengeName is used for the HTTP path (/.well-known/{ChallengeName}/) and the DNS TXT record name (_{ChallengeName}).
+	ChallengeName string
 }
 
 type Notifications struct {

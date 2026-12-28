@@ -58,6 +58,10 @@ export class DomainVerificationComponent {
         .generateOrgDomainValidation(this.domain.domainName, DomainValidationType.DOMAIN_VALIDATION_TYPE_DNS)
         .then((dns) => {
           this.dns = dns;
+          const suffix = `.${this.domain?.domainName}`;
+          if (dns.url.endsWith(suffix)) {
+            this.dnsChallenge = dns.url.slice(0, -suffix.length);
+          }
         });
     }
   }

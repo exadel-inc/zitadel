@@ -16,26 +16,29 @@ const (
 	CheckTypeHTTP CheckType = iota
 	CheckTypeDNS
 
-	HTTPPattern = "https://%s/.well-known/zitadel-challenge/%s.txt"
-	DNSPattern  = "_zitadel-challenge.%s"
+	HTTPPattern = "https://%s/.well-known/%s/%s.txt"
+	DNSPattern  = "_%s.%s"
+
+	// DefaultChallengeName is used for the HTTP path and the DNS record name if no other name is configured.
+	DefaultChallengeName = "zitadel-challenge"
 )
 
-func ValidateDomain(domain, token, verifier string, checkType CheckType, client *http.Client) error {
+func ValidateDomain(domain, token, verifier, challengeName string, checkType CheckType, client *http.Client) error {
 	switch checkType {
 	case CheckTypeHTTP:
-		return ValidateDomainHTTP(domain, token, verifier, client)
+		return ValidateDomainHTTP(domain, token, verifier, challengeName, client)
 	case CheckTypeDNS:
-		return ValidateDomainDNS(domain, verifier)
+		return ValidateDomainDNS(domain, verifier, challengeName)
 	default:
 		return zerrors.ThrowInvalidArgument(nil, "HTTP-Iqd11", "Errors.Internal")
 	}
 }
 
-func ValidateDomainHTTP(domain, token, verifier string, client *http.Client) error {
+func ValidateDomainHTTP(domain, token, verifier, challengeName string, client *http.Client) error {
 	if client == nil {
 		return zerrors.ThrowInternal(nil, "HTTP-NilCl", "Errors.Internal")
 	}
-	resp, err := client.Get(tokenUrlHTTP(domain, token))
+	resp, err := client.Get(tokenUrlHTTP(domain, token, challengeName))
 	if err != nil {
 		return zerrors.ThrowInternal(err, "HTTP-BH42h", "Errors.Internal")
 	}
@@ -56,8 +59,8 @@ func ValidateDomainHTTP(domain, token, verifier string, client *http.Client) err
 	return zerrors.ThrowNotFound(err, "ORG-GH422", "Errors.Org.DomainVerificationHTTPNoMatch")
 }
 
-func ValidateDomainDNS(domain, verifier string) error {
-	txtRecords, err := net.LookupTXT(tokenUrlDNS(domain))
+func ValidateDomainDNS(domain, verifier, challengeName string) error {
+	txtRecords, err := net.LookupTXT(tokenUrlDNS(domain, challengeName))
 	if err != nil {
 		var dnsError *net.DNSError
 		if errorsAs.As(err, &dnsError) {
@@ -79,21 +82,28 @@ func ValidateDomainDNS(domain, verifier string) error {
 	return zerrors.ThrowNotFound(err, "ORG-G28if", "Errors.Org.DomainVerificationTXTNoMatch")
 }
 
-func TokenUrl(domain, token string, checkType CheckType) (string, error) {
+func TokenUrl(domain, token, challengeName string, checkType CheckType) (string, error) {
 	switch checkType {
 	case CheckTypeHTTP:
-		return tokenUrlHTTP(domain, token), nil
+		return tokenUrlHTTP(domain, token, challengeName), nil
 	case CheckTypeDNS:
-		return tokenUrlDNS(domain), nil
+		return tokenUrlDNS(domain, challengeName), nil
 	default:
 		return "", zerrors.ThrowInvalidArgument(nil, "HTTP-Iqd11", "")
 	}
 }
 
-func tokenUrlHTTP(domain, token string) string {
-	return fmt.Sprintf(HTTPPattern, domain, token)
+func tokenUrlHTTP(domain, token, challengeName string) string {
+	return fmt.Sprintf(HTTPPattern, domain, challengeNameOrDefault(challengeName), token)
 }
 
-func tokenUrlDNS(domain string) string {
-	return fmt.Sprintf(DNSPattern, domain)
+func tokenUrlDNS(domain, challengeName string) string {
+	return fmt.Sprintf(DNSPattern, challengeNameOrDefault(challengeName), domain)
+}
+
+func challengeNameOrDefault(challengeName string) string {
+	if challengeName == "" {
+		return DefaultChallengeName
+	}
+	return challengeName
 }

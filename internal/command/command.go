@@ -69,6 +69,7 @@ type Commands struct {
 	domainVerificationAlg           crypto.EncryptionAlgorithm
 	domainVerificationGenerator     crypto.Generator
 	domainVerificationValidator     func(domain, token, verifier string, checkType api_http.CheckType) error
+	domainVerificationChallenge     string
 	sessionTokenCreator             func(sessionID string) (id string, token string, err error)
 	sessionTokenVerifier            func(ctx context.Context, sessionToken, sessionID, tokenID string) (err error)
 	defaultAccessTokenLifetime      time.Duration
@@ -194,8 +195,9 @@ func StartCommands(
 		domainVerificationAlg:       domainVerificationEncryption,
 		domainVerificationGenerator: crypto.NewEncryptionGenerator(defaults.DomainVerification.VerificationGenerator, domainVerificationEncryption),
 		domainVerificationValidator: func(domain, token, verifier string, checkType api_http.CheckType) error {
-			return api_http.ValidateDomain(domain, token, verifier, checkType, httpClient)
+			return api_http.ValidateDomain(domain, token, verifier, defaults.DomainVerification.ChallengeName, checkType, httpClient)
 		},
+		domainVerificationChallenge:     defaults.DomainVerification.ChallengeName,
 		keyAlgorithm:                    oidcEncryption,
 		authAlgorithm:                   oidcEncryption,
 		certificateAlgorithm:            samlEncryption,
