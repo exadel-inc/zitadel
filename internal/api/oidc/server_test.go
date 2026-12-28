@@ -2,8 +2,11 @@ package oidc
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
+	"github.com/rs/cors"
 	"github.com/stretchr/testify/assert"
 	"github.com/zitadel/oidc/v3/pkg/oidc"
 	"github.com/zitadel/oidc/v3/pkg/op"
@@ -159,6 +162,44 @@ func TestServer_createDiscoveryConfig_registrationEndpoint(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			got := s.createDiscoveryConfig(tt.ctx, nil)
 			assert.Equal(t, tt.want, got.RegistrationEndpoint)
+		})
+	}
+}
+
+func Test_corsOptions(t *testing.T) {
+	const callbackPath = "/oauth/v2/authorize/callback"
+	handler := cors.New(*corsOptions(callbackPath)).Handler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+	tests := []struct {
+		name        string
+		method      string
+		path        string
+		allowOrigin string
+	}{
+		{
+			name:        "authorize allows any origin",
+			method:      http.MethodGet,
+			path:        "/oauth/v2/authorize",
+			allowOrigin: "https://example.com",
+		},
+		{
+			name:   "callback denies cross origin",
+			method: http.MethodGet,
+			path:   callbackPath,
+		},
+		{
+			name:   "callback denies cross origin preflight",
+			method: http.MethodOptions,
+			path:   callbackPath,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req := httptest.NewRequest(tt.method, tt.path, nil)
+			req.Header.Set("Origin", "https://example.com")
+			req.Header.Set("Access-Control-Request-Method", http.MethodGet)
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, req)
+			assert.Equal(t, tt.allowOrigin, rec.Header().Get("Access-Control-Allow-Origin"))
 		})
 	}
 }

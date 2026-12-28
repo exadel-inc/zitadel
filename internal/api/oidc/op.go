@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/rs/cors"
 	"github.com/zitadel/oidc/v3/pkg/oidc"
 	"github.com/zitadel/oidc/v3/pkg/op"
 
@@ -206,6 +207,7 @@ func NewServer(
 	// middleware it would otherwise add.
 	server.Handler = op.RegisterServer(server, server.Endpoints(),
 		op.WithFallbackLogger(fallbackLogger),
+		op.WithServerCORSOptions(corsOptions(server.Endpoints().Authorization.Relative()+authCallbackPathSuffix)),
 		op.WithHTTPMiddleware(
 			middleware.CallDurationHandler,
 			middleware.RequestDetailsHandler(),
@@ -239,6 +241,35 @@ func NewServer(
 // existing authorization-flow integration tests exercise this route and would fail if the
 // library changed the suffix.
 const authCallbackPathSuffix = "/callback"
+
+// corsOptions mirrors the default CORS options of github.com/zitadel/oidc/v3/pkg/op,
+// but denies cross-origin requests to the authorize callback.
+// The callback is only used by the (V1) login UI, which does not allow cross-origin requests either.
+func corsOptions(callbackPath string) *cors.Options {
+	return &cors.Options{
+		AllowCredentials: true,
+		AllowedHeaders: []string{
+			http_utils.Origin,
+			http_utils.Accept,
+			http_utils.AcceptLanguage,
+			http_utils.Authorization,
+			http_utils.ContentType,
+			http_utils.XRequestedWith,
+		},
+		AllowedMethods: []string{
+			http.MethodGet,
+			http.MethodHead,
+			http.MethodPost,
+		},
+		ExposedHeaders: []string{
+			http_utils.Location,
+			http_utils.ContentLength,
+		},
+		AllowOriginRequestFunc: func(r *http.Request, _ string) bool {
+			return r.URL.Path != callbackPath
+		},
+	}
+}
 
 // registrationEndpoint builds the dynamic client registration endpoint, optionally
 // overridden through the custom endpoint configuration.
