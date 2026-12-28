@@ -6,6 +6,7 @@ import (
 	"net/http"
 
 	"github.com/zitadel/saml/pkg/provider"
+	"github.com/zitadel/saml/pkg/provider/xml"
 
 	"github.com/zitadel/zitadel/backend/v3/instrumentation/metrics"
 	http_utils "github.com/zitadel/zitadel/internal/api/http"
@@ -83,6 +84,7 @@ func NewProvider(
 			accessHandler.HandleWithPublicAuthPathPrefixes(publicAuthPathPrefixes(conf.ProviderConfig)),
 			http_utils.CopyHeadersToContext,
 			middleware.ActivityHandler,
+			redirectBindingDefaultEncoding,
 		),
 		provider.WithCustomTimeFormat("2006-01-02T15:04:05.999Z"),
 	}
@@ -103,6 +105,21 @@ func NewProvider(
 		p,
 		command,
 	}, nil
+}
+
+// redirectBindingDefaultEncoding sets the SAMLEncoding of HTTP-Redirect binding requests (GET) to DEFLATE if omitted,
+// as defined by the SAML bindings specification (3.4.4.1).
+// The saml library only applies this default on the SSO endpoint, which made logout requests fail to decode.
+func redirectBindingDefaultEncoding(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		query := r.URL.Query()
+		if r.Method == http.MethodGet && query.Get("SAMLRequest") != "" && query.Get("SAMLEncoding") == "" {
+			query.Set("SAMLEncoding", xml.EncodingDeflate)
+			r.URL.RawQuery = query.Encode()
+			r.Form = nil
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 func ContextToIssuer(ctx context.Context) string {
