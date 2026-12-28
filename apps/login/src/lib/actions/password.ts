@@ -308,6 +308,10 @@ export async function sendPassword(
             }),
           };
         }
+        // client errors (e.g. "Password is invalid") carry no failed attempts, but are not server failures
+        if ([Code.InvalidArgument, Code.NotFound, Code.Unauthenticated].includes(error?.code)) {
+          return fail("invalid_password", "errors.couldNotVerifyPassword");
+        }
         return fail("session_creation_failed", "errors.couldNotCreateSessionForUser");
       }
     } else {

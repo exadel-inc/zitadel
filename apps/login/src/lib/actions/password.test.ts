@@ -11,7 +11,7 @@ vi.mock("next/headers", () => ({
 
 vi.mock("@zitadel/client", () => ({
   create: vi.fn(),
-  Code: { FailedPrecondition: 9 },
+  Code: { InvalidArgument: 3, NotFound: 5, FailedPrecondition: 9, Unauthenticated: 16 },
   ConnectError: class extends Error {
     code: number;
     constructor(msg: string, code: number) {
@@ -418,6 +418,42 @@ describe("sendPassword", () => {
     });
 
     expect(result).toEqual({ error: "errors.failedToAuthenticateNoLimit" });
+  });
+
+  test("should return couldNotVerifyPassword when session creation fails with a client error", async () => {
+    mockGetSessionCookieByLoginName.mockResolvedValue(null);
+    mockSearchUsers.mockResolvedValue({
+      result: [{ userId: "user123", type: { case: "human", value: {} }, state: 1 }],
+    });
+    mockGetLoginSettings.mockResolvedValue({ ignoreUnknownUsernames: false, allowLocalAuthentication: true });
+    mockCreateSessionAndUpdateCookie.mockRejectedValue(
+      new ClassifiedConnectError(new ConnectError("Password is invalid (COMMAND-3M0fs)", Code.InvalidArgument)),
+    );
+
+    const result = await sendPassword({
+      loginName: "user@example.com",
+      checks: { password: { password: "wrong" } } as any,
+    });
+
+    expect(result).toEqual({ error: "errors.couldNotVerifyPassword" });
+  });
+
+  test("should return couldNotCreateSessionForUser when session creation fails with a server error", async () => {
+    mockGetSessionCookieByLoginName.mockResolvedValue(null);
+    mockSearchUsers.mockResolvedValue({
+      result: [{ userId: "user123", type: { case: "human", value: {} }, state: 1 }],
+    });
+    mockGetLoginSettings.mockResolvedValue({ ignoreUnknownUsernames: false, allowLocalAuthentication: true });
+    mockCreateSessionAndUpdateCookie.mockRejectedValue(
+      new ClassifiedConnectError(new ConnectError("internal", Code.Internal)),
+    );
+
+    const result = await sendPassword({
+      loginName: "user@example.com",
+      checks: { password: { password: "correct" } } as any,
+    });
+
+    expect(result).toEqual({ error: "errors.couldNotCreateSessionForUser" });
   });
 
   // Regression tests for: https://github.com/zitadel/zitadel/issues/12025
