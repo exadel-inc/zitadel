@@ -8,6 +8,7 @@ import "google/api/field_behavior.proto";
 import "google/protobuf/timestamp.proto";
 import "protoc-gen-openapiv2/options/annotations.proto";
 import "validate/validate.proto";
+import "zitadel/metadata/v2/metadata.proto";
 import "zitadel/object/v2/object.proto";
 import "zitadel/user/v2/email.proto";
 import "zitadel/user/v2/phone.proto";
@@ -222,6 +223,9 @@ message User {
       }
     ];
   }
+  // Metadata of the user.
+  // Only returned by ListUsers if include_metadata is set to true.
+  repeated zitadel.metadata.v2.Metadata metadata = 9;
 }
 
 message MachineUser {

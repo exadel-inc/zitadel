@@ -154,6 +154,39 @@ func (q *Queries) SearchOrgMetadata(ctx context.Context, shouldTriggerBulk bool,
 	return metadata, err
 }
 
+// SearchOrgMetadataForOrgs returns the metadata of all given organizations (without permission check).
+// As organizations are their own resource owner, the ResourceOwner of each entry is the ID of the organization.
+func (q *Queries) SearchOrgMetadataForOrgs(ctx context.Context, shouldTriggerBulk bool, orgIDs []string, queries *OrgMetadataSearchQueries) (metadata *OrgMetadataList, err error) {
+	ctx, span := tracing.NewSpan(ctx)
+	defer func() { span.EndWithError(err) }()
+
+	if shouldTriggerBulk {
+		_, traceSpan := tracing.NewNamedSpan(ctx, "TriggerOrgMetadataProjection")
+		ctx, err = projection.OrgMetadataProjection.Trigger(ctx, handler.WithAwaitRunning())
+		logging.OnError(err).Debug("trigger failed")
+		traceSpan.EndWithError(err)
+	}
+	query, scan := prepareOrgMetadataListQuery()
+	stmt, args, err := queries.toQuery(query).Where(sq.Eq{
+		OrgMetadataOrgIDCol.identifier():        orgIDs,
+		OrgMetadataInstanceIDCol.identifier():   authz.GetInstance(ctx).InstanceID(),
+		OrgMetadataOwnerRemovedCol.identifier(): false,
+	}).ToSql()
+	if err != nil {
+		return nil, zerrors.ThrowInternal(err, "QUERY-Ohc0u", "Errors.Query.SQLStatement")
+	}
+
+	err = q.client.QueryContext(ctx, func(rows *sql.Rows) error {
+		metadata, err = scan(rows)
+		return err
+	}, stmt, args...)
+	if err != nil {
+		return nil, zerrors.ThrowInternal(err, "QUERY-ieB4o", "Errors.Internal")
+	}
+	metadata.State, err = q.latestState(ctx, orgMetadataTable)
+	return metadata, err
+}
+
 func (q *OrgMetadataSearchQueries) toQuery(query sq.SelectBuilder) sq.SelectBuilder {
 	query = q.SearchRequest.toQuery(query)
 	for _, q := range q.Queries {

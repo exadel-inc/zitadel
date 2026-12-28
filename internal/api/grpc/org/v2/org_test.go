@@ -11,7 +11,9 @@ import (
 
 	"github.com/zitadel/zitadel/internal/command"
 	"github.com/zitadel/zitadel/internal/domain"
+	"github.com/zitadel/zitadel/internal/query"
 	"github.com/zitadel/zitadel/internal/zerrors"
+	metadata_pb "github.com/zitadel/zitadel/pkg/grpc/metadata/v2"
 	"github.com/zitadel/zitadel/pkg/grpc/object/v2"
 	"github.com/zitadel/zitadel/pkg/grpc/org/v2"
 	"github.com/zitadel/zitadel/pkg/grpc/user/v2"
@@ -215,4 +217,19 @@ func Test_createdOrganizationToPb(t *testing.T) {
 			assert.Equal(t, tt.want, got)
 		})
 	}
+}
+
+func Test_addMetadataToOrganizations(t *testing.T) {
+	date := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	orgs := []*org.Organization{{Id: "org1"}, {Id: "org2"}}
+	addMetadataToOrganizations(orgs, []*query.OrgMetadata{
+		{ResourceOwner: "org1", Key: "key1", Value: []byte("value1"), CreationDate: date, ChangeDate: date},
+		{ResourceOwner: "org1", Key: "key2", Value: []byte("value2"), CreationDate: date, ChangeDate: date},
+		{ResourceOwner: "other", Key: "key3", Value: []byte("value3"), CreationDate: date, ChangeDate: date},
+	})
+	assert.Equal(t, []*metadata_pb.Metadata{
+		{Key: "key1", Value: []byte("value1"), CreationDate: timestamppb.New(date), ChangeDate: timestamppb.New(date)},
+		{Key: "key2", Value: []byte("value2"), CreationDate: timestamppb.New(date), ChangeDate: timestamppb.New(date)},
+	}, orgs[0].GetMetadata())
+	assert.Empty(t, orgs[1].GetMetadata())
 }

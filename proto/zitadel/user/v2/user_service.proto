@@ -2249,6 +2249,9 @@ message ListUsersRequest {
   zitadel.user.v2.UserFieldName sorting_column = 2;
   //criteria the client is looking for
   repeated zitadel.user.v2.SearchQuery queries = 3;
+  // If true, the metadata of each user is returned in the result.
+  // Defaults to false, as loading the metadata adds additional load on the database.
+  bool include_metadata = 4;
 }
 
 message ListUsersResponse {
