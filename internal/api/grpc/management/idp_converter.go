@@ -208,6 +208,7 @@ func providerQueryToQuery(idpQuery *mgmt_pb.ProviderQuery) (query.SearchQuery, e
 
 func addGenericOAuthProviderToCommand(req *mgmt_pb.AddGenericOAuthProviderRequest) command.GenericOAuthProvider {
 	return command.GenericOAuthProvider{
+		ID:                    req.GetId(),
 		Name:                  req.Name,
 		ClientID:              req.ClientId,
 		ClientSecret:          req.ClientSecret,
@@ -238,6 +239,7 @@ func updateGenericOAuthProviderToCommand(req *mgmt_pb.UpdateGenericOAuthProvider
 
 func addGenericOIDCProviderToCommand(req *mgmt_pb.AddGenericOIDCProviderRequest) command.GenericOIDCProvider {
 	return command.GenericOIDCProvider{
+		ID:               req.GetId(),
 		Name:             req.Name,
 		Issuer:           req.Issuer,
 		ClientID:         req.ClientId,
@@ -264,6 +266,7 @@ func updateGenericOIDCProviderToCommand(req *mgmt_pb.UpdateGenericOIDCProviderRe
 
 func addJWTProviderToCommand(req *mgmt_pb.AddJWTProviderRequest) command.JWTProvider {
 	return command.JWTProvider{
+		ID:          req.GetId(),
 		Name:        req.GetName(),
 		Issuer:      req.GetIssuer(),
 		JWTEndpoint: req.GetJwtEndpoint(),
@@ -288,6 +291,7 @@ func updateJWTProviderToCommand(req *mgmt_pb.UpdateJWTProviderRequest) command.J
 
 func addAzureADProviderToCommand(req *mgmt_pb.AddAzureADProviderRequest) command.AzureADProvider {
 	return command.AzureADProvider{
+		ID:            req.GetId(),
 		Name:          req.Name,
 		ClientID:      req.ClientId,
 		ClientSecret:  req.ClientSecret,
@@ -312,6 +316,7 @@ func updateAzureADProviderToCommand(req *mgmt_pb.UpdateAzureADProviderRequest) c
 
 func addGitHubProviderToCommand(req *mgmt_pb.AddGitHubProviderRequest) command.GitHubProvider {
 	return command.GitHubProvider{
+		ID:           req.GetId(),
 		Name:         req.Name,
 		ClientID:     req.ClientId,
 		ClientSecret: req.ClientSecret,
@@ -332,6 +337,7 @@ func updateGitHubProviderToCommand(req *mgmt_pb.UpdateGitHubProviderRequest) com
 
 func addGitHubEnterpriseProviderToCommand(req *mgmt_pb.AddGitHubEnterpriseServerProviderRequest) command.GitHubEnterpriseProvider {
 	return command.GitHubEnterpriseProvider{
+		ID:                    req.GetId(),
 		Name:                  req.Name,
 		ClientID:              req.ClientId,
 		ClientSecret:          req.ClientSecret,
@@ -358,6 +364,7 @@ func updateGitHubEnterpriseProviderToCommand(req *mgmt_pb.UpdateGitHubEnterprise
 
 func addGitLabProviderToCommand(req *mgmt_pb.AddGitLabProviderRequest) command.GitLabProvider {
 	return command.GitLabProvider{
+		ID:           req.GetId(),
 		Name:         req.Name,
 		ClientID:     req.ClientId,
 		ClientSecret: req.ClientSecret,
@@ -378,6 +385,7 @@ func updateGitLabProviderToCommand(req *mgmt_pb.UpdateGitLabProviderRequest) com
 
 func addGitLabSelfHostedProviderToCommand(req *mgmt_pb.AddGitLabSelfHostedProviderRequest) command.GitLabSelfHostedProvider {
 	return command.GitLabSelfHostedProvider{
+		ID:           req.GetId(),
 		Name:         req.Name,
 		Issuer:       req.Issuer,
 		ClientID:     req.ClientId,
@@ -400,6 +408,7 @@ func updateGitLabSelfHostedProviderToCommand(req *mgmt_pb.UpdateGitLabSelfHosted
 
 func addGoogleProviderToCommand(req *mgmt_pb.AddGoogleProviderRequest) command.GoogleProvider {
 	return command.GoogleProvider{
+		ID:           req.GetId(),
 		Name:         req.Name,
 		ClientID:     req.ClientId,
 		ClientSecret: req.ClientSecret,
@@ -420,6 +429,7 @@ func updateGoogleProviderToCommand(req *mgmt_pb.UpdateGoogleProviderRequest) com
 
 func addLDAPProviderToCommand(req *mgmt_pb.AddLDAPProviderRequest) command.LDAPProvider {
 	return command.LDAPProvider{
+		ID:                req.GetId(),
 		Name:              req.Name,
 		Servers:           req.Servers,
 		StartTLS:          req.StartTls,
@@ -456,6 +466,7 @@ func updateLDAPProviderToCommand(req *mgmt_pb.UpdateLDAPProviderRequest) command
 
 func addAppleProviderToCommand(req *mgmt_pb.AddAppleProviderRequest) command.AppleProvider {
 	return command.AppleProvider{
+		ID:         req.GetId(),
 		Name:       req.Name,
 		ClientID:   req.ClientId,
 		TeamID:     req.TeamId,
@@ -485,6 +496,7 @@ func addSAMLProviderToCommand(req *mgmt_pb.AddSAMLProviderRequest) *command.SAML
 	}
 
 	return &command.SAMLProvider{
+		ID:                            req.GetId(),
 		Name:                          req.Name,
 		Metadata:                      req.GetMetadataXml(),
 		MetadataURL:                   req.GetMetadataUrl(),
@@ -550,6 +562,7 @@ func signatureAlgorithmToCommand(signatureAlgorithm idp_pb.SAMLSignatureAlgorith
 
 func addZitadelProviderToCommand(req *mgmt_pb.AddZitadelProviderRequest) command.ZitadelProvider {
 	return command.ZitadelProvider{
+		ID:           req.GetId(),
 		Name:         req.Name,
 		Issuer:       req.Issuer,
 		ClientID:     req.ClientId,

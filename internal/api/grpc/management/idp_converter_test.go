@@ -3,6 +3,7 @@ package management
 import (
 	"testing"
 
+	"github.com/muhlemmer/gu"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -210,6 +211,7 @@ func Test_addZitadelProviderToCommand(t *testing.T) {
 		{
 			name: "all fields filled",
 			req: &mgmt_pb.AddZitadelProviderRequest{
+				Id:           gu.Ptr("custom-id"),
 				Name:         "Zitadel Support IdP",
 				ClientId:     "test-client",
 				ClientSecret: "test-secret",
@@ -223,6 +225,7 @@ func Test_addZitadelProviderToCommand(t *testing.T) {
 				},
 			},
 			want: command.ZitadelProvider{
+				ID:           "custom-id",
 				Name:         "Zitadel Support IdP",
 				ClientID:     "test-client",
 				ClientSecret: "test-secret",
