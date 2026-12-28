@@ -206,7 +206,7 @@ func (c *Commands) GenerateOrgDomainValidation(ctx context.Context, orgDomain *d
 	if err != nil {
 		return "", "", err
 	}
-	url, err = http_utils.TokenUrl(orgDomain.Domain, token, checkType)
+	url, err = http_utils.TokenUrl(orgDomain.Domain, token, c.domainVerificationChallenge, checkType)
 	if err != nil {
 		return "", "", zerrors.ThrowPreconditionFailed(err, "ORG-Bae21", "Errors.Org.DomainVerificationTypeInvalid")
 	}

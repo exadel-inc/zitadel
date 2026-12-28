@@ -36,7 +36,7 @@ func TestValidateDomainHTTP_Success(t *testing.T) {
 		DenyList:     []denylist.AddressChecker{},
 	})
 
-	err := ValidateDomainHTTP(hostFromURL(t, server.URL), testVerifier, testVerifier, client)
+	err := ValidateDomainHTTP(hostFromURL(t, server.URL), testVerifier, testVerifier, "", client)
 	assert.NoError(t, err)
 }
 
@@ -70,7 +70,7 @@ func TestValidateDomainHTTP_RedirectToDenylistedURL(t *testing.T) {
 		DenyList:     []denylist.AddressChecker{denylist.NewHostChecker("localhost")},
 	})
 
-	err = ValidateDomainHTTP(hostFromURL(t, public.URL), testVerifier, testVerifier, client)
+	err = ValidateDomainHTTP(hostFromURL(t, public.URL), testVerifier, testVerifier, "", client)
 	require.Error(t, err)
 	assert.True(t, zerrors.IsInternal(err))
 	assert.ErrorIs(t, err, denylist.NewAddressDeniedError("localhost"))
@@ -99,7 +99,7 @@ func TestValidateDomainHTTP_HTTPSDowngradeBlocked(t *testing.T) {
 		DenyList:            []denylist.AddressChecker{},
 	})
 
-	err := ValidateDomainHTTP(hostFromURL(t, public.URL), testVerifier, testVerifier, client)
+	err := ValidateDomainHTTP(hostFromURL(t, public.URL), testVerifier, testVerifier, "", client)
 	require.Error(t, err)
 	assert.True(t, zerrors.IsInternal(err))
 	assert.ErrorIs(t, err, ErrHTTPsDowngrade)
@@ -121,7 +121,7 @@ func TestValidateDomainHTTP_OversizedBody(t *testing.T) {
 		DenyList:     []denylist.AddressChecker{},
 	})
 
-	err := ValidateDomainHTTP(hostFromURL(t, server.URL), testVerifier, testVerifier, client)
+	err := ValidateDomainHTTP(hostFromURL(t, server.URL), testVerifier, testVerifier, "", client)
 	require.Error(t, err)
 	assert.True(t, zerrors.IsInternal(err))
 	assert.True(t, errors.Is(err, ErrResponseTooLarge), "got: %v", err)
@@ -130,7 +130,7 @@ func TestValidateDomainHTTP_OversizedBody(t *testing.T) {
 func TestValidateDomainHTTP_NilClient(t *testing.T) {
 	t.Parallel()
 
-	err := ValidateDomainHTTP("example.com", testVerifier, testVerifier, nil)
+	err := ValidateDomainHTTP("example.com", testVerifier, testVerifier, "", nil)
 	require.Error(t, err)
 	assert.True(t, zerrors.IsInternal(err))
 }
@@ -151,8 +151,58 @@ func TestValidateDomain_HTTPUsesClient(t *testing.T) {
 		DenyList:     []denylist.AddressChecker{},
 	})
 
-	err := ValidateDomain(hostFromURL(t, server.URL), testVerifier, testVerifier, CheckTypeHTTP, client)
+	err := ValidateDomain(hostFromURL(t, server.URL), testVerifier, testVerifier, "", CheckTypeHTTP, client)
 	assert.NoError(t, err)
+}
+
+func TestValidateDomainHTTP_CustomChallengeName(t *testing.T) {
+	t.Parallel()
+
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		assert.Equal(t, "/.well-known/saas-challenge/"+testVerifier+".txt", r.URL.Path)
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write([]byte(testVerifier))
+	}))
+	t.Cleanup(server.Close)
+
+	client := newDomainTestClient(t, &ClientConfig{
+		MaxBodySize:  1024,
+		Timeout:      2 * time.Second,
+		MaxRedirects: 3,
+		DenyList:     []denylist.AddressChecker{},
+	})
+
+	err := ValidateDomainHTTP(hostFromURL(t, server.URL), testVerifier, testVerifier, "saas-challenge", client)
+	assert.NoError(t, err)
+}
+
+func TestTokenUrl(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name          string
+		challengeName string
+		checkType     CheckType
+		want          string
+		wantErr       bool
+	}{
+		{name: "http default", checkType: CheckTypeHTTP, want: "https://example.com/.well-known/zitadel-challenge/token.txt"},
+		{name: "dns default", checkType: CheckTypeDNS, want: "_zitadel-challenge.example.com"},
+		{name: "http custom", challengeName: "saas-challenge", checkType: CheckTypeHTTP, want: "https://example.com/.well-known/saas-challenge/token.txt"},
+		{name: "dns custom", challengeName: "saas-challenge", checkType: CheckTypeDNS, want: "_saas-challenge.example.com"},
+		{name: "invalid check type", checkType: CheckType(99), wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := TokenUrl("example.com", "token", tt.challengeName, tt.checkType)
+			if tt.wantErr {
+				assert.True(t, zerrors.IsErrorInvalidArgument(err))
+				return
+			}
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, got)
+		})
+	}
 }
 
 func newDomainTestClient(t *testing.T, cfg *ClientConfig) *http.Client {

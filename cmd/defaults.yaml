@@ -1085,6 +1085,10 @@ SystemDefaults:
       IncludeUpperLetters: true # ZITADEL_SYSTEMDEFAULTS_DOMAINVERIFICATION_VERIFICATIONGENERATOR_INCLUDEUPPERLETTERS
       IncludeDigits: true # ZITADEL_SYSTEMDEFAULTS_DOMAINVERIFICATION_VERIFICATIONGENERATOR_INCLUDEDIGITS
       IncludeSymbols: false # ZITADEL_SYSTEMDEFAULTS_DOMAINVERIFICATION_VERIFICATIONGENERATOR_INCLUDESYMBOLS
+    # Name used for the domain verification challenge.
+    # HTTP: the file is expected at https://{domain}/.well-known/{ChallengeName}/{token}.txt
+    # DNS: the TXT record is expected at _{ChallengeName}.{domain}
+    ChallengeName: "zitadel-challenge" # ZITADEL_SYSTEMDEFAULTS_DOMAINVERIFICATION_CHALLENGENAME
   Notifications:
     FileSystemPath: ".notifications/" # ZITADEL_SYSTEMDEFAULTS_NOTIFICATIONS_FILESYSTEMPATH
   KeyConfig:

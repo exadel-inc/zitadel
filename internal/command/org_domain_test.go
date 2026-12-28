@@ -979,6 +979,7 @@ func TestCommandSide_GenerateOrgDomainValidation(t *testing.T) {
 	type fields struct {
 		eventstore      func(*testing.T) *eventstore.Eventstore
 		secretGenerator crypto.Generator
+		challengeName   string
 	}
 	type args struct {
 		ctx             context.Context
@@ -1164,6 +1165,56 @@ func TestCommandSide_GenerateOrgDomainValidation(t *testing.T) {
 			},
 		},
 		{
+			name: "add dns validation with custom challenge name, ok",
+			fields: fields{
+				eventstore: expectEventstore(
+					expectFilter(
+						eventFromEventPusher(
+							org.NewOrgAddedEvent(context.Background(),
+								&org.NewAggregate("org1").Aggregate,
+								"name",
+							),
+						),
+						eventFromEventPusher(
+							org.NewDomainAddedEvent(context.Background(),
+								&org.NewAggregate("org1").Aggregate,
+								"domain.ch",
+							),
+						),
+					),
+					expectPush(
+						org.NewDomainVerificationAddedEvent(context.Background(),
+							&org.NewAggregate("org1").Aggregate,
+							"domain.ch",
+							domain.OrgDomainValidationTypeDNS,
+							&crypto.CryptoValue{
+								CryptoType: crypto.TypeEncryption,
+								Algorithm:  "enc",
+								KeyID:      "id",
+								Crypted:    []byte("a"),
+							},
+						),
+					),
+				),
+				secretGenerator: GetMockSecretGenerator(t),
+				challengeName:   "saas-challenge",
+			},
+			args: args{
+				ctx: context.Background(),
+				domain: &domain.OrgDomain{
+					ObjectRoot: models.ObjectRoot{
+						AggregateID: "org1",
+					},
+					Domain:         "domain.ch",
+					ValidationType: domain.OrgDomainValidationTypeDNS,
+				},
+			},
+			res: res{
+				wantToken: "a",
+				wantURL:   "_saas-challenge.domain.ch",
+			},
+		},
+		{
 			name: "add http validation, ok",
 			fields: fields{
 				eventstore: expectEventstore(
@@ -1289,6 +1340,7 @@ func TestCommandSide_GenerateOrgDomainValidation(t *testing.T) {
 			r := &Commands{
 				eventstore:                  tt.fields.eventstore(t),
 				domainVerificationGenerator: tt.fields.secretGenerator,
+				domainVerificationChallenge: tt.fields.challengeName,
 			}
 			token, url, err := r.GenerateOrgDomainValidation(tt.args.ctx, tt.args.domain, tt.args.permissionCheck)
 			if tt.res.err == nil {
