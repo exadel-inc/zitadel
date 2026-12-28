@@ -10,6 +10,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -578,6 +579,39 @@ func TestErrorContextLogger_Fatal(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, tt.want, gotEntry)
 			assert.Equal(t, tt.wantExit, gotExit)
+		})
+	}
+}
+
+func TestNoticeHandler(t *testing.T) {
+	tests := []struct {
+		name   string
+		notice *pgconn.Notice
+		want   *testLogEntry
+	}{
+		{
+			name:   "notice",
+			notice: &pgconn.Notice{Severity: "HINWEIS", SeverityUnlocalized: "NOTICE", Message: "notice message"},
+			want:   &testLogEntry{Level: "INFO", Msg: "notice message"},
+		},
+		{
+			name:   "debug",
+			notice: &pgconn.Notice{SeverityUnlocalized: "DEBUG1", Message: "debug message"},
+			want:   &testLogEntry{Level: "DEBUG", Msg: "debug message"},
+		},
+		{
+			name:   "warning, localized severity only",
+			notice: &pgconn.Notice{Severity: "WARNING", Message: "warning message"},
+			want:   &testLogEntry{Level: "WARN", Msg: "warning message"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			done := prepareDefaultLogger()
+			NoticeHandler(nil, tt.notice)
+			got, err := done()
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, got)
 		})
 	}
 }
