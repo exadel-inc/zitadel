@@ -4,6 +4,7 @@ package org_test
 
 import (
 	"context"
+	"encoding/base64"
 	"strings"
 	"testing"
 	"time"
@@ -700,5 +701,39 @@ func TestServer_ListOrganizationMetadata(t *testing.T) {
 				assert.EqualExportedValues(ttt, tt.want.response, got)
 			}, retryDuration, tick, "timeout waiting for expected organizations being created")
 		})
+	}
+}
+
+func TestServer_ListOrganizations_IncludeMetadata(t *testing.T) {
+	iamOwnerCtx := Instance.WithAuthorizationToken(CTX, integration.UserTypeIAMOwner)
+	orgs, _, _ := createOrgs(iamOwnerCtx, t, Client, 2)
+	withMetadata, withoutMetadata := orgs[0].GetOrganizationId(), orgs[1].GetOrganizationId()
+	Instance.SetOrganizationMetadata(iamOwnerCtx, withMetadata, "key1", "value1")
+
+	for _, include := range []bool{true, false} {
+		retryDuration, tick := integration.WaitForAndTickWithMaxDuration(iamOwnerCtx, time.Minute)
+		require.EventuallyWithT(t, func(ttt *assert.CollectT) {
+			got, err := Client.ListOrganizations(iamOwnerCtx, &org.ListOrganizationsRequest{
+				Queries:         []*org.SearchQuery{{Query: &org.SearchQuery_IdQuery{IdQuery: &org.OrganizationIDQuery{Id: withMetadata}}}},
+				IncludeMetadata: include,
+			})
+			require.NoError(ttt, err)
+			require.Len(ttt, got.GetResult(), 1)
+			if include {
+				require.Len(ttt, got.GetResult()[0].GetMetadata(), 1)
+				assert.Equal(ttt, "key1", got.GetResult()[0].GetMetadata()[0].GetKey())
+				assert.Equal(ttt, []byte(base64.StdEncoding.EncodeToString([]byte("value1"))), got.GetResult()[0].GetMetadata()[0].GetValue())
+			} else {
+				assert.Empty(ttt, got.GetResult()[0].GetMetadata())
+			}
+
+			got, err = Client.ListOrganizations(iamOwnerCtx, &org.ListOrganizationsRequest{
+				Queries:         []*org.SearchQuery{{Query: &org.SearchQuery_IdQuery{IdQuery: &org.OrganizationIDQuery{Id: withoutMetadata}}}},
+				IncludeMetadata: include,
+			})
+			require.NoError(ttt, err)
+			require.Len(ttt, got.GetResult(), 1)
+			assert.Empty(ttt, got.GetResult()[0].GetMetadata())
+		}, retryDuration, tick)
 	}
 }

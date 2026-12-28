@@ -31,10 +31,36 @@ func (s *Server) ListOrganizations(ctx context.Context, req *connect.Request[org
 	if err != nil {
 		return nil, err
 	}
+	result := organizationsToPb(orgs.Orgs)
+	if req.Msg.GetIncludeMetadata() && len(result) > 0 {
+		orgIDs := make([]string, len(result))
+		for i, o := range result {
+			orgIDs[i] = o.GetId()
+		}
+		// the organizations are already filtered by the permission check of the search,
+		// so their metadata can be returned without an additional check
+		md, err := s.query.SearchOrgMetadataForOrgs(ctx, false, orgIDs, &query.OrgMetadataSearchQueries{})
+		if err != nil {
+			return nil, err
+		}
+		addMetadataToOrganizations(result, md.Metadata)
+	}
 	return connect.NewResponse(&org.ListOrganizationsResponse{
-		Result:  organizationsToPb(orgs.Orgs),
+		Result:  result,
 		Details: object.ToListDetails(orgs.SearchResponse),
 	}), nil
+}
+
+// addMetadataToOrganizations assigns the metadata to the organizations.
+// Organizations are their own resource owner, so the ResourceOwner of the metadata is the organization ID.
+func addMetadataToOrganizations(orgs []*org.Organization, md []*query.OrgMetadata) {
+	byOrg := make(map[string][]*query.OrgMetadata, len(orgs))
+	for _, m := range md {
+		byOrg[m.ResourceOwner] = append(byOrg[m.ResourceOwner], m)
+	}
+	for _, o := range orgs {
+		o.Metadata = metadata.OrgMetadataListToPb(byOrg[o.GetId()])
+	}
 }
 
 func (s *Server) ListOrganizationMetadata(ctx context.Context, request *connect.Request[org.ListOrganizationMetadataRequest]) (*connect.Response[org.ListOrganizationMetadataResponse], error) {

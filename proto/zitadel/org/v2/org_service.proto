@@ -650,6 +650,10 @@ message ListOrganizationsRequest {
 
   // criteria the client is looking for
   repeated zitadel.org.v2.SearchQuery queries = 3;
+
+  // If true, the metadata of each organization is returned in the result.
+  // Defaults to false, as loading the metadata adds additional load on the database.
+  bool include_metadata = 4;
 }
 
 message ListOrganizationsResponse {

@@ -621,3 +621,35 @@ func assertDeleteProjectResponse(t *testing.T, testStartTime, deletionDate time.
 		assert.Nil(t, actualResp.DeletionDate)
 	}
 }
+
+func TestServer_ListUsers_IncludeMetadata(t *testing.T) {
+	iamOwnerCTX := Instance.WithAuthorizationToken(OrgCTX, integration.UserTypeIAMOwner)
+	withMetadata := Instance.CreateUserTypeHuman(iamOwnerCTX, integration.Email()).GetId()
+	withoutMetadata := Instance.CreateUserTypeHuman(iamOwnerCTX, integration.Email()).GetId()
+	Instance.SetUserMetadata(iamOwnerCTX, withMetadata, "key1", "value1")
+
+	for _, include := range []bool{true, false} {
+		retryDuration, tick := integration.WaitForAndTickWithMaxDuration(iamOwnerCTX, time.Minute)
+		require.EventuallyWithT(t, func(ttt *assert.CollectT) {
+			got, err := Client.ListUsers(iamOwnerCTX, &user.ListUsersRequest{
+				Queries: []*user.SearchQuery{{
+					Query: &user.SearchQuery_InUserIdsQuery{
+						InUserIdsQuery: &user.InUserIDQuery{UserIds: []string{withMetadata, withoutMetadata}},
+					},
+				}},
+				IncludeMetadata: include,
+			})
+			require.NoError(ttt, err)
+			require.Len(ttt, got.GetResult(), 2)
+			for _, u := range got.GetResult() {
+				if include && u.GetUserId() == withMetadata {
+					require.Len(ttt, u.GetMetadata(), 1)
+					assert.Equal(ttt, "key1", u.GetMetadata()[0].GetKey())
+					assert.Equal(ttt, []byte(base64.StdEncoding.EncodeToString([]byte("value1"))), u.GetMetadata()[0].GetValue())
+					continue
+				}
+				assert.Empty(ttt, u.GetMetadata())
+			}
+		}, retryDuration, tick)
+	}
+}

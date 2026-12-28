@@ -15,7 +15,9 @@ import (
 	"github.com/zitadel/zitadel/internal/crypto"
 	"github.com/zitadel/zitadel/internal/domain"
 	"github.com/zitadel/zitadel/internal/eventstore"
+	"github.com/zitadel/zitadel/internal/query"
 	"github.com/zitadel/zitadel/internal/zerrors"
+	metadata_pb "github.com/zitadel/zitadel/pkg/grpc/metadata/v2"
 	object_pb "github.com/zitadel/zitadel/pkg/grpc/object/v2"
 	"github.com/zitadel/zitadel/pkg/grpc/user/v2"
 )
@@ -411,4 +413,19 @@ func Test_authMethodTypeToPb(t *testing.T) {
 			assert.Equalf(t, tt.want, authMethodTypeToPb(tt.methodType), "authMethodTypeToPb(%v)", tt.methodType)
 		})
 	}
+}
+
+func Test_addMetadataToUsers(t *testing.T) {
+	date := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	users := []*user.User{{UserId: "user1"}, {UserId: "user2"}}
+	addMetadataToUsers(users, []*query.UserMetadata{
+		{UserID: "user1", Key: "key1", Value: []byte("value1"), CreationDate: date, ChangeDate: date},
+		{UserID: "user1", Key: "key2", Value: []byte("value2"), CreationDate: date, ChangeDate: date},
+		{UserID: "other", Key: "key3", Value: []byte("value3"), CreationDate: date, ChangeDate: date},
+	})
+	assert.Equal(t, []*metadata_pb.Metadata{
+		{Key: "key1", Value: []byte("value1"), CreationDate: timestamppb.New(date), ChangeDate: timestamppb.New(date)},
+		{Key: "key2", Value: []byte("value2"), CreationDate: timestamppb.New(date), ChangeDate: timestamppb.New(date)},
+	}, users[0].GetMetadata())
+	assert.Empty(t, users[1].GetMetadata())
 }
