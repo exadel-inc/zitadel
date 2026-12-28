@@ -67,7 +67,7 @@ func TestAddOrg(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			AssertValidation(t, context.Background(), AddOrgCommand(http_util.WithRequestedHost(context.Background(), "localhost"), tt.args.a, tt.args.name), nil, tt.want)
+			AssertValidation(t, context.Background(), AddOrgCommand(http_util.WithRequestedHost(context.Background(), "localhost"), tt.args.a, tt.args.name, ""), nil, tt.want)
 		})
 	}
 }
@@ -1521,10 +1521,11 @@ func TestCommandSide_RemoveOrgOwnerDeleteReady(t *testing.T) {
 
 func TestCommandSide_SetUpOrg(t *testing.T) {
 	type fields struct {
-		eventstore   func(t *testing.T) *eventstore.Eventstore
-		idGenerator  id.Generator
-		newCode      encrypedCodeFunc
-		keyAlgorithm crypto.EncryptionAlgorithm
+		eventstore      func(t *testing.T) *eventstore.Eventstore
+		idGenerator     id.Generator
+		newCode         encrypedCodeFunc
+		keyAlgorithm    crypto.EncryptionAlgorithm
+		checkPermission domain.PermissionCheck
 	}
 	type args struct {
 		ctx              context.Context
@@ -1931,6 +1932,82 @@ func TestCommandSide_SetUpOrg(t *testing.T) {
 			},
 		},
 		{
+			name: "no admin added, primary domain",
+			fields: fields{
+				eventstore: expectEventstore(
+					expectFilter(), // org already exists check
+					expectFilter(), // org exists in current preparation
+					expectFilter(), // primary domain does not exist yet
+					expectFilter(), // no org domain policy yet
+					expectFilter(
+						eventFromEventPusher(
+							instance.NewDomainPolicyAddedEvent(context.Background(),
+								&instance.NewAggregate("instance1").Aggregate,
+								true,
+								true,
+								true,
+							),
+						),
+					),
+					expectPush(
+						eventFromEventPusher(org.NewOrgAddedEvent(context.Background(),
+							&org.NewAggregate("orgID").Aggregate,
+							"Org",
+						)),
+						eventFromEventPusher(org.NewDomainAddedEvent(context.Background(),
+							&org.NewAggregate("orgID").Aggregate,
+							"primary.example.com",
+						)),
+						eventFromEventPusher(org.NewDomainVerifiedEvent(context.Background(),
+							&org.NewAggregate("orgID").Aggregate,
+							"primary.example.com",
+						)),
+						eventFromEventPusher(org.NewDomainPrimarySetEvent(context.Background(),
+							&org.NewAggregate("orgID").Aggregate,
+							"primary.example.com",
+						)),
+					),
+				),
+				idGenerator:     id_mock.NewIDGeneratorExpectIDs(t, "orgID"),
+				checkPermission: newMockPermissionCheckAllowed(),
+			},
+			args: args{
+				ctx: http_util.WithRequestedHost(authz.WithInstanceID(context.Background(), "instance1"), "iam-domain"),
+				setupOrg: &OrgSetup{
+					Name:          "Org",
+					PrimaryDomain: " primary.example.com ",
+				},
+			},
+			res: res{
+				createdOrg: &CreatedOrg{
+					ObjectDetails: &domain.ObjectDetails{
+						ResourceOwner: "orgID",
+					},
+					OrgAdmins: []OrgAdmin{},
+				},
+			},
+		},
+		{
+			name: "primary domain, missing verify permission, error",
+			fields: fields{
+				eventstore: expectEventstore(
+					expectFilter(), // org already exists check
+				),
+				idGenerator:     id_mock.NewIDGeneratorExpectIDs(t, "orgID"),
+				checkPermission: newMockPermissionCheckNotAllowed(),
+			},
+			args: args{
+				ctx: http_util.WithRequestedHost(authz.WithInstanceID(context.Background(), "instance1"), "iam-domain"),
+				setupOrg: &OrgSetup{
+					Name:          "Org",
+					PrimaryDomain: "primary.example.com",
+				},
+			},
+			res: res{
+				err: zerrors.ThrowPermissionDenied(nil, "AUTHZ-HKJD33", "Errors.PermissionDenied"),
+			},
+		},
+		{
 			name: "existing human added",
 			fields: fields{
 				eventstore: expectEventstore(
@@ -2178,7 +2255,8 @@ func TestCommandSide_SetUpOrg(t *testing.T) {
 						Role: domain.RoleOrgOwner,
 					},
 				},
-				authAlgorithm: &mockAuthCrypto{},
+				authAlgorithm:   &mockAuthCrypto{},
+				checkPermission: tt.fields.checkPermission,
 			}
 			got, err := r.SetUpOrg(tt.args.ctx, tt.args.setupOrg, tt.args.allowInitialMail, tt.args.permissionCheck, tt.args.userIDs...)
 			assert.ErrorIs(t, err, tt.res.err)
