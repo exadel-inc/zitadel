@@ -12,6 +12,8 @@ import (
 )
 
 type GenericOAuthProvider struct {
+	// ID is optional, if empty a new ID is generated
+	ID                    string
 	Name                  string
 	ClientID              string
 	ClientSecret          string
@@ -25,6 +27,8 @@ type GenericOAuthProvider struct {
 }
 
 type GenericOIDCProvider struct {
+	// ID is optional, if empty a new ID is generated
+	ID               string
 	Name             string
 	Issuer           string
 	ClientID         string
@@ -36,6 +40,8 @@ type GenericOIDCProvider struct {
 }
 
 type JWTProvider struct {
+	// ID is optional, if empty a new ID is generated
+	ID          string
 	Name        string
 	Issuer      string
 	JWTEndpoint string
@@ -46,6 +52,8 @@ type JWTProvider struct {
 }
 
 type AzureADProvider struct {
+	// ID is optional, if empty a new ID is generated
+	ID            string
 	Name          string
 	ClientID      string
 	ClientSecret  string
@@ -56,6 +64,8 @@ type AzureADProvider struct {
 }
 
 type GitHubProvider struct {
+	// ID is optional, if empty a new ID is generated
+	ID           string
 	Name         string
 	ClientID     string
 	ClientSecret string
@@ -64,6 +74,8 @@ type GitHubProvider struct {
 }
 
 type GitHubEnterpriseProvider struct {
+	// ID is optional, if empty a new ID is generated
+	ID                    string
 	Name                  string
 	ClientID              string
 	ClientSecret          string
@@ -75,6 +87,8 @@ type GitHubEnterpriseProvider struct {
 }
 
 type GitLabProvider struct {
+	// ID is optional, if empty a new ID is generated
+	ID           string
 	Name         string
 	ClientID     string
 	ClientSecret string
@@ -83,6 +97,8 @@ type GitLabProvider struct {
 }
 
 type GitLabSelfHostedProvider struct {
+	// ID is optional, if empty a new ID is generated
+	ID           string
 	Name         string
 	Issuer       string
 	ClientID     string
@@ -92,6 +108,8 @@ type GitLabSelfHostedProvider struct {
 }
 
 type GoogleProvider struct {
+	// ID is optional, if empty a new ID is generated
+	ID           string
 	Name         string
 	ClientID     string
 	ClientSecret string
@@ -100,6 +118,8 @@ type GoogleProvider struct {
 }
 
 type LDAPProvider struct {
+	// ID is optional, if empty a new ID is generated
+	ID                string
 	Name              string
 	Servers           []string
 	StartTLS          bool
@@ -116,6 +136,8 @@ type LDAPProvider struct {
 }
 
 type SAMLProvider struct {
+	// ID is optional, if empty a new ID is generated
+	ID                            string
 	Name                          string
 	Metadata                      []byte
 	MetadataURL                   string
@@ -129,6 +151,8 @@ type SAMLProvider struct {
 }
 
 type AppleProvider struct {
+	// ID is optional, if empty a new ID is generated
+	ID         string
 	Name       string
 	ClientID   string
 	TeamID     string
@@ -139,6 +163,8 @@ type AppleProvider struct {
 }
 
 type ZitadelProvider struct {
+	// ID is optional, if empty a new ID is generated
+	ID                string
 	Name              string
 	Issuer            string
 	ClientID          string
@@ -232,4 +258,20 @@ func IDPProviderWriteModel(ctx context.Context, filter preparation.FilterToQuery
 	}
 
 	return allWriteModel, err
+}
+
+// idpID returns the provided id if it is not used by another identity provider yet,
+// or generates a new one if the id is empty.
+func (c *Commands) idpID(ctx context.Context, id string) (string, error) {
+	if id == "" {
+		return c.idGenerator.Next()
+	}
+	exists, err := ExistsIDP(ctx, c.eventstore.Filter, id) //nolint:staticcheck
+	if err != nil {
+		return "", err
+	}
+	if exists {
+		return "", zerrors.ThrowAlreadyExists(nil, "COMMAND-Nb3s1q", "Errors.IDPConfig.AlreadyExists")
+	}
+	return id, nil
 }

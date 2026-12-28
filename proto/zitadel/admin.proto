@@ -6367,6 +6367,15 @@ message AddGenericOAuthProviderRequest {
     zitadel.idp.v1.Options provider_options = 9;
     // Enable the use of Proof Key for Code Exchange (PKCE) for the OAuth2 flow.
     bool use_pkce = 10;
+    // Optionally set a unique ID for the identity provider. If omitted, the system will generate one,
+    // which is the recommended way. The generated ID will be returned in the response.
+    optional string id = 11 [
+        (validate.rules).string = {min_len: 1, max_len: 200},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 200;
+            example: "\"69629026806489455\"";
+        }
+    ];
 }
 
 message AddGenericOAuthProviderResponse {
@@ -6481,6 +6490,15 @@ message AddGenericOIDCProviderRequest {
     bool is_id_token_mapping = 7;
     // Enable the use of Proof Key for Code Exchange (PKCE) for the OIDC flow.
     bool use_pkce = 8;
+    // Optionally set a unique ID for the identity provider. If omitted, the system will generate one,
+    // which is the recommended way. The generated ID will be returned in the response.
+    optional string id = 9 [
+        (validate.rules).string = {min_len: 1, max_len: 200},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 200;
+            example: "\"69629026806489455\"";
+        }
+    ];
 }
 
 message AddGenericOIDCProviderResponse {
@@ -6576,6 +6594,15 @@ message AddJWTProviderRequest {
             description: "the expected audience in the JWT, if not provided the audience is not validated";
         }
     ];
+    // Optionally set a unique ID for the identity provider. If omitted, the system will generate one,
+    // which is the recommended way. The generated ID will be returned in the response.
+    optional string id = 8 [
+        (validate.rules).string = {min_len: 1, max_len: 200},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 200;
+            example: "\"69629026806489455\"";
+        }
+    ];
 }
 
 message AddJWTProviderResponse {
@@ -6649,6 +6676,15 @@ message AddAzureADProviderRequest {
         }
     ];
     zitadel.idp.v1.Options provider_options = 7;
+    // Optionally set a unique ID for the identity provider. If omitted, the system will generate one,
+    // which is the recommended way. The generated ID will be returned in the response.
+    optional string id = 8 [
+        (validate.rules).string = {min_len: 1, max_len: 200},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 200;
+            example: "\"69629026806489455\"";
+        }
+    ];
 }
 
 message AddAzureADProviderResponse {
@@ -6735,6 +6771,15 @@ message AddGitHubProviderRequest {
         }
     ];
     zitadel.idp.v1.Options provider_options = 5;
+    // Optionally set a unique ID for the identity provider. If omitted, the system will generate one,
+    // which is the recommended way. The generated ID will be returned in the response.
+    optional string id = 6 [
+        (validate.rules).string = {min_len: 1, max_len: 200},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 200;
+            example: "\"69629026806489455\"";
+        }
+    ];
 }
 
 message AddGitHubProviderResponse {
@@ -6811,6 +6856,15 @@ message AddGitHubEnterpriseServerProviderRequest {
         }
     ];
     zitadel.idp.v1.Options provider_options = 8;
+    // Optionally set a unique ID for the identity provider. If omitted, the system will generate one,
+    // which is the recommended way. The generated ID will be returned in the response.
+    optional string id = 9 [
+        (validate.rules).string = {min_len: 1, max_len: 200},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 200;
+            example: "\"69629026806489455\"";
+        }
+    ];
 }
 
 message AddGitHubEnterpriseServerProviderResponse {
@@ -6889,6 +6943,15 @@ message AddGitLabProviderRequest {
         }
     ];
     zitadel.idp.v1.Options provider_options = 5;
+    // Optionally set a unique ID for the identity provider. If omitted, the system will generate one,
+    // which is the recommended way. The generated ID will be returned in the response.
+    optional string id = 6 [
+        (validate.rules).string = {min_len: 1, max_len: 200},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 200;
+            example: "\"69629026806489455\"";
+        }
+    ];
 }
 
 message AddGitLabProviderResponse {
@@ -6964,6 +7027,15 @@ message AddGitLabSelfHostedProviderRequest {
         }
     ];
     zitadel.idp.v1.Options provider_options = 6;
+    // Optionally set a unique ID for the identity provider. If omitted, the system will generate one,
+    // which is the recommended way. The generated ID will be returned in the response.
+    optional string id = 7 [
+        (validate.rules).string = {min_len: 1, max_len: 200},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 200;
+            example: "\"69629026806489455\"";
+        }
+    ];
 }
 
 message AddGitLabSelfHostedProviderResponse {
@@ -7040,6 +7112,15 @@ message AddGoogleProviderRequest {
         }
     ];
     zitadel.idp.v1.Options provider_options = 5;
+    // Optionally set a unique ID for the identity provider. If omitted, the system will generate one,
+    // which is the recommended way. The generated ID will be returned in the response.
+    optional string id = 6 [
+        (validate.rules).string = {min_len: 1, max_len: 200},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 200;
+            example: "\"69629026806489455\"";
+        }
+    ];
 }
 
 message AddGoogleProviderResponse {
@@ -7099,6 +7180,15 @@ message AddLDAPProviderRequest {
     zitadel.idp.v1.Options provider_options = 12;
     // Root_ca is for self signing certificates for TLS connections to LDAP servers it is intended to be filled with a .pem file.
     bytes root_ca = 13 [(validate.rules).bytes.max_len = 12000];
+    // Optionally set a unique ID for the identity provider. If omitted, the system will generate one,
+    // which is the recommended way. The generated ID will be returned in the response.
+    optional string id = 14 [
+        (validate.rules).string = {min_len: 1, max_len: 200},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 200;
+            example: "\"69629026806489455\"";
+        }
+    ];
 }
 
 message AddLDAPProviderResponse {
@@ -7187,6 +7277,15 @@ message AddAppleProviderRequest {
         }
     ];
     zitadel.idp.v1.Options provider_options = 7;
+    // Optionally set a unique ID for the identity provider. If omitted, the system will generate one,
+    // which is the recommended way. The generated ID will be returned in the response.
+    optional string id = 8 [
+        (validate.rules).string = {min_len: 1, max_len: 200},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 200;
+            example: "\"69629026806489455\"";
+        }
+    ];
 }
 
 message AddAppleProviderResponse {
@@ -7288,6 +7387,15 @@ message AddSAMLProviderRequest {
     // Specify a Signature Algorithm that should be used to sign SAML requests and responses.
     // Can be used only if the `with_signed_request` option is set to true.
     zitadel.idp.v1.SAMLSignatureAlgorithm signature_algorithm = 10;
+    // Optionally set a unique ID for the identity provider. If omitted, the system will generate one,
+    // which is the recommended way. The generated ID will be returned in the response.
+    optional string id = 11 [
+        (validate.rules).string = {min_len: 1, max_len: 200},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 200;
+            example: "\"69629026806489455\"";
+        }
+    ];
 }
 
 message AddSAMLProviderResponse {
@@ -7382,6 +7490,15 @@ message AddZitadelProviderRequest {
     // Optionally specify the details (organization_id, organization_domain) related to instance roles.
     // It is used to determine if a user should be assigned instance administrator roles after authenticating with the provider.
     repeated zitadel.idp.v1.InstanceRolesInfo instance_roles_info = 7 [(validate.rules).repeated = {max_items: 20}];
+    // Optionally set a unique ID for the identity provider. If omitted, the system will generate one,
+    // which is the recommended way. The generated ID will be returned in the response.
+    optional string id = 8 [
+        (validate.rules).string = {min_len: 1, max_len: 200},
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            max_length: 200;
+            example: "\"69629026806489455\"";
+        }
+    ];
 }
 
 message AddZitadelProviderResponse {
