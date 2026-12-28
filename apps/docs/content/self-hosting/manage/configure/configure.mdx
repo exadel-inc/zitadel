@@ -72,6 +72,10 @@ ZITADEL environment variable keys are prefixed with `ZITADEL_`.
 For example, to configure the default ZITADEL instance admin username and password set the `zitadel` binary runtime environment variables `ZITADEL_FIRSTINSTANCE_ORG_HUMAN_USERNAME` and `ZITADEL_FIRSTINSTANCE_ORG_HUMAN_PASSWORD`.
 All supported environment variables are listed in the [runtime configuration file](#runtime-configuration-file) and the [database initialization file](#database-initialization-file).
 
+To read a runtime configuration value from a file, for example a [Docker secret](https://docs.docker.com/engine/swarm/secrets/), append `_FILE` to the environment variable key and set the file path as its value.
+For example, `ZITADEL_DATABASE_POSTGRES_USER_PASSWORD_FILE=/run/secrets/db_password` sets the database user password to the content of `/run/secrets/db_password`.
+Trailing line breaks are removed from the file content.
+
 ### Proxy configuration
 
 A proxy for outgoing connections can be configured using the environment variables: Use `HTTP_PROXY` for outgoing HTTP requests, and `HTTPS_PROXY` for outgoing HTTPS requests.
