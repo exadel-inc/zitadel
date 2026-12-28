@@ -423,8 +423,18 @@ export async function sendLoginname(command: SendLoginnameCommand) {
           m === AuthenticationMethodType.IDP,
       ) ?? false;
 
-    // always resend invite or setup email if user has no primary auth method set
     if (!hasPrimaryMethod) {
+      // A user without a primary method (e.g. provisioned via SCIM) logs in with an IdP before
+      // being invited, under the same conditions an unknown user is sent to one: local
+      // authentication is disabled, or domain discovery resolved an organization (Login V1 behavior).
+      if (!userLoginSettings?.allowLocalAuthentication || (!ignoreUnknownUsernames && (await discoverOrganization()))) {
+        const idpResp = await redirectUserToIDP(userId, organization);
+        if (idpResp) {
+          return idpResp;
+        }
+      }
+
+      // otherwise always resend invite or setup email
       // no mail and no verification step for a user an unknown one could be told apart from
       if (ignoreUnknownUsernames) {
         return answerAsUnknownUser();

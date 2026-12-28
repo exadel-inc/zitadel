@@ -254,6 +254,37 @@ describe("sendLoginname", () => {
       expect((result as any).redirect).toContain("requestId=req123");
     });
 
+    test.each([
+      ["local authentication is disabled", { allowLocalAuthentication: false }, []],
+      [
+        "domain discovery resolves an organization",
+        { allowLocalAuthentication: true, allowDomainDiscovery: true },
+        [{ id: "org123" }],
+      ],
+    ])(
+      "should redirect to the organization's IDP instead of inviting a user without authentication methods when %s",
+      async (_name, loginSettings, discoveredOrgs) => {
+        mockGetLoginSettings.mockResolvedValue(loginSettings);
+        mockGetOrgsByDomain.mockResolvedValue({ result: discoveredOrgs });
+        mockSearchUsers.mockResolvedValue({
+          result: [
+            { ...mockUser, type: { case: "human", value: { email: { email: "user@example.com", isVerified: true } } } },
+          ],
+        });
+        mockListAuthenticationMethodTypes.mockResolvedValue({ authMethodTypes: [] });
+        mockListIDPLinks.mockResolvedValue({ result: [] });
+        mockGetActiveIdentityProviders.mockResolvedValue({
+          identityProviders: [{ id: "org-idp-123", type: 0, options: { isAutoCreation: true } }],
+        });
+        mockStartIdentityProviderFlow.mockResolvedValue({ url: "https://org-idp.example.com/auth" });
+
+        const result = await sendLoginname({ loginName: "user@example.com", requestId: "req123" });
+
+        expect(result).toEqual({ redirect: "https://org-idp.example.com/auth" });
+        expect(trySendVerification).not.toHaveBeenCalled();
+      },
+    );
+
     describe("Single authentication method", () => {
       test("should redirect to password when user has only password method and it's allowed", async () => {
         mockListAuthenticationMethodTypes.mockResolvedValue({
