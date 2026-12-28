@@ -316,6 +316,45 @@ func (c *MockQueriesGetNotifyUserByIDCall) DoAndReturn(f func(context.Context, b
 	return c
 }
 
+// Instance mocks base method.
+func (m *MockQueries) Instance(ctx context.Context, shouldTriggerBulk bool) (*query.Instance, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "Instance", ctx, shouldTriggerBulk)
+	ret0, _ := ret[0].(*query.Instance)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// Instance indicates an expected call of Instance.
+func (mr *MockQueriesMockRecorder) Instance(ctx, shouldTriggerBulk any) *MockQueriesInstanceCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "Instance", reflect.TypeOf((*MockQueries)(nil).Instance), ctx, shouldTriggerBulk)
+	return &MockQueriesInstanceCall{Call: call}
+}
+
+// MockQueriesInstanceCall wrap *gomock.Call
+type MockQueriesInstanceCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockQueriesInstanceCall) Return(arg0 *query.Instance, arg1 error) *MockQueriesInstanceCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockQueriesInstanceCall) Do(f func(context.Context, bool) (*query.Instance, error)) *MockQueriesInstanceCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockQueriesInstanceCall) DoAndReturn(f func(context.Context, bool) (*query.Instance, error)) *MockQueriesInstanceCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // InstanceByID mocks base method.
 func (m *MockQueries) InstanceByID(ctx context.Context, id string) (authz.Instance, error) {
 	m.ctrl.T.Helper()

@@ -12,6 +12,7 @@ import (
 	"github.com/riverqueue/river/rivertype"
 	"github.com/stretchr/testify/assert"
 	"go.uber.org/mock/gomock"
+	"golang.org/x/text/language"
 
 	"github.com/zitadel/zitadel/internal/api/authz"
 	"github.com/zitadel/zitadel/internal/api/ui/login"
@@ -149,6 +150,72 @@ func Test_userNotifier_reduceNotificationRequested(t *testing.T) {
 						},
 					},
 					w
+			},
+		},
+		{
+			name: "send ok (email), project name placeholder",
+			test: func(ctrl *gomock.Controller, queries *mock.MockQueries, commands *mock.MockCommands) (f fieldsWorker, a argsWorker, w wantWorker) {
+				w.message = &messages.Email{
+					Recipients:          []string{lastEmail},
+					Subject:             "My Product - User Invitation",
+					Content:             "My Product",
+					TriggeringEventType: user.HumanInviteCodeAddedType,
+				}
+				codeAlg, code := cryptoValue(t, ctrl, "testcode")
+				queries.EXPECT().Instance(gomock.Any(), false).Return(&query.Instance{Name: "My Product"}, nil)
+				queries.EXPECT().GetNotifyUserByID(gomock.Any(), gomock.Any(), gomock.Any()).Return(&query.NotifyUser{
+					ID:            userID,
+					ResourceOwner: orgID,
+					LastEmail:     lastEmail,
+					VerifiedEmail: verifiedEmail,
+				}, nil)
+				queries.EXPECT().GetInstanceRestrictions(gomock.Any()).Return(query.Restrictions{
+					AllowedLanguages: []language.Tag{language.English},
+				}, nil)
+				queries.EXPECT().ActiveLabelPolicyByOrg(gomock.Any(), gomock.Any(), gomock.Any()).Return(&query.LabelPolicy{}, nil)
+				queries.EXPECT().MailTemplateByOrg(gomock.Any(), gomock.Any(), gomock.Any()).Return(&query.MailTemplate{Template: []byte("{{.Title}}")}, nil)
+				queries.EXPECT().GetDefaultLanguage(gomock.Any()).Return(language.English)
+				queries.EXPECT().CustomTextListByTemplate(gomock.Any(), instanceID, domain.InviteUserMessageType, false).Return(&query.CustomTexts{
+					CustomTexts: []*query.CustomText{
+						{Template: domain.InviteUserMessageType, Language: language.English, Key: domain.MessageTitle, Text: "{{.ProjectName}}"},
+						{Template: domain.InviteUserMessageType, Language: language.English, Key: domain.MessageSubject, Text: "{{.ProjectName}} - User Invitation"},
+					},
+				}, nil)
+				queries.EXPECT().CustomTextListByTemplate(gomock.Any(), orgID, domain.InviteUserMessageType, false).Return(&query.CustomTexts{}, nil)
+				commands.EXPECT().InviteCodeSent(gomock.Any(), userID, orgID, senders.DeliveryInfo{ProviderID: "emailProviderID"}).Return(nil)
+				return fieldsWorker{
+						queries:  queries,
+						commands: commands,
+						es: eventstore.NewEventstore(&eventstore.Config{
+							Querier: es_repo_mock.NewRepo(t).MockQuerier,
+						}),
+						userDataCrypto: codeAlg,
+						now:            testNow,
+					},
+					argsWorker{
+						job: &river.Job[*notification.Request]{
+							JobRow: &rivertype.JobRow{
+								CreatedAt: time.Now(),
+							},
+							Args: &notification.Request{
+								Aggregate: &eventstore.Aggregate{
+									InstanceID:    instanceID,
+									ID:            userID,
+									ResourceOwner: orgID,
+								},
+								UserID:                        userID,
+								UserResourceOwner:             orgID,
+								TriggeredAtOrigin:             eventOrigin,
+								EventType:                     user.HumanInviteCodeAddedType,
+								MessageType:                   domain.InviteUserMessageType,
+								NotificationType:              domain.NotificationTypeEmail,
+								URLTemplate:                   eventOrigin,
+								Code:                          code,
+								UnverifiedNotificationChannel: true,
+								Args:                          &domain.NotificationArguments{},
+							},
+						},
+					}, w
 			},
 		},
 		{
@@ -608,6 +675,7 @@ func Test_userNotifier_reduceNotificationRequested(t *testing.T) {
 }
 
 func newNotificationWorker(t *testing.T, ctrl *gomock.Controller, queries *mock.MockQueries, f fieldsWorker, w wantWorker) *NotificationWorker {
+	queries.EXPECT().Instance(gomock.Any(), false).AnyTimes().Return(&query.Instance{Name: "ZITADEL"}, nil)
 	queries.EXPECT().NotificationProviderByIDAndType(gomock.Any(), gomock.Any(), gomock.Any()).AnyTimes().Return(&query.DebugNotificationProvider{}, nil)
 	smtpAlg, _ := cryptoValue(t, ctrl, "smtppw")
 	channel := channel_mock.NewMockNotificationChannel(ctrl)

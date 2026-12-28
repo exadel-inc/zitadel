@@ -30,6 +30,7 @@ type Queries interface {
 	GetDefaultLanguage(ctx context.Context) language.Tag
 	GetInstanceRestrictions(ctx context.Context) (restrictions query.Restrictions, err error)
 	InstanceByID(ctx context.Context, id string) (instance authz.Instance, err error)
+	Instance(ctx context.Context, shouldTriggerBulk bool) (*query.Instance, error)
 	GetActiveSigningWebKey(ctx context.Context) (*jose.JSONWebKey, error)
 
 	ActiveInstances() []string
