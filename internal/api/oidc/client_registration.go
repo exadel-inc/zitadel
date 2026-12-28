@@ -252,7 +252,8 @@ func newRegistrationError(errorType, description string) *registrationError {
 // Registration 1.0 §2). Only the members relevant for a ZITADEL OIDC application are
 // interpreted. Free-form metadata (client_uri, logo_uri, contacts, etc.) is accepted but
 // not persisted in this version. Members that imply unsupported behaviour (jwks/jwks_uri,
-// private_key_jwt) are rejected explicitly.
+// private_key_jwt) are rejected explicitly. AccessTokenType is a ZITADEL extension that lets
+// a client request JWT access tokens ("jwt") instead of the default opaque ones ("bearer").
 type clientRegistrationRequest struct {
 	RedirectURIs            []string        `json:"redirect_uris,omitempty"`
 	ResponseTypes           []string        `json:"response_types,omitempty"`
@@ -263,6 +264,7 @@ type clientRegistrationRequest struct {
 	PostLogoutRedirectURIs  []string        `json:"post_logout_redirect_uris,omitempty"`
 	JWKsURI                 string          `json:"jwks_uri,omitempty"`
 	JWKs                    json.RawMessage `json:"jwks,omitempty"`
+	AccessTokenType         string          `json:"access_token_type,omitempty"`
 }
 
 // clientRegistrationResponse is the client information response of a successful
@@ -286,6 +288,7 @@ type clientRegistrationResponse struct {
 	ClientName              string   `json:"client_name,omitempty"`
 	TokenEndpointAuthMethod string   `json:"token_endpoint_auth_method,omitempty"`
 	PostLogoutRedirectURIs  []string `json:"post_logout_redirect_uris,omitempty"`
+	AccessTokenType         string   `json:"access_token_type,omitempty"`
 }
 
 // toOIDCApp maps the registration request to a domain OIDC application, applying the RFC
@@ -317,6 +320,10 @@ func (req *clientRegistrationRequest) toOIDCApp() (*domain.OIDCApp, *registratio
 	if regErr != nil {
 		return nil, regErr
 	}
+	accessTokenType, regErr := registrationAccessTokenTypeToDomain(req.AccessTokenType)
+	if regErr != nil {
+		return nil, regErr
+	}
 
 	app := &domain.OIDCApp{
 		AppName:                strings.TrimSpace(req.ClientName),
@@ -327,7 +334,7 @@ func (req *clientRegistrationRequest) toOIDCApp() (*domain.OIDCApp, *registratio
 		AuthMethodType:         gu.Ptr(authMethod),
 		PostLogoutRedirectUris: trimSpaceSlice(req.PostLogoutRedirectURIs),
 		OIDCVersion:            gu.Ptr(domain.OIDCVersionV1),
-		AccessTokenType:        gu.Ptr(domain.OIDCTokenTypeBearer),
+		AccessTokenType:        gu.Ptr(accessTokenType),
 	}
 
 	if !app.IsValid() {
@@ -472,6 +479,26 @@ func registrationApplicationTypeToDomain(applicationType string, redirectURIs []
 	}
 }
 
+// registrationAccessTokenTypeToDomain maps the access_token_type extension member, defaulting
+// to opaque (bearer) access tokens.
+func registrationAccessTokenTypeToDomain(accessTokenType string) (domain.OIDCTokenType, *registrationError) {
+	switch accessTokenType {
+	case "", "bearer":
+		return domain.OIDCTokenTypeBearer, nil
+	case "jwt":
+		return domain.OIDCTokenTypeJWT, nil
+	default:
+		return 0, newRegistrationError(registrationErrorInvalidClientMetadata, "access_token_type "+accessTokenType+" is not supported")
+	}
+}
+
+func accessTokenTypeToRegistration(accessTokenType domain.OIDCTokenType) string {
+	if accessTokenType == domain.OIDCTokenTypeJWT {
+		return "jwt"
+	}
+	return "bearer"
+}
+
 // newClientRegistrationResponse builds the RFC 7591 §3.2.1 response from the registered
 // application. The client name is echoed from the request, as the human-readable name is
 // not persisted as-is in this version.
@@ -487,6 +514,7 @@ func newClientRegistrationResponse(app *domain.OIDCApp, clientName string, issue
 		ClientName:              strings.TrimSpace(clientName),
 		TokenEndpointAuthMethod: authMethodToRegistration(gu.Value(app.AuthMethodType)),
 		PostLogoutRedirectURIs:  app.PostLogoutRedirectUris,
+		AccessTokenType:         accessTokenTypeToRegistration(gu.Value(app.AccessTokenType)),
 	}
 	if app.ClientSecretString != "" {
 		// RFC 7591 §3.2.1: client_secret_expires_at is REQUIRED if client_secret is

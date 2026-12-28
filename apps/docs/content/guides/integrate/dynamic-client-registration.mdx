@@ -118,6 +118,7 @@ registration and when the registration is updated, and it is never stored in cle
 | `application_type` | `web` or `native`. When omitted, defaults to `web`, except for redirect URIs with a custom scheme (`myapp://callback`), which imply `native`. Clients that only implement RFC 7591 do not send this member. |
 | `client_name` | Optional, human-readable name. |
 | `post_logout_redirect_uris` | Optional. |
+| `access_token_type` | ZITADEL extension. `bearer` (opaque access tokens) or `jwt` (JWT access tokens). Defaults to `bearer`. Set it to `jwt` when the resource server validates access tokens locally. Like the other members, an update that omits it resets it to the default. |
 
 Metadata errors are returned as defined in [RFC 7591 §3.2.2](https://datatracker.ietf.org/doc/html/rfc7591#section-3.2.2),
 for example `invalid_redirect_uri` or `invalid_client_metadata`, with HTTP status `400`. Authorization failures use the

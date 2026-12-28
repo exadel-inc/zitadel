@@ -231,5 +231,6 @@ func clientRegistrationResponseFromClient(client *query.OIDCClient) *clientRegis
 		ApplicationType:         applicationTypeToRegistration(client.ApplicationType),
 		TokenEndpointAuthMethod: authMethodToRegistration(client.AuthMethodType),
 		PostLogoutRedirectURIs:  client.PostLogoutRedirectURIs,
+		AccessTokenType:         accessTokenTypeToRegistration(client.AccessTokenType),
 	}
 }

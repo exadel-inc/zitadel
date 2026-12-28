@@ -119,6 +119,30 @@ func Test_clientRegistrationRequest_toOIDCApp(t *testing.T) {
 			},
 		},
 		{
+			name: "jwt access token type mapped",
+			req: &clientRegistrationRequest{
+				RedirectURIs:    []string{"https://app.example.com/callback"},
+				AccessTokenType: "jwt",
+			},
+			want: &domain.OIDCApp{
+				RedirectUris:    []string{"https://app.example.com/callback"},
+				ResponseTypes:   []domain.OIDCResponseType{domain.OIDCResponseTypeCode},
+				GrantTypes:      []domain.OIDCGrantType{domain.OIDCGrantTypeAuthorizationCode},
+				ApplicationType: gu.Ptr(domain.OIDCApplicationTypeWeb),
+				AuthMethodType:  gu.Ptr(domain.OIDCAuthMethodTypeBasic),
+				OIDCVersion:     gu.Ptr(domain.OIDCVersionV1),
+				AccessTokenType: gu.Ptr(domain.OIDCTokenTypeJWT),
+			},
+		},
+		{
+			name: "unknown access token type rejected",
+			req: &clientRegistrationRequest{
+				RedirectURIs:    []string{"https://app.example.com/callback"},
+				AccessTokenType: "mac",
+			},
+			wantErr: registrationErrorInvalidClientMetadata,
+		},
+		{
 			name: "native loopback http redirect allowed",
 			req: &clientRegistrationRequest{
 				RedirectURIs:            []string{"http://127.0.0.1:8080/callback"},
@@ -335,6 +359,7 @@ func Test_newClientRegistrationResponse(t *testing.T) {
 			GrantTypes:         []domain.OIDCGrantType{domain.OIDCGrantTypeAuthorizationCode},
 			ApplicationType:    gu.Ptr(domain.OIDCApplicationTypeWeb),
 			AuthMethodType:     gu.Ptr(domain.OIDCAuthMethodTypeBasic),
+			AccessTokenType:    gu.Ptr(domain.OIDCTokenTypeJWT),
 		}
 		got := newClientRegistrationResponse(app, "My Client", 1700000000)
 		assert.Equal(t, &clientRegistrationResponse{
@@ -348,6 +373,7 @@ func Test_newClientRegistrationResponse(t *testing.T) {
 			ApplicationType:         "web",
 			ClientName:              "My Client",
 			TokenEndpointAuthMethod: "client_secret_basic",
+			AccessTokenType:         "jwt",
 		}, got)
 	})
 
@@ -366,5 +392,6 @@ func Test_newClientRegistrationResponse(t *testing.T) {
 		assert.Nil(t, got.ClientSecretExpiresAt)
 		assert.Equal(t, "none", got.TokenEndpointAuthMethod)
 		assert.Equal(t, "native", got.ApplicationType)
+		assert.Equal(t, "bearer", got.AccessTokenType)
 	})
 }
