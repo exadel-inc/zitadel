@@ -175,6 +175,49 @@ func Test_prepareRoles(t *testing.T) {
 	}
 }
 
+func Test_roleProjectID(t *testing.T) {
+	tests := []struct {
+		name      string
+		projectID string
+		clientID  string
+		audience  []string
+		want      string
+	}{
+		{
+			name:      "no audience",
+			projectID: "clientProject",
+			clientID:  "client",
+			want:      "clientProject",
+		},
+		{
+			name:      "audience contains project",
+			projectID: "clientProject",
+			clientID:  "client",
+			audience:  []string{"client", "clientProject", "apiProject"},
+			want:      "clientProject",
+		},
+		{
+			name:      "audience contains client",
+			projectID: "clientProject",
+			clientID:  "client",
+			audience:  []string{"client"},
+			want:      "clientProject",
+		},
+		{
+			name:      "exchanged audience without client project",
+			projectID: "clientProject",
+			clientID:  "client",
+			audience:  []string{"apiProject"},
+			want:      "apiProject",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, roleProjectID(tt.projectID, tt.clientID, tt.audience))
+		})
+	}
+}
+
 func Test_userInfoToOIDC(t *testing.T) {
 	metadata := []query.UserMetadata{
 		{

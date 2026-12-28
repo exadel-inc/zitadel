@@ -51,6 +51,7 @@ func (s *Server) UserInfo(ctx context.Context, r *op.Request[oidc.UserInfoReques
 			return nil, err
 		}
 	}
+	projectID = roleProjectID(projectID, token.clientID, token.audience)
 
 	userInfo, err := s.userInfo(
 		token.userID,
@@ -68,6 +69,18 @@ func (s *Server) UserInfo(ctx context.Context, r *op.Request[oidc.UserInfoReques
 		return nil, op.NewStatusError(oidc.ErrAccessDenied().WithDescription("no active user").WithParent(err).WithReturnParentToClient(authz.GetFeatures(ctx).DebugOIDCParentError), http.StatusUnauthorized)
 	}
 	return op.NewResponse(userInfo), nil
+}
+
+// roleProjectID returns the project for which roles are asserted.
+// A token obtained through token exchange might be restricted to an audience
+// which no longer contains the client's own project (e.g. an API project).
+// In that case the roles of the first audience entry are returned,
+// consistent with introspection by that audience.
+func roleProjectID(projectID, clientID string, audience []string) string {
+	if len(audience) == 0 || slices.Contains(audience, projectID) || slices.Contains(audience, clientID) {
+		return projectID
+	}
+	return audience[0]
 }
 
 // userInfo gets the user's data based on the scope.
