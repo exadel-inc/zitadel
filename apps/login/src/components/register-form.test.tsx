@@ -29,4 +29,12 @@ describe("RegisterForm", () => {
     const { getByTestId } = render(<RegisterForm legal={defaultLegal} organization="org-1" idpCount={0} />);
     expect(getByTestId("firstname-text-input")).toHaveFocus();
   });
+
+  test("should use valid input types and autofill tokens for the name inputs", () => {
+    const { getByTestId } = render(<RegisterForm legal={defaultLegal} organization="org-1" idpCount={0} />);
+    expect(getByTestId("firstname-text-input")).toHaveAttribute("type", "text");
+    expect(getByTestId("firstname-text-input")).toHaveAttribute("autocomplete", "given-name");
+    expect(getByTestId("lastname-text-input")).toHaveAttribute("type", "text");
+    expect(getByTestId("lastname-text-input")).toHaveAttribute("autocomplete", "family-name");
+  });
 });

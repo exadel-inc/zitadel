@@ -35,4 +35,12 @@ describe("RegisterFormIDPIncomplete", () => {
     const { getByTestId } = render(<RegisterFormIDPIncomplete {...defaultProps} idpUserName="existing-user" />);
     expect(getByTestId("firstname-text-input")).toHaveFocus();
   });
+
+  test("should use valid input types and autofill tokens for the name inputs", () => {
+    const { getByTestId } = render(<RegisterFormIDPIncomplete {...defaultProps} />);
+    expect(getByTestId("firstname-text-input")).toHaveAttribute("type", "text");
+    expect(getByTestId("firstname-text-input")).toHaveAttribute("autocomplete", "given-name");
+    expect(getByTestId("lastname-text-input")).toHaveAttribute("type", "text");
+    expect(getByTestId("lastname-text-input")).toHaveAttribute("autocomplete", "family-name");
+  });
 });
