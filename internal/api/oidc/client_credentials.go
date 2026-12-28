@@ -42,6 +42,24 @@ func (s *Server) clientCredentialsAuth(ctx context.Context, clientID, clientSecr
 	}, nil
 }
 
+// serviceAccountAuth authenticates a service account as client using either
+// its JWT Profile key (client_assertion) or its client secret.
+func (s *Server) serviceAccountAuth(ctx context.Context, cc *op.ClientCredentials) (op.Client, error) {
+	if cc.ClientAssertion == "" {
+		return s.clientCredentialsAuth(ctx, cc.ClientID, cc.ClientSecret)
+	}
+	user, err := s.verifyJWTProfile(ctx, &oidc.JWTProfileGrantRequest{Assertion: cc.ClientAssertion})
+	if err != nil {
+		return nil, err
+	}
+	return &clientCredentialsClient{
+		clientID:      user.Username,
+		userID:        user.UserID,
+		resourceOwner: user.ResourceOwner,
+		tokenType:     user.TokenType,
+	}, nil
+}
+
 type clientCredentialsClient struct {
 	clientID        string
 	userID          string

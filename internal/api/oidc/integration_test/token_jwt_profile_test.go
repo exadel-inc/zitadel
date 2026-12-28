@@ -175,3 +175,34 @@ func TestServer_JWTProfile(t *testing.T) {
 		})
 	}
 }
+
+func TestServer_JWTProfile_RevokeToken(t *testing.T) {
+	user, _, keyData, err := Instance.CreateOIDCJWTProfileClient(CTX, time.Hour)
+	require.NoError(t, err)
+	otherUser, _, otherKeyData, err := Instance.CreateOIDCJWTProfileClient(CTX, time.Hour)
+	require.NoError(t, err)
+
+	tokenSource, err := profile.NewJWTProfileTokenSourceFromKeyFileData(CTX, Instance.OIDCIssuer(), keyData, []string{oidc.ScopeOpenID})
+	require.NoError(t, err)
+	var tokens *oauth2.Token
+	require.EventuallyWithT(t, func(collect *assert.CollectT) {
+		tokens, err = tokenSource.TokenCtx(CTX)
+		assert.NoError(collect, err)
+	}, time.Minute, time.Second)
+
+	// other service account must not be able to revoke the token
+	otherProvider, err := rp.NewRelyingPartyOIDC(CTX, Instance.OIDCIssuer(), otherUser.GetUserId(), "", redirectURI, []string{oidc.ScopeOpenID}, rp.WithJWTProfile(rp.SignerFromKeyFile(otherKeyData)))
+	require.NoError(t, err)
+	require.Error(t, rp.RevokeToken(CTX, otherProvider, tokens.AccessToken, "access_token"))
+
+	provider, err := rp.NewRelyingPartyOIDC(CTX, Instance.OIDCIssuer(), user.GetUserId(), "", redirectURI, []string{oidc.ScopeOpenID}, rp.WithJWTProfile(rp.SignerFromKeyFile(keyData)))
+	require.NoError(t, err)
+
+	_, err = rp.Userinfo[*oidc.UserInfo](CTX, tokens.AccessToken, oidc.BearerToken, user.GetUserId(), provider)
+	require.NoError(t, err)
+
+	require.NoError(t, rp.RevokeToken(CTX, provider, tokens.AccessToken, "access_token"))
+
+	_, err = rp.Userinfo[*oidc.UserInfo](CTX, tokens.AccessToken, oidc.BearerToken, user.GetUserId(), provider)
+	require.Error(t, err)
+}
