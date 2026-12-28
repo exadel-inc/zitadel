@@ -12,6 +12,7 @@ import (
 	"github.com/zitadel/zitadel/backend/v3/storage/database"
 	"github.com/zitadel/zitadel/backend/v3/storage/database/dialect/sql"
 	"github.com/zitadel/zitadel/backend/v3/storage/database/repository"
+	"github.com/zitadel/zitadel/internal/eventstore"
 	"github.com/zitadel/zitadel/internal/repository/user"
 )
 
@@ -180,6 +181,54 @@ func TestUserRelationalProjection_Reducers(t *testing.T) {
 		assert.ElementsMatch(t, []string{"code1", "code2", "code3"}, gotUser.Human.RecoveryCodes.Codes)
 		assert.Zero(t, gotUser.Human.RecoveryCodes.LastSuccessfullyCheckedAt)
 		assert.Equal(t, uint8(1), gotUser.Human.RecoveryCodes.FailedAttempts)
+	})
+
+	t.Run("reduce passkey added events", func(t *testing.T) {
+		tests := []struct {
+			name      string
+			event     func(agg *user.Aggregate) eventstore.Event
+			wantCount int
+			wantType  domain.PasskeyType
+		}{
+			{
+				name: "passwordless with rpID",
+				event: func(agg *user.Aggregate) eventstore.Event {
+					return user.NewHumanPasswordlessAddedEvent(t.Context(), &agg.Aggregate, gofakeit.UUID(), "challenge", "rpID")
+				},
+				wantCount: 1,
+				wantType:  domain.PasskeyTypePasswordless,
+			},
+			{
+				name: "passwordless without rpID is skipped",
+				event: func(agg *user.Aggregate) eventstore.Event {
+					return user.NewHumanPasswordlessAddedEvent(t.Context(), &agg.Aggregate, gofakeit.UUID(), "challenge", "")
+				},
+			},
+			{
+				name: "u2f without rpID is skipped",
+				event: func(agg *user.Aggregate) eventstore.Event {
+					return user.NewHumanU2FAddedEvent(t.Context(), &agg.Aggregate, gofakeit.UUID(), "challenge", "")
+				},
+			},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				userID := gofakeit.UUID()
+				userAgg := createUser(t, tx, userRepo, instanceID, orgID, userID)
+
+				require.True(t, callReduce(t, rawTx, handler, tt.event(userAgg)))
+
+				gotUser, err := userRepo.Get(t.Context(), tx, database.WithCondition(
+					userRepo.PrimaryKeyCondition(instanceID, userID),
+				))
+				require.NoError(t, err)
+				require.Len(t, gotUser.Human.Passkeys, tt.wantCount)
+				if tt.wantCount > 0 {
+					assert.Equal(t, "rpID", gotUser.Human.Passkeys[0].RelyingPartyID)
+					assert.Equal(t, tt.wantType, gotUser.Human.Passkeys[0].Type)
+				}
+			})
+		}
 	})
 
 	t.Run("reduce user.HumanWebAuthNVerifiedEvent event", func(t *testing.T) {
