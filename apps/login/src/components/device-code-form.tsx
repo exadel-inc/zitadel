@@ -49,7 +49,7 @@ export function DeviceCodeForm({ userCode }: { userCode?: string }) {
       return;
     }
 
-    // the server picks /accounts (live session in this browser) or /loginname; consent follows on /device/consent
+    // the server picks /device/consent (single valid session), /accounts (several live sessions) or /loginname
     if (!response.nextUrl) {
       setError("Could not continue the request");
       return;
