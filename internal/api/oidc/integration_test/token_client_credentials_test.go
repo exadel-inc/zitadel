@@ -3,6 +3,7 @@
 package oidc_test
 
 import (
+	"context"
 	"slices"
 	"testing"
 	"time"
@@ -11,10 +12,12 @@ import (
 	"github.com/stretchr/testify/require"
 	"github.com/zitadel/oidc/v3/pkg/client/rp"
 	"github.com/zitadel/oidc/v3/pkg/oidc"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	oidc_api "github.com/zitadel/zitadel/internal/api/oidc"
 	"github.com/zitadel/zitadel/internal/domain"
 	"github.com/zitadel/zitadel/internal/integration"
+	"github.com/zitadel/zitadel/pkg/grpc/admin"
 	"github.com/zitadel/zitadel/pkg/grpc/auth"
 	"github.com/zitadel/zitadel/pkg/grpc/management"
 	"github.com/zitadel/zitadel/pkg/grpc/user"
@@ -193,4 +196,37 @@ func TestServer_ClientCredentialsExchange(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestServer_ClientCredentialsExchange_instanceIDTokenLifetime(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+	instance := integration.NewInstance(ctx)
+	iamCTX := instance.WithAuthorizationToken(ctx, integration.UserTypeIAMOwner)
+
+	idTokenLifetime := 24 * time.Hour
+	_, err := instance.Client.Admin.UpdateOIDCSettings(iamCTX, &admin.UpdateOIDCSettingsRequest{
+		AccessTokenLifetime:        durationpb.New(12 * time.Hour),
+		IdTokenLifetime:            durationpb.New(idTokenLifetime),
+		RefreshTokenIdleExpiration: durationpb.New(30 * 24 * time.Hour),
+		RefreshTokenExpiration:     durationpb.New(90 * 24 * time.Hour),
+	})
+	require.NoError(t, err)
+
+	_, _, clientID, clientSecret, err := instance.CreateOIDCCredentialsClient(iamCTX)
+	require.NoError(t, err)
+
+	retryDuration, tick := integration.WaitForAndTickWithMaxDuration(ctx, time.Minute)
+	require.EventuallyWithT(t, func(tt *assert.CollectT) {
+		provider, err := rp.NewRelyingPartyOIDC(ctx, instance.OIDCIssuer(), clientID, clientSecret, redirectURI, []string{oidc.ScopeOpenID})
+		require.NoError(tt, err)
+		tokens, err := rp.ClientCredentials(ctx, provider, nil)
+		require.NoError(tt, err)
+		idToken, ok := tokens.Extra("id_token").(string)
+		require.True(tt, ok)
+		claims := new(oidc.IDTokenClaims)
+		_, err = oidc.ParseToken(idToken, claims)
+		require.NoError(tt, err)
+		assert.Equal(tt, idTokenLifetime, claims.GetExpiration().Sub(claims.GetIssuedAt()))
+	}, retryDuration, tick)
 }

@@ -10,6 +10,7 @@ import (
 
 	"github.com/zitadel/zitadel/internal/api/authz"
 	"github.com/zitadel/zitadel/internal/domain"
+	"github.com/zitadel/zitadel/internal/query"
 	"github.com/zitadel/zitadel/internal/telemetry/tracing"
 	"github.com/zitadel/zitadel/internal/zerrors"
 )
@@ -33,13 +34,35 @@ func (s *Server) clientCredentialsAuth(ctx context.Context, clientID, clientSecr
 	}
 
 	s.command.MachineSecretCheckSucceeded(ctx, user.ID, user.ResourceOwner, updated)
+	idTokenLifetime, err := s.serviceUserIDTokenLifetime(ctx)
+	if err != nil {
+		return nil, err
+	}
 	return &clientCredentialsClient{
 		clientID:        user.Username,
 		userID:          user.ID,
 		resourceOwner:   user.ResourceOwner,
 		tokenType:       user.Machine.AccessTokenType,
-		idTokenLifeTime: s.defaultIdTokenLifetime,
+		idTokenLifeTime: idTokenLifetime,
 	}, nil
+}
+
+// serviceUserIDTokenLifetime returns the ID token lifetime of the instance OIDC settings,
+// the same way [Server.ClientAuthenticate] resolves it for regular OIDC clients.
+func (s *Server) serviceUserIDTokenLifetime(ctx context.Context) (time.Duration, error) {
+	settings, err := s.query.OIDCSettingsByAggID(ctx, authz.GetInstance(ctx).InstanceID())
+	return idTokenLifetimeFromSettings(settings, err, s.defaultIdTokenLifetime)
+}
+
+// idTokenLifetimeFromSettings falls back to the server default only when no instance OIDC settings exist.
+func idTokenLifetimeFromSettings(settings *query.OIDCSettings, err error, defaultLifetime time.Duration) (time.Duration, error) {
+	if zerrors.IsNotFound(err) {
+		return defaultLifetime, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	return settings.IdTokenLifetime, nil
 }
 
 type clientCredentialsClient struct {
