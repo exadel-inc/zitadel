@@ -279,6 +279,19 @@ func Test_userQueryToQuery(t *testing.T) {
 			wantErr: false,
 		},
 		{
+			name: "IDPLinkQuery",
+			input: &user.SearchQuery{
+				Query: &user.SearchQuery_IdpLinkQuery{
+					IdpLinkQuery: &user.IDPLinkQuery{
+						IdpId:  "idp-id",
+						UserId: "external-user-id",
+					},
+				},
+			},
+			level:   0,
+			wantErr: false,
+		},
+		{
 			name: "TooManyNestingLevels",
 			input: &user.SearchQuery{
 				Query: &user.SearchQuery_UserNameQuery{
