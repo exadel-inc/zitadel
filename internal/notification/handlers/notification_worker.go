@@ -52,10 +52,11 @@ func (w *NotificationWorker) Work(ctx context.Context, job *river.Job[*notificat
 		return river.JobCancel(errors.New("notification is too old"))
 	}
 
-	// We do not trigger the projection to reduce load on the database. By the time the notification is processed,
-	// the user should be projected anyway. If not, it will just wait for the next run.
+	// To reduce load on the database, we only trigger the projection if the notification is sent to an unverified channel.
+	// In that case the address was usually changed by the same command that requested the notification,
+	// and a stale projection would send the code to the previous address.
 	// We are aware that the user can change during the time the notification is in the queue.
-	notifyUser, err := w.queries.GetNotifyUserByID(ctx, false, job.Args.UserID)
+	notifyUser, err := w.queries.GetNotifyUserByID(ctx, job.Args.UnverifiedNotificationChannel, job.Args.UserID)
 	if err != nil {
 		return err
 	}
