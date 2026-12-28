@@ -9,6 +9,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/mitchellh/mapstructure"
 
+	"github.com/zitadel/zitadel/backend/v3/instrumentation/logging"
 	"github.com/zitadel/zitadel/backend/v3/storage/database"
 )
 
@@ -52,6 +53,9 @@ func (c *Config) Connect(ctx context.Context) (database.Pool, error) {
 func (c *Config) getPool(ctx context.Context) (*pgxpool.Pool, error) {
 	if c.Pool != nil {
 		return c.Pool, nil
+	}
+	if c.ConnConfig.OnNotice == nil {
+		c.ConnConfig.OnNotice = logging.NoticeHandler
 	}
 	return pgxpool.NewWithConfig(ctx, c.Config)
 }

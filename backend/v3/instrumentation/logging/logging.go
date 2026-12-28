@@ -28,8 +28,10 @@ import (
 	"log/slog"
 	"os"
 	"runtime"
+	"strings"
 	"time"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	slogctx "github.com/veqryn/slog-context"
 	"github.com/zitadel/sloggcp"
 
@@ -218,4 +220,28 @@ func log(ctx context.Context, logger *slog.Logger, level slog.Level, msg string,
 	r := slog.NewRecord(time.Now(), level, msg, pcs[0])
 	r.Add(args...)
 	_ = logger.Handler().Handle(ctx, r)
+}
+
+// NoticeHandler is a [pgconn.NoticeHandler] which logs notices raised by the database,
+// for example by RAISE statements in database functions, to the [StreamRuntime] stream.
+// The log level is derived from the severity of the notice.
+func NoticeHandler(_ *pgconn.PgConn, notice *pgconn.Notice) {
+	severity := notice.SeverityUnlocalized
+	if severity == "" {
+		severity = notice.Severity
+	}
+	level := slog.LevelInfo
+	switch {
+	case strings.HasPrefix(severity, "DEBUG"):
+		level = slog.LevelDebug
+	case severity == "WARNING":
+		level = slog.LevelWarn
+	}
+	log(context.Background(), New(StreamRuntime), level, notice.Message, 1,
+		slog.String("db_severity", severity),
+		slog.String("db_code", notice.Code),
+		slog.String("db_detail", notice.Detail),
+		slog.String("db_hint", notice.Hint),
+		slog.String("db_where", notice.Where),
+	)
 }

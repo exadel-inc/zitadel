@@ -15,6 +15,7 @@ import (
 	"github.com/mitchellh/mapstructure"
 	"github.com/zitadel/logging"
 
+	instr_logging "github.com/zitadel/zitadel/backend/v3/instrumentation/logging"
 	"github.com/zitadel/zitadel/internal/database/dialect"
 )
 
@@ -113,6 +114,8 @@ func (c *Config) Connect(useAdmin bool) (*sql.DB, *pgxpool.Pool, error) {
 			return nil, nil, err
 		}
 	}
+
+	config.ConnConfig.OnNotice = instr_logging.NoticeHandler
 
 	if len(connConfig.AfterConnect) > 0 {
 		config.AfterConnect = func(ctx context.Context, conn *pgx.Conn) error {
