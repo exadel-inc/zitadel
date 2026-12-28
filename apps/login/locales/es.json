@@ -1,7 +1,12 @@
 {
   "common": {
     "back": "Atrás",
-    "title": "Iniciar sesión con Zitadel"
+    "title": "Iniciar sesión con Zitadel",
+    "themeSwitch": {
+      "light": "Cambiar al modo claro",
+      "system": "Cambiar al modo del sistema",
+      "dark": "Cambiar al modo oscuro"
+    }
   },
   "accounts": {
     "title": "Cuentas",
@@ -316,7 +321,9 @@
         "registrationCancelled": "El registro de la clave de acceso se canceló o no se permitió. Pulsa Continuar para intentarlo de nuevo.",
         "alreadyRegistered": "Este dispositivo ya tiene una clave de acceso para esta cuenta.",
         "registrationFailed": "Se produjo un error durante el registro de la clave de acceso",
-        "couldNotVerify": "No se pudo verificar la clave de acceso"
+        "couldNotVerify": "No se pudo verificar la clave de acceso",
+        "missingSessionOrUser": "Falta información de la sesión o del usuario",
+        "missingCode": "Falta el código para el registro basado en usuario"
       }
     }
   },
@@ -328,7 +335,11 @@
     "set": {
       "title": "Configurar autenticación de 2 factores",
       "description": "Configura un dispositivo como segundo factor.",
-      "submit": "Continuar"
+      "submit": "Continuar",
+      "errors": {
+        "couldNotRegister": "No se pudo registrar la llave de seguridad",
+        "couldNotVerify": "No se pudo verificar la llave de seguridad"
+      }
     }
   },
   "register": {
@@ -368,12 +379,14 @@
     "labels": {
       "firstname": "Nombre",
       "lastname": "Apellidos",
-      "email": "Correo electrónico"
+      "email": "Correo electrónico",
+      "username": "Nombre de usuario"
     },
     "required": {
       "firstname": "Este campo es obligatorio",
       "lastname": "Este campo es obligatorio",
-      "email": "Este campo es obligatorio"
+      "email": "Este campo es obligatorio",
+      "username": "Este campo es obligatorio"
     },
     "errors": {
       "couldNotCreateUser": "No se pudo crear el usuario",
@@ -474,7 +487,10 @@
       "description": "{appName} tendrá acceso a:",
       "disclaimer": "Al hacer clic en Permitir, autorizas a {appName} y a Zitadel a usar tu información de acuerdo con sus respectivos términos de servicio y políticas de privacidad. Puedes revocar este acceso en cualquier momento.",
       "submit": "Permitir",
-      "deny": "Denegar"
+      "deny": "Denegar",
+      "errors": {
+        "couldNotComplete": "No se pudo completar la solicitud"
+      }
     },
     "scope": {
       "openid": "Verifica tu identidad.",

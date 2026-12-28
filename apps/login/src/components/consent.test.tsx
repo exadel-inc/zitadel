@@ -70,4 +70,14 @@ describe("ConsentScreen", () => {
     await waitFor(() => expect(push).toHaveBeenCalledWith("/device"));
     expect(approveDeviceAuthorization).not.toHaveBeenCalled();
   });
+
+  test("shows a translated error when the request fails", async () => {
+    approveDeviceAuthorization.mockRejectedValue(new Error("network"));
+    const { getByTestId, findByText } = render(<ConsentScreen userCode="ABCD-1234" sessionId="session-1" />);
+
+    fireEvent.click(getByTestId("submit-button"));
+
+    expect(await findByText("device.request.errors.couldNotComplete")).toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
+  });
 });

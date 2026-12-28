@@ -58,7 +58,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                       <div className="h-40"></div>
                     </Skeleton>
                     <div className="flex flex-row items-center justify-end space-x-4 py-4">
-                      <ThemeSwitch />
+                      {/* keeps the space of the theme switch, which needs the translations of LanguageProvider */}
+                      <div className="h-10" />
                     </div>
                   </div>
                 </BackgroundWrapper>

@@ -1,7 +1,12 @@
 {
   "common": {
     "back": "Zurück",
-    "title": "Anmelden mit Zitadel"
+    "title": "Anmelden mit Zitadel",
+    "themeSwitch": {
+      "light": "Zum hellen Modus wechseln",
+      "system": "Zum Systemmodus wechseln",
+      "dark": "Zum dunklen Modus wechseln"
+    }
   },
   "accounts": {
     "title": "Konten",
@@ -316,7 +321,9 @@
         "registrationCancelled": "Die Passkey-Registrierung wurde abgebrochen oder nicht erlaubt. Klicke auf Weiter, um es erneut zu versuchen.",
         "alreadyRegistered": "Dieses Gerät hat bereits einen Passkey für dieses Konto.",
         "registrationFailed": "Bei der Passkey-Registrierung ist ein Fehler aufgetreten",
-        "couldNotVerify": "Passkey konnte nicht verifiziert werden"
+        "couldNotVerify": "Passkey konnte nicht verifiziert werden",
+        "missingSessionOrUser": "Sitzungs- oder Benutzerinformationen fehlen",
+        "missingCode": "Code für die benutzerbasierte Registrierung fehlt"
       }
     }
   },
@@ -328,7 +335,11 @@
     "set": {
       "title": "2-Faktor einrichten",
       "description": "Richten Sie ein Gerät als zweiten Faktor ein.",
-      "submit": "Weiter"
+      "submit": "Weiter",
+      "errors": {
+        "couldNotRegister": "Der Sicherheitsschlüssel konnte nicht registriert werden",
+        "couldNotVerify": "Der Sicherheitsschlüssel konnte nicht verifiziert werden"
+      }
     }
   },
   "register": {
@@ -368,12 +379,14 @@
     "labels": {
       "firstname": "Vorname",
       "lastname": "Nachname",
-      "email": "E-Mail"
+      "email": "E-Mail",
+      "username": "Benutzername"
     },
     "required": {
       "firstname": "Dieses Feld ist erforderlich",
       "lastname": "Dieses Feld ist erforderlich",
-      "email": "Dieses Feld ist erforderlich"
+      "email": "Dieses Feld ist erforderlich",
+      "username": "Dieses Feld ist erforderlich"
     },
     "errors": {
       "couldNotCreateUser": "Benutzer konnte nicht erstellt werden",
@@ -474,7 +487,10 @@
       "disclaimer": "{appName} hat Zugriff auf:",
       "description": "Durch Klicken auf Zulassen erlauben Sie {appName} und Zitadel, Ihre Informationen gemäß ihren jeweiligen Nutzungsbedingungen und Datenschutzrichtlinien zu verwenden. Sie können diesen Zugriff jederzeit widerrufen.",
       "submit": "Zulassen",
-      "deny": "Ablehnen"
+      "deny": "Ablehnen",
+      "errors": {
+        "couldNotComplete": "Die Anfrage konnte nicht abgeschlossen werden"
+      }
     },
     "scope": {
       "openid": "Überprüfen Ihrer Identität.",

@@ -1,7 +1,12 @@
 {
   "common": {
     "back": "Vissza",
-    "title": "Bejelentkezés a Zitadel-lel"
+    "title": "Bejelentkezés a Zitadel-lel",
+    "themeSwitch": {
+      "light": "Váltás világos módra",
+      "system": "Váltás rendszer módra",
+      "dark": "Váltás sötét módra"
+    }
   },
   "accounts": {
     "title": "Fiókok",
@@ -316,7 +321,9 @@
         "registrationCancelled": "A jelkulcs regisztrációja megszakadt vagy nem engedélyezett. Nyomd meg a Folytatás gombot az újrapróbálkozáshoz.",
         "alreadyRegistered": "Ezen az eszközön már van jelkulcs ehhez a fiókhoz.",
         "registrationFailed": "Hiba történt a jelkulcs regisztrációja során",
-        "couldNotVerify": "Nem sikerült ellenőrizni a jelkulcsot"
+        "couldNotVerify": "Nem sikerült ellenőrizni a jelkulcsot",
+        "missingSessionOrUser": "Hiányzó munkamenet- vagy felhasználói adatok",
+        "missingCode": "Hiányzik a kód a felhasználóalapú regisztrációhoz"
       }
     }
   },
@@ -328,7 +335,11 @@
     "set": {
       "title": "Kétlépcsős azonosítás beállítása",
       "description": "Állíts be egy készüléket második hitelesítési módként.",
-      "submit": "Tovább"
+      "submit": "Tovább",
+      "errors": {
+        "couldNotRegister": "Nem sikerült regisztrálni a biztonsági kulcsot",
+        "couldNotVerify": "Nem sikerült ellenőrizni a biztonsági kulcsot"
+      }
     }
   },
   "register": {
@@ -368,12 +379,14 @@
     "labels": {
       "firstname": "Keresztnév",
       "lastname": "Vezetéknév",
-      "email": "E-mail cím"
+      "email": "E-mail cím",
+      "username": "Felhasználónév"
     },
     "required": {
       "firstname": "Ez a mező kötelező",
       "lastname": "Ez a mező kötelező",
-      "email": "Ez a mező kötelező"
+      "email": "Ez a mező kötelező",
+      "username": "Ez a mező kötelező"
     },
     "errors": {
       "couldNotCreateUser": "Nem sikerült létrehozni a felhasználót",
@@ -474,7 +487,10 @@
       "description": "A(z) {appName} hozzáférést kap a következőkhöz:",
       "disclaimer": "Az Engedélyezés gombra kattintva engedélyezed, hogy a(z) {appName} és a Zitadel a saját felhasználási feltételeik és adatvédelmi irányelveik szerint használja az adataidat. Ezt a hozzáférést bármikor visszavonhatod.",
       "submit": "Engedélyezés",
-      "deny": "Elutasítás"
+      "deny": "Elutasítás",
+      "errors": {
+        "couldNotComplete": "Nem sikerült teljesíteni a kérést"
+      }
     },
     "scope": {
       "openid": "A személyazonosságod igazolása.",

@@ -1,7 +1,12 @@
 {
   "common": {
     "back": "Retour",
-    "title": "Connexion avec Zitadel"
+    "title": "Connexion avec Zitadel",
+    "themeSwitch": {
+      "light": "Passer en mode clair",
+      "system": "Passer en mode système",
+      "dark": "Passer en mode sombre"
+    }
   },
   "accounts": {
     "title": "Comptes",
@@ -316,7 +321,9 @@
         "registrationCancelled": "L'enregistrement de la clé d'accès a été annulé ou n'a pas été autorisé. Appuyez sur Continuer pour réessayer.",
         "alreadyRegistered": "Cet appareil possède déjà une clé d'accès pour ce compte.",
         "registrationFailed": "Une erreur s'est produite lors de l'enregistrement de la clé d'accès",
-        "couldNotVerify": "Impossible de vérifier la clé d'accès"
+        "couldNotVerify": "Impossible de vérifier la clé d'accès",
+        "missingSessionOrUser": "Informations de session ou d'utilisateur manquantes",
+        "missingCode": "Code manquant pour l'enregistrement basé sur l'utilisateur"
       }
     }
   },
@@ -328,7 +335,11 @@
     "set": {
       "title": "Configurer la double authentification",
       "description": "Configurez un appareil comme second facteur.",
-      "submit": "Continuer"
+      "submit": "Continuer",
+      "errors": {
+        "couldNotRegister": "Impossible d'enregistrer la clé de sécurité",
+        "couldNotVerify": "Impossible de vérifier la clé de sécurité"
+      }
     }
   },
   "register": {
@@ -368,12 +379,14 @@
     "labels": {
       "firstname": "Prénom",
       "lastname": "Nom",
-      "email": "E-mail"
+      "email": "E-mail",
+      "username": "Nom d'utilisateur"
     },
     "required": {
       "firstname": "Ce champ est requis",
       "lastname": "Ce champ est requis",
-      "email": "Ce champ est requis"
+      "email": "Ce champ est requis",
+      "username": "Ce champ est requis"
     },
     "errors": {
       "couldNotCreateUser": "Impossible de créer l'utilisateur",
@@ -474,7 +487,10 @@
       "description": "{appName} aura accès à :",
       "disclaimer": "En cliquant sur Autoriser, vous permettez à {appName} et à Zitadel d'utiliser vos informations conformément à leurs conditions d'utilisation et politiques de confidentialité respectives. Vous pouvez révoquer cet accès à tout moment.",
       "submit": "Autoriser",
-      "deny": "Refuser"
+      "deny": "Refuser",
+      "errors": {
+        "couldNotComplete": "Impossible de terminer la demande"
+      }
     },
     "scope": {
       "openid": "Vérifiez votre identité.",
