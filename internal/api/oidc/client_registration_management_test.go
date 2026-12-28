@@ -79,6 +79,7 @@ func Test_clientRegistrationResponseFromClient(t *testing.T) {
 		GrantTypes:             []domain.OIDCGrantType{domain.OIDCGrantTypeAuthorizationCode},
 		ApplicationType:        domain.OIDCApplicationTypeWeb,
 		AuthMethodType:         domain.OIDCAuthMethodTypeNone,
+		AccessTokenType:        domain.OIDCTokenTypeJWT,
 		PostLogoutRedirectURIs: []string{"https://client.example.com/logout"},
 		HashedSecret:           "$plain$$secret",
 	}
@@ -91,6 +92,7 @@ func Test_clientRegistrationResponseFromClient(t *testing.T) {
 	assert.Equal(t, []string{"authorization_code"}, resp.GrantTypes)
 	assert.Equal(t, "web", resp.ApplicationType)
 	assert.Equal(t, "none", resp.TokenEndpointAuthMethod)
+	assert.Equal(t, "jwt", resp.AccessTokenType)
 	assert.Equal(t, []string{"https://client.example.com/logout"}, resp.PostLogoutRedirectURIs)
 	// The stored secret hash must never be returned, and a read does not (re)issue a token.
 	assert.Empty(t, resp.ClientSecret)
