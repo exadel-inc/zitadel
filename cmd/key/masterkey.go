@@ -2,6 +2,8 @@ package key
 
 import (
 	"errors"
+	"fmt"
+	"io"
 	"os"
 
 	"github.com/spf13/cobra"
@@ -13,10 +15,14 @@ const (
 	flagMasterKeyArg   = "masterkey"
 	flagMasterKeyEnv   = "masterkeyFromEnv"
 	envMasterKey       = "ZITADEL_MASTERKEY"
+
+	// maxMasterKeyFileSize limits how much of the masterkey file is read.
+	maxMasterKeyFileSize = 1 << 20 // 1 MiB
 )
 
 var (
-	ErrNotSingleFlag = errors.New("masterkey must either be provided by file path, value or environment variable")
+	ErrNotSingleFlag      = errors.New("masterkey must either be provided by file path, value or environment variable")
+	ErrMasterKeyFileLarge = fmt.Errorf("masterkey file must not exceed %d bytes", maxMasterKeyFileSize)
 )
 
 func AddMasterKeyFlag(cmd *cobra.Command) {
@@ -41,9 +47,21 @@ func MasterKey(cmd *cobra.Command) (string, error) {
 	if masterKeyFromEnv {
 		return os.Getenv(envMasterKey), nil
 	}
-	data, err := os.ReadFile(masterKeyFile)
+	return readMasterKeyFile(masterKeyFile)
+}
+
+func readMasterKeyFile(path string) (string, error) {
+	file, err := os.Open(path)
 	if err != nil {
 		return "", err
+	}
+	defer file.Close()
+	data, err := io.ReadAll(io.LimitReader(file, maxMasterKeyFileSize+1))
+	if err != nil {
+		return "", err
+	}
+	if len(data) > maxMasterKeyFileSize {
+		return "", ErrMasterKeyFileLarge
 	}
 	return string(data), nil
 }
