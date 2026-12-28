@@ -166,3 +166,29 @@ func Test_redisCache_limiter(t *testing.T) {
 	err = c.Truncate(ctx)
 	require.ErrorIs(t, err, gobreaker.ErrOpenState)
 }
+
+// Test_redisCache_limiter_recovers ensures the CB closes again after Redis comes back.
+// A new connection's handshake (HELLO, SELECT, ...) must not exhaust the half-open MaxRetryRequests.
+func Test_redisCache_limiter_recovers(t *testing.T) {
+	c, server := prepareCache(t, cache.Config{}, withCircuitBreakerOption(
+		&CBConfig{
+			MaxConsecutiveFailures: 1,
+			Timeout:                100 * time.Millisecond,
+			MaxRetryRequests:       1,
+		},
+	))
+	ctx := context.Background()
+	require.NoError(t, c.Truncate(ctx))
+
+	// Redis goes away and the CB opens
+	server.Close()
+	require.Error(t, c.Truncate(ctx))
+	require.Error(t, c.Truncate(ctx))
+	require.ErrorIs(t, c.Truncate(ctx), gobreaker.ErrOpenState)
+
+	// Redis comes back; the half-open probe opens a new connection and must close the CB
+	require.NoError(t, server.Restart())
+	time.Sleep(200 * time.Millisecond)
+	require.NoError(t, c.Truncate(ctx))
+	require.NoError(t, c.Truncate(ctx))
+}
