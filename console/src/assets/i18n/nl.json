@@ -2399,6 +2399,7 @@
       "METADATAXML": "Metadata Xml",
       "METADATAURL": "Metadata URL",
       "BINDING": "Binding",
+      "LOGOUTBINDING": "Logout Binding",
       "SIGNEDREQUEST": "Ondertekend Verzoek",
       "SIGNATUREALGORITHM": "Handtekeningalgoritme"
     },

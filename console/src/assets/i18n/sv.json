@@ -2402,6 +2402,7 @@
       "METADATAXML": "Metadata Xml",
       "METADATAURL": "Metadata-URL",
       "BINDING": "Bindning",
+      "LOGOUTBINDING": "Utloggningsbindning",
       "SIGNEDREQUEST": "Signerad begäran",
       "NAMEIDFORMAT": "NameID-format",
       "TRANSIENTMAPPINGATTRIBUTENAME": "Anpassat mappningsattributnamn",

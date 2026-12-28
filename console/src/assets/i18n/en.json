@@ -2404,6 +2404,7 @@
       "METADATAXML": "Metadata Xml",
       "METADATAURL": "Metadata URL",
       "BINDING": "Binding",
+      "LOGOUTBINDING": "Logout Binding",
       "SIGNEDREQUEST": "Signed Request",
       "SIGNATUREALGORITHM": "Signature Algorithm",
       "NAMEIDFORMAT": "NameID Format",

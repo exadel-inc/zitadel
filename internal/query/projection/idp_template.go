@@ -178,6 +178,7 @@ const (
 	SAMLNameIDFormatCol               = "name_id_format"
 	SAMLTransientMappingAttributeName = "transient_mapping_attribute_name"
 	SAMLFederatedLogoutEnabled        = "federated_logout_enabled"
+	SAMLLogoutBindingCol              = "logout_binding"
 
 	ZitadelIDCol                = "idp_id"
 	ZitadelInstanceIDCol        = "instance_id"
@@ -393,6 +394,7 @@ func (*idpTemplateProjection) Init() *old_handler.Check {
 			handler.NewColumn(SAMLNameIDFormatCol, handler.ColumnTypeEnum, handler.Nullable()),
 			handler.NewColumn(SAMLTransientMappingAttributeName, handler.ColumnTypeText, handler.Nullable()),
 			handler.NewColumn(SAMLFederatedLogoutEnabled, handler.ColumnTypeBool, handler.Default(false)),
+			handler.NewColumn(SAMLLogoutBindingCol, handler.ColumnTypeText, handler.Nullable()),
 		},
 			handler.NewPrimaryKey(SAMLInstanceIDCol, SAMLIDCol),
 			IDPTemplateSAMLSuffix,
@@ -2038,6 +2040,7 @@ func (p *idpTemplateProjection) reduceSAMLIDPAdded(event eventstore.Event) (*han
 		handler.NewCol(SAMLSignatureAlgorithmCol, idpEvent.SignatureAlgorithm),
 		handler.NewCol(SAMLTransientMappingAttributeName, idpEvent.TransientMappingAttributeName),
 		handler.NewCol(SAMLFederatedLogoutEnabled, idpEvent.FederatedLogoutEnabled),
+		handler.NewCol(SAMLLogoutBindingCol, idpEvent.LogoutBinding),
 	}
 	if idpEvent.NameIDFormat != nil {
 		columns = append(columns, handler.NewCol(SAMLNameIDFormatCol, *idpEvent.NameIDFormat))
@@ -2581,6 +2584,9 @@ func reduceSAMLIDPChangedColumns(idpEvent idp.SAMLIDPChangedEvent) []handler.Col
 	}
 	if idpEvent.FederatedLogoutEnabled != nil {
 		SAMLCols = append(SAMLCols, handler.NewCol(SAMLFederatedLogoutEnabled, *idpEvent.FederatedLogoutEnabled))
+	}
+	if idpEvent.LogoutBinding != nil {
+		SAMLCols = append(SAMLCols, handler.NewCol(SAMLLogoutBindingCol, *idpEvent.LogoutBinding))
 	}
 	return SAMLCols
 }

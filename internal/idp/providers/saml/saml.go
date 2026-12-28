@@ -33,6 +33,7 @@ type Provider struct {
 	spOptions *samlsp.Options
 
 	binding                       string
+	logoutBinding                 string
 	signatureAlgorithm            string
 	nameIDFormat                  saml.NameIDFormat
 	transientMappingAttributeName string
@@ -83,6 +84,15 @@ func WithSignedRequest() ProviderOpts {
 func WithBinding(binding string) ProviderOpts {
 	return func(p *Provider) {
 		p.binding = binding
+	}
+}
+
+// WithLogoutBinding sets the binding of the SP's SingleLogoutService (in the metadata)
+// and the preferred binding to send logout requests to the IdP.
+func WithLogoutBinding(binding string) ProviderOpts {
+	return func(p *Provider) {
+		p.logoutBinding = binding
+		p.spOptions.LogoutBindings = []string{binding}
 	}
 }
 
@@ -246,6 +256,11 @@ func (p *Provider) BeginAuth(ctx context.Context, state string, _ ...idp.Paramet
 		ServiceProvider: m,
 		state:           state,
 	}, nil
+}
+
+// LogoutBinding returns the configured binding for SAML Single Logout (empty if not set).
+func (p *Provider) LogoutBinding() string {
+	return p.logoutBinding
 }
 
 func (p *Provider) TransientMappingAttributeName() string {

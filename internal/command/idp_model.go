@@ -1784,6 +1784,7 @@ type SAMLIDPWriteModel struct {
 	Key                           *crypto.CryptoValue
 	Certificate                   []byte
 	Binding                       string
+	LogoutBinding                 string
 	WithSignedRequest             bool
 	SignatureAlgorithm            string
 	NameIDFormat                  *domain.SAMLNameIDFormat
@@ -1814,6 +1815,7 @@ func (wm *SAMLIDPWriteModel) reduceAddedEvent(e *idp.SAMLIDPAddedEvent) {
 	wm.Key = e.Key
 	wm.Certificate = e.Certificate
 	wm.Binding = e.Binding
+	wm.LogoutBinding = e.LogoutBinding
 	wm.WithSignedRequest = e.WithSignedRequest
 	wm.SignatureAlgorithm = e.SignatureAlgorithm
 	wm.NameIDFormat = e.NameIDFormat
@@ -1838,6 +1840,9 @@ func (wm *SAMLIDPWriteModel) reduceChangedEvent(e *idp.SAMLIDPChangedEvent) {
 	}
 	if e.Binding != nil {
 		wm.Binding = *e.Binding
+	}
+	if e.LogoutBinding != nil {
+		wm.LogoutBinding = *e.LogoutBinding
 	}
 	if e.WithSignedRequest != nil {
 		wm.WithSignedRequest = *e.WithSignedRequest
@@ -1864,6 +1869,7 @@ func (wm *SAMLIDPWriteModel) NewChanges(
 	certificate []byte,
 	secretCrypto crypto.EncryptionAlgorithm,
 	binding string,
+	logoutBinding string,
 	withSignedRequest bool,
 	signatureAlgorithm string,
 	nameIDFormat *domain.SAMLNameIDFormat,
@@ -1890,6 +1896,9 @@ func (wm *SAMLIDPWriteModel) NewChanges(
 	}
 	if wm.Binding != binding {
 		changes = append(changes, idp.ChangeSAMLBinding(binding))
+	}
+	if wm.LogoutBinding != logoutBinding {
+		changes = append(changes, idp.ChangeSAMLLogoutBinding(logoutBinding))
 	}
 	if wm.WithSignedRequest != withSignedRequest {
 		changes = append(changes, idp.ChangeSAMLWithSignedRequest(withSignedRequest))
@@ -1925,7 +1934,7 @@ func (wm *SAMLIDPWriteModel) ToProvider(
 		return nil, err
 	}
 
-	opts := make([]saml2.ProviderOpts, 0, 7)
+	opts := make([]saml2.ProviderOpts, 0, 8)
 	if wm.IsCreationAllowed {
 		opts = append(opts, saml2.WithCreationAllowed())
 	}
@@ -1943,6 +1952,9 @@ func (wm *SAMLIDPWriteModel) ToProvider(
 	}
 	if wm.Binding != "" {
 		opts = append(opts, saml2.WithBinding(wm.Binding))
+	}
+	if wm.LogoutBinding != "" {
+		opts = append(opts, saml2.WithLogoutBinding(wm.LogoutBinding))
 	}
 	if wm.WithSignedRequest && wm.SignatureAlgorithm != "" {
 		opts = append(opts, saml2.WithSignatureAlgorithm(wm.SignatureAlgorithm))

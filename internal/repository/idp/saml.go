@@ -16,6 +16,7 @@ type SAMLIDPAddedEvent struct {
 	Key                           *crypto.CryptoValue      `json:"key,omitempty"`
 	Certificate                   []byte                   `json:"certificate,omitempty"`
 	Binding                       string                   `json:"binding,omitempty"`
+	LogoutBinding                 string                   `json:"logoutBinding,omitempty"`
 	SignatureAlgorithm            string                   `json:"signatureAlgorithm,omitempty"`
 	WithSignedRequest             bool                     `json:"withSignedRequest,omitempty"`
 	NameIDFormat                  *domain.SAMLNameIDFormat `json:"nameIDFormat,omitempty"`
@@ -32,6 +33,7 @@ func NewSAMLIDPAddedEvent(
 	key *crypto.CryptoValue,
 	certificate []byte,
 	binding string,
+	logoutBinding string,
 	withSignedRequest bool,
 	signatureAlgorithm string,
 	nameIDFormat *domain.SAMLNameIDFormat,
@@ -47,6 +49,7 @@ func NewSAMLIDPAddedEvent(
 		Key:                           key,
 		Certificate:                   certificate,
 		Binding:                       binding,
+		LogoutBinding:                 logoutBinding,
 		WithSignedRequest:             withSignedRequest,
 		SignatureAlgorithm:            signatureAlgorithm,
 		NameIDFormat:                  nameIDFormat,
@@ -86,6 +89,7 @@ type SAMLIDPChangedEvent struct {
 	Key                           *crypto.CryptoValue      `json:"key,omitempty"`
 	Certificate                   []byte                   `json:"certificate,omitempty"`
 	Binding                       *string                  `json:"binding,omitempty"`
+	LogoutBinding                 *string                  `json:"logoutBinding,omitempty"`
 	WithSignedRequest             *bool                    `json:"withSignedRequest,omitempty"`
 	SignatureAlgorithm            *string                  `json:"signatureAlgorithm,omitempty"`
 	NameIDFormat                  *domain.SAMLNameIDFormat `json:"nameIDFormat,omitempty"`
@@ -141,6 +145,12 @@ func ChangeSAMLCertificate(certificate []byte) func(*SAMLIDPChangedEvent) {
 func ChangeSAMLBinding(binding string) func(*SAMLIDPChangedEvent) {
 	return func(e *SAMLIDPChangedEvent) {
 		e.Binding = &binding
+	}
+}
+
+func ChangeSAMLLogoutBinding(logoutBinding string) func(*SAMLIDPChangedEvent) {
+	return func(e *SAMLIDPChangedEvent) {
+		e.LogoutBinding = &logoutBinding
 	}
 }
 

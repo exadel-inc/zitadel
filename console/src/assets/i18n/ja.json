@@ -2399,6 +2399,7 @@
       "METADATAXML": "Metadata XML",
       "METADATAURL": "Metadata URL",
       "BINDING": "Binding",
+      "LOGOUTBINDING": "ログアウト Binding",
       "SIGNEDREQUEST": "署名付きリクエスト",
       "SIGNATUREALGORITHM": "署名アルゴリズム",
       "NAMEIDFORMAT": "NameIDフォーマット",

@@ -169,6 +169,7 @@ type SAMLIDPTemplate struct {
 	NameIDFormat                  sql.Null[domain.SAMLNameIDFormat]
 	TransientMappingAttributeName string
 	FederatedLogoutEnabled        bool
+	LogoutBinding                 string
 }
 
 type ZitadelIDPTemplate struct {
@@ -749,6 +750,10 @@ var (
 		name:  projection.SAMLFederatedLogoutEnabled,
 		table: samlIdpTemplateTable,
 	}
+	SAMLLogoutBindingCol = Column{
+		name:  projection.SAMLLogoutBindingCol,
+		table: samlIdpTemplateTable,
+	}
 )
 
 var (
@@ -1011,6 +1016,7 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 			SAMLNameIDFormatCol.identifier(),
 			SAMLTransientMappingAttributeNameCol.identifier(),
 			SAMLFederatedLogoutEnabledCol.identifier(),
+			SAMLLogoutBindingCol.identifier(),
 			// ldap
 			LDAPIDCol.identifier(),
 			LDAPServersCol.identifier(),
@@ -1141,6 +1147,7 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 			samlNameIDFormat := sql.Null[domain.SAMLNameIDFormat]{}
 			samlTransientMappingAttributeName := sql.NullString{}
 			samlFederatedLogoutEnabled := sql.NullBool{}
+			samlLogoutBinding := sql.NullString{}
 
 			ldapID := sql.NullString{}
 			ldapServers := database.TextArray[string]{}
@@ -1268,6 +1275,7 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 				&samlNameIDFormat,
 				&samlTransientMappingAttributeName,
 				&samlFederatedLogoutEnabled,
+				&samlLogoutBinding,
 				// ldap
 				&ldapID,
 				&ldapServers,
@@ -1417,6 +1425,7 @@ func prepareIDPTemplateByIDQuery() (sq.SelectBuilder, func(*sql.Row) (*IDPTempla
 					NameIDFormat:                  samlNameIDFormat,
 					TransientMappingAttributeName: samlTransientMappingAttributeName.String,
 					FederatedLogoutEnabled:        samlFederatedLogoutEnabled.Bool,
+					LogoutBinding:                 samlLogoutBinding.String,
 				}
 			}
 			if ldapID.Valid {
@@ -1562,6 +1571,7 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 			SAMLNameIDFormatCol.identifier(),
 			SAMLTransientMappingAttributeNameCol.identifier(),
 			SAMLFederatedLogoutEnabledCol.identifier(),
+			SAMLLogoutBindingCol.identifier(),
 			// ldap
 			LDAPIDCol.identifier(),
 			LDAPServersCol.identifier(),
@@ -1697,6 +1707,7 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 				samlNameIDFormat := sql.Null[domain.SAMLNameIDFormat]{}
 				samlTransientMappingAttributeName := sql.NullString{}
 				samlFederatedLogoutEnabled := sql.NullBool{}
+				samlLogoutBinding := sql.NullString{}
 
 				ldapID := sql.NullString{}
 				ldapServers := database.TextArray[string]{}
@@ -1824,6 +1835,7 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 					&samlNameIDFormat,
 					&samlTransientMappingAttributeName,
 					&samlFederatedLogoutEnabled,
+					&samlLogoutBinding,
 					// ldap
 					&ldapID,
 					&ldapServers,
@@ -1972,6 +1984,7 @@ func prepareIDPTemplatesQuery() (sq.SelectBuilder, func(*sql.Rows) (*IDPTemplate
 						NameIDFormat:                  samlNameIDFormat,
 						TransientMappingAttributeName: samlTransientMappingAttributeName.String,
 						FederatedLogoutEnabled:        samlFederatedLogoutEnabled.Bool,
+						LogoutBinding:                 samlLogoutBinding.String,
 					}
 				}
 				if ldapID.Valid {

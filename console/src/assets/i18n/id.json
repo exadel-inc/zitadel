@@ -2396,6 +2396,7 @@
       "METADATAXML": "Metadata Xml",
       "METADATAURL": "URL metadata",
       "BINDING": "Mengikat",
+      "LOGOUTBINDING": "Pengikatan logout",
       "SIGNEDREQUEST": "Permintaan yang Ditandatangani",
       "SIGNATUREALGORITHM": "Algoritma tanda tangan",
       "NAMEIDFORMAT": "Format ID Nama",

@@ -38,6 +38,7 @@ func (p *relationalTablesProjection) reduceSAMLIDPAdded(event eventstore.Event) 
 		Key:                           idpEvent.Key,
 		Certificate:                   idpEvent.Certificate,
 		Binding:                       idpEvent.Binding,
+		LogoutBinding:                 idpEvent.LogoutBinding,
 		WithSignedRequest:             idpEvent.WithSignedRequest,
 		NameIDFormat:                  idpEvent.NameIDFormat,
 		TransientMappingAttributeName: idpEvent.TransientMappingAttributeName,
@@ -139,6 +140,10 @@ func (p *relationalTablesProjection) reduceSAMLIDPChangedColumns(payload *domain
 	if idpEvent.Binding != nil && *idpEvent.Binding != payload.Binding {
 		payloadChanged = true
 		payload.Binding = *idpEvent.Binding
+	}
+	if idpEvent.LogoutBinding != nil && *idpEvent.LogoutBinding != payload.LogoutBinding {
+		payloadChanged = true
+		payload.LogoutBinding = *idpEvent.LogoutBinding
 	}
 	if idpEvent.WithSignedRequest != nil && *idpEvent.WithSignedRequest != payload.WithSignedRequest {
 		payloadChanged = true
