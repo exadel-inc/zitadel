@@ -912,6 +912,8 @@ func (c *Commands) prepareAddOrgJWTProvider(a *org.Aggregate, writeModel *OrgJWT
 					provider.KeyEndpoint,
 					provider.HeaderName,
 					provider.Audience,
+					provider.ClockSkew,
+					provider.MaxAge,
 					provider.IDPOptions,
 				),
 			}, nil
@@ -961,6 +963,8 @@ func (c *Commands) prepareUpdateOrgJWTProvider(a *org.Aggregate, writeModel *Org
 				provider.KeyEndpoint,
 				provider.HeaderName,
 				provider.Audience,
+				provider.ClockSkew,
+				provider.MaxAge,
 				provider.IDPOptions,
 			)
 			if err != nil || event == nil {

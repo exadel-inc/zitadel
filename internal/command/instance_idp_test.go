@@ -4097,6 +4097,179 @@ func TestCommandSide_UpdateInstanceGoogleIDP(t *testing.T) {
 	}
 }
 
+func TestCommandSide_AddInstanceJWTIDP(t *testing.T) {
+	type fields struct {
+		eventstore  func(*testing.T) *eventstore.Eventstore
+		idGenerator id.Generator
+	}
+	type args struct {
+		ctx      context.Context
+		provider JWTProvider
+	}
+	type res struct {
+		id   string
+		want *domain.ObjectDetails
+		err  func(error) bool
+	}
+	tests := []struct {
+		name   string
+		fields fields
+		args   args
+		res    res
+	}{
+		{
+			name: "ok with clock skew and max age",
+			fields: fields{
+				eventstore: expectEventstore(
+					expectFilter(),
+					expectPush(
+						instance.NewJWTIDPAddedEvent(context.Background(), &instance.NewAggregate("instance1").Aggregate,
+							"id1",
+							"name",
+							"issuer",
+							"jwt",
+							"keys",
+							"header",
+							"audience",
+							5*time.Second,
+							30*time.Minute,
+							idp.Options{},
+						),
+					),
+				),
+				idGenerator: id_mock.NewIDGeneratorExpectIDs(t, "id1"),
+			},
+			args: args{
+				ctx: authz.WithInstanceID(context.Background(), "instance1"),
+				provider: JWTProvider{
+					Name:        "name",
+					Issuer:      "issuer",
+					JWTEndpoint: "jwt",
+					KeyEndpoint: "keys",
+					HeaderName:  "header",
+					Audience:    "audience",
+					ClockSkew:   5 * time.Second,
+					MaxAge:      30 * time.Minute,
+				},
+			},
+			res: res{
+				id:   "id1",
+				want: &domain.ObjectDetails{ResourceOwner: "instance1"},
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := &Commands{
+				eventstore:  tt.fields.eventstore(t),
+				idGenerator: tt.fields.idGenerator,
+			}
+			id, got, err := c.AddInstanceJWTProvider(tt.args.ctx, tt.args.provider)
+			if tt.res.err == nil {
+				assert.NoError(t, err)
+			}
+			if tt.res.err != nil && !tt.res.err(err) {
+				t.Errorf("got wrong err: %v ", err)
+			}
+			if tt.res.err == nil {
+				assert.Equal(t, tt.res.id, id)
+				assertObjectDetails(t, tt.res.want, got)
+			}
+		})
+	}
+}
+
+func TestCommandSide_UpdateInstanceJWTIDP(t *testing.T) {
+	addedEvent := func() eventstore.Event {
+		return eventFromEventPusher(
+			instance.NewJWTIDPAddedEvent(context.Background(), &instance.NewAggregate("instance1").Aggregate,
+				"id1",
+				"name",
+				"issuer",
+				"jwt",
+				"keys",
+				"header",
+				"",
+				0,
+				0,
+				idp.Options{},
+			),
+		)
+	}
+	type args struct {
+		ctx      context.Context
+		id       string
+		provider JWTProvider
+	}
+	tests := []struct {
+		name       string
+		eventstore func(*testing.T) *eventstore.Eventstore
+		args       args
+		want       *domain.ObjectDetails
+	}{
+		{
+			name: "no changes",
+			eventstore: expectEventstore(
+				expectFilter(addedEvent()),
+			),
+			args: args{
+				ctx: authz.WithInstanceID(context.Background(), "instance1"),
+				id:  "id1",
+				provider: JWTProvider{
+					Name:        "name",
+					Issuer:      "issuer",
+					JWTEndpoint: "jwt",
+					KeyEndpoint: "keys",
+					HeaderName:  "header",
+				},
+			},
+			want: &domain.ObjectDetails{ResourceOwner: "instance1"},
+		},
+		{
+			name: "change clock skew and max age",
+			eventstore: expectEventstore(
+				expectFilter(addedEvent()),
+				expectPush(
+					func() eventstore.Command {
+						event, _ := instance.NewJWTIDPChangedEvent(context.Background(), &instance.NewAggregate("instance1").Aggregate,
+							"id1",
+							[]idp.JWTIDPChanges{
+								idp.ChangeJWTClockSkew(5 * time.Second),
+								idp.ChangeJWTMaxAge(30 * time.Minute),
+							},
+						)
+						return event
+					}(),
+				),
+			),
+			args: args{
+				ctx: authz.WithInstanceID(context.Background(), "instance1"),
+				id:  "id1",
+				provider: JWTProvider{
+					Name:        "name",
+					Issuer:      "issuer",
+					JWTEndpoint: "jwt",
+					KeyEndpoint: "keys",
+					HeaderName:  "header",
+					ClockSkew:   5 * time.Second,
+					MaxAge:      30 * time.Minute,
+				},
+			},
+			want: &domain.ObjectDetails{ResourceOwner: "instance1"},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			c := &Commands{
+				eventstore: tt.eventstore(t),
+			}
+			got, err := c.UpdateInstanceJWTProvider(tt.args.ctx, tt.args.id, tt.args.provider)
+			assert.NoError(t, err)
+			assertObjectDetails(t, tt.want, got)
+		})
+	}
+}
+
 func TestCommandSide_AddInstanceLDAPIDP(t *testing.T) {
 	type fields struct {
 		eventstore   func(*testing.T) *eventstore.Eventstore

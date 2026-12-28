@@ -42,6 +42,8 @@ type JWTProvider struct {
 	KeyEndpoint string
 	HeaderName  string
 	Audience    string
+	ClockSkew   time.Duration
+	MaxAge      time.Duration
 	IDPOptions  idp.Options
 }
 

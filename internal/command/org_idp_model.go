@@ -278,6 +278,8 @@ func (wm *OrgJWTIDPWriteModel) NewChangedEvent(
 	keysEndpoint,
 	headerName,
 	audience string,
+	clockSkew,
+	maxAge time.Duration,
 	options idp.Options,
 ) (*org.JWTIDPChangedEvent, error) {
 
@@ -288,6 +290,8 @@ func (wm *OrgJWTIDPWriteModel) NewChangedEvent(
 		keysEndpoint,
 		headerName,
 		audience,
+		clockSkew,
+		maxAge,
 		options,
 	)
 	if err != nil || len(changes) == 0 {

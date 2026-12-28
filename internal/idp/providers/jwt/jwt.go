@@ -6,6 +6,7 @@ import (
 	"errors"
 	"net/http"
 	"net/url"
+	"time"
 
 	"github.com/zitadel/zitadel/internal/crypto"
 	"github.com/zitadel/zitadel/internal/idp"
@@ -14,6 +15,9 @@ import (
 const (
 	QueryAuthRequestID = "authRequestID"
 	QueryUserAgentID   = "userAgentID"
+
+	DefaultClockSkew = 3 * time.Second
+	DefaultMaxAge    = time.Hour
 )
 
 var _ idp.Provider = (*Provider)(nil)
@@ -30,6 +34,8 @@ type Provider struct {
 	jwtEndpoint       string
 	keysEndpoint      string
 	audience          string
+	clockSkew         time.Duration
+	maxAge            time.Duration
 	isLinkingAllowed  bool
 	isCreationAllowed bool
 	isAutoCreation    bool
@@ -69,6 +75,26 @@ func WithAutoUpdate() ProviderOpts {
 	}
 }
 
+// WithClockSkew sets the allowed clock skew used for the time-based validation of the token (exp and iat).
+// A zero or negative value keeps the default.
+func WithClockSkew(clockSkew time.Duration) ProviderOpts {
+	return func(p *Provider) {
+		if clockSkew > 0 {
+			p.clockSkew = clockSkew
+		}
+	}
+}
+
+// WithMaxAge sets the maximum age of the token since it was issued (iat).
+// A zero or negative value keeps the default.
+func WithMaxAge(maxAge time.Duration) ProviderOpts {
+	return func(p *Provider) {
+		if maxAge > 0 {
+			p.maxAge = maxAge
+		}
+	}
+}
+
 // New creates a JWT provider
 func New(name, issuer, jwtEndpoint, keysEndpoint, headerName, audience string, encryptionAlg crypto.EncryptionAlgorithm, httpClient *http.Client, options ...ProviderOpts) (*Provider, error) {
 	provider := &Provider{
@@ -78,6 +104,8 @@ func New(name, issuer, jwtEndpoint, keysEndpoint, headerName, audience string, e
 		keysEndpoint:  keysEndpoint,
 		headerName:    headerName,
 		audience:      audience,
+		clockSkew:     DefaultClockSkew,
+		maxAge:        DefaultMaxAge,
 		encryptionAlg: encryptionAlg,
 		httpClient:    httpClient,
 	}

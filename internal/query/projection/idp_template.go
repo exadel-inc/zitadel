@@ -90,6 +90,8 @@ const (
 	JWTKeysEndpointCol = "keys_endpoint"
 	JWTHeaderNameCol   = "header_name"
 	JWTAudienceCol     = "audience"
+	JWTClockSkewCol    = "clock_skew"
+	JWTMaxAgeCol       = "max_age"
 
 	AzureADIDCol           = "idp_id"
 	AzureADInstanceIDCol   = "instance_id"
@@ -260,6 +262,8 @@ func (*idpTemplateProjection) Init() *old_handler.Check {
 			handler.NewColumn(JWTKeysEndpointCol, handler.ColumnTypeText),
 			handler.NewColumn(JWTHeaderNameCol, handler.ColumnTypeText, handler.Nullable()),
 			handler.NewColumn(JWTAudienceCol, handler.ColumnTypeText, handler.Nullable()),
+			handler.NewColumn(JWTClockSkewCol, handler.ColumnTypeInt64, handler.Nullable()),
+			handler.NewColumn(JWTMaxAgeCol, handler.ColumnTypeInt64, handler.Nullable()),
 		},
 			handler.NewPrimaryKey(JWTInstanceIDCol, JWTIDCol),
 			IDPTemplateJWTSuffix,
@@ -1057,6 +1061,8 @@ func (p *idpTemplateProjection) reduceJWTIDPAdded(event eventstore.Event) (*hand
 				handler.NewCol(JWTKeysEndpointCol, idpEvent.KeysEndpoint),
 				handler.NewCol(JWTHeaderNameCol, idpEvent.HeaderName),
 				handler.NewCol(JWTAudienceCol, idpEvent.Audience),
+				handler.NewCol(JWTClockSkewCol, idpEvent.ClockSkew),
+				handler.NewCol(JWTMaxAgeCol, idpEvent.MaxAge),
 			},
 			handler.WithTableSuffix(IDPTemplateJWTSuffix),
 		),
@@ -2353,6 +2359,12 @@ func reduceJWTIDPChangedColumns(idpEvent idp.JWTIDPChangedEvent) []handler.Colum
 	}
 	if idpEvent.Audience != nil {
 		jwtCols = append(jwtCols, handler.NewCol(JWTAudienceCol, *idpEvent.Audience))
+	}
+	if idpEvent.ClockSkew != nil {
+		jwtCols = append(jwtCols, handler.NewCol(JWTClockSkewCol, *idpEvent.ClockSkew))
+	}
+	if idpEvent.MaxAge != nil {
+		jwtCols = append(jwtCols, handler.NewCol(JWTMaxAgeCol, *idpEvent.MaxAge))
 	}
 	return jwtCols
 }

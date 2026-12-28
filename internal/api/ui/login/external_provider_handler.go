@@ -1258,6 +1258,8 @@ func (l *Login) jwtProvider(identityProvider *query.IDPTemplate) (*jwt.Provider,
 		identityProvider.JWTIDPTemplate.Audience,
 		l.idpConfigAlg,
 		l.httpClient,
+		jwt.WithClockSkew(identityProvider.ClockSkew),
+		jwt.WithMaxAge(identityProvider.MaxAge),
 	)
 }
 

@@ -941,6 +941,8 @@ func (c *Commands) prepareAddInstanceJWTProvider(a *instance.Aggregate, writeMod
 					provider.KeyEndpoint,
 					provider.HeaderName,
 					provider.Audience,
+					provider.ClockSkew,
+					provider.MaxAge,
 					provider.IDPOptions,
 				),
 			}, nil
@@ -990,6 +992,8 @@ func (c *Commands) prepareUpdateInstanceJWTProvider(a *instance.Aggregate, write
 				provider.KeyEndpoint,
 				provider.HeaderName,
 				provider.Audience,
+				provider.ClockSkew,
+				provider.MaxAge,
 				provider.IDPOptions,
 			)
 			if err != nil || event == nil {

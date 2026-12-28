@@ -278,6 +278,8 @@ func addJWTProviderToCommand(req *admin_pb.AddJWTProviderRequest) command.JWTPro
 		KeyEndpoint: req.GetKeysEndpoint(),
 		HeaderName:  req.GetHeaderName(),
 		Audience:    req.GetAudience(),
+		ClockSkew:   req.GetClockSkew().AsDuration(),
+		MaxAge:      req.GetMaxAge().AsDuration(),
 		IDPOptions:  idp_grpc.OptionsToCommand(req.ProviderOptions),
 	}
 }
@@ -290,6 +292,8 @@ func updateJWTProviderToCommand(req *admin_pb.UpdateJWTProviderRequest) command.
 		KeyEndpoint: req.GetKeysEndpoint(),
 		HeaderName:  req.GetHeaderName(),
 		Audience:    req.GetAudience(),
+		ClockSkew:   req.GetClockSkew().AsDuration(),
+		MaxAge:      req.GetMaxAge().AsDuration(),
 		IDPOptions:  idp_grpc.OptionsToCommand(req.ProviderOptions),
 	}
 }

@@ -1,6 +1,8 @@
 package idp
 
 import (
+	"time"
+
 	"github.com/zitadel/zitadel/internal/eventstore"
 	"github.com/zitadel/zitadel/internal/zerrors"
 )
@@ -8,13 +10,15 @@ import (
 type JWTIDPAddedEvent struct {
 	eventstore.BaseEvent `json:"-"`
 
-	ID           string `json:"id"`
-	Name         string `json:"name,omitempty"`
-	Issuer       string `json:"issuer,omitempty"`
-	JWTEndpoint  string `json:"jwtEndpoint,omitempty"`
-	KeysEndpoint string `json:"keysEndpoint,omitempty"`
-	HeaderName   string `json:"headerName,omitempty"`
-	Audience     string `json:"audience,omitempty"`
+	ID           string        `json:"id"`
+	Name         string        `json:"name,omitempty"`
+	Issuer       string        `json:"issuer,omitempty"`
+	JWTEndpoint  string        `json:"jwtEndpoint,omitempty"`
+	KeysEndpoint string        `json:"keysEndpoint,omitempty"`
+	HeaderName   string        `json:"headerName,omitempty"`
+	Audience     string        `json:"audience,omitempty"`
+	ClockSkew    time.Duration `json:"clockSkew,omitempty"`
+	MaxAge       time.Duration `json:"maxAge,omitempty"`
 	Options
 }
 
@@ -27,6 +31,8 @@ func NewJWTIDPAddedEvent(
 	keysEndpoint,
 	headerName,
 	audience string,
+	clockSkew,
+	maxAge time.Duration,
 	options Options,
 ) *JWTIDPAddedEvent {
 	return &JWTIDPAddedEvent{
@@ -38,6 +44,8 @@ func NewJWTIDPAddedEvent(
 		KeysEndpoint: keysEndpoint,
 		HeaderName:   headerName,
 		Audience:     audience,
+		ClockSkew:    clockSkew,
+		MaxAge:       maxAge,
 		Options:      options,
 	}
 }
@@ -66,13 +74,15 @@ func JWTIDPAddedEventMapper(event eventstore.Event) (eventstore.Event, error) {
 type JWTIDPChangedEvent struct {
 	eventstore.BaseEvent `json:"-"`
 
-	ID           string  `json:"id"`
-	Name         *string `json:"name,omitempty"`
-	Issuer       *string `json:"issuer,omitempty"`
-	JWTEndpoint  *string `json:"jwtEndpoint,omitempty"`
-	KeysEndpoint *string `json:"keysEndpoint,omitempty"`
-	HeaderName   *string `json:"headerName,omitempty"`
-	Audience     *string `json:"audience,omitempty"`
+	ID           string         `json:"id"`
+	Name         *string        `json:"name,omitempty"`
+	Issuer       *string        `json:"issuer,omitempty"`
+	JWTEndpoint  *string        `json:"jwtEndpoint,omitempty"`
+	KeysEndpoint *string        `json:"keysEndpoint,omitempty"`
+	HeaderName   *string        `json:"headerName,omitempty"`
+	Audience     *string        `json:"audience,omitempty"`
+	ClockSkew    *time.Duration `json:"clockSkew,omitempty"`
+	MaxAge       *time.Duration `json:"maxAge,omitempty"`
 	OptionChanges
 }
 
@@ -129,6 +139,18 @@ func ChangeJWTHeaderName(headerName string) func(*JWTIDPChangedEvent) {
 func ChangeJWTAudience(audience string) func(*JWTIDPChangedEvent) {
 	return func(e *JWTIDPChangedEvent) {
 		e.Audience = &audience
+	}
+}
+
+func ChangeJWTClockSkew(clockSkew time.Duration) func(*JWTIDPChangedEvent) {
+	return func(e *JWTIDPChangedEvent) {
+		e.ClockSkew = &clockSkew
+	}
+}
+
+func ChangeJWTMaxAge(maxAge time.Duration) func(*JWTIDPChangedEvent) {
+	return func(e *JWTIDPChangedEvent) {
+		e.MaxAge = &maxAge
 	}
 }
 

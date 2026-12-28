@@ -434,6 +434,8 @@ type JWTIDPWriteModel struct {
 	KeysEndpoint string
 	HeaderName   string
 	Audience     string
+	ClockSkew    time.Duration
+	MaxAge       time.Duration
 	idp.Options
 
 	State domain.IDPState
@@ -470,6 +472,8 @@ func (wm *JWTIDPWriteModel) reduceAddedEvent(e *idp.JWTIDPAddedEvent) {
 	wm.KeysEndpoint = e.KeysEndpoint
 	wm.HeaderName = e.HeaderName
 	wm.Audience = e.Audience
+	wm.ClockSkew = e.ClockSkew
+	wm.MaxAge = e.MaxAge
 	wm.Options = e.Options
 	wm.State = domain.IDPStateActive
 }
@@ -493,6 +497,12 @@ func (wm *JWTIDPWriteModel) reduceChangedEvent(e *idp.JWTIDPChangedEvent) {
 	if e.Audience != nil {
 		wm.Audience = *e.Audience
 	}
+	if e.ClockSkew != nil {
+		wm.ClockSkew = *e.ClockSkew
+	}
+	if e.MaxAge != nil {
+		wm.MaxAge = *e.MaxAge
+	}
 	wm.Options.ReduceChanges(e.OptionChanges)
 }
 
@@ -503,6 +513,8 @@ func (wm *JWTIDPWriteModel) NewChanges(
 	keysEndpoint,
 	headerName,
 	audience string,
+	clockSkew,
+	maxAge time.Duration,
 	options idp.Options,
 ) ([]idp.JWTIDPChanges, error) {
 	changes := make([]idp.JWTIDPChanges, 0)
@@ -523,6 +535,12 @@ func (wm *JWTIDPWriteModel) NewChanges(
 	}
 	if wm.Audience != audience {
 		changes = append(changes, idp.ChangeJWTAudience(audience))
+	}
+	if wm.ClockSkew != clockSkew {
+		changes = append(changes, idp.ChangeJWTClockSkew(clockSkew))
+	}
+	if wm.MaxAge != maxAge {
+		changes = append(changes, idp.ChangeJWTMaxAge(maxAge))
 	}
 	opts := wm.Options.Changes(options)
 	if !opts.IsZero() {
@@ -589,6 +607,7 @@ func (wm *JWTIDPWriteModel) ToProvider(callbackURL string, idpAlg crypto.Encrypt
 	if wm.IsAutoUpdate {
 		opts = append(opts, jwt.WithAutoUpdate())
 	}
+	opts = append(opts, jwt.WithClockSkew(wm.ClockSkew), jwt.WithMaxAge(wm.MaxAge))
 	return jwt.New(
 		wm.Name,
 		wm.Issuer,

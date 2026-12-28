@@ -55,6 +55,8 @@ var (
 		` projections.idp_templates6_jwt.keys_endpoint,` +
 		` projections.idp_templates6_jwt.header_name,` +
 		` projections.idp_templates6_jwt.audience,` +
+		` projections.idp_templates6_jwt.clock_skew,` +
+		` projections.idp_templates6_jwt.max_age,` +
 		// azure
 		` projections.idp_templates6_azure.idp_id,` +
 		` projections.idp_templates6_azure.client_id,` +
@@ -195,6 +197,8 @@ var (
 		"keys_endpoint",
 		"header_name",
 		"audience",
+		"clock_skew",
+		"max_age",
 		// azure
 		"idp_id",
 		"client_id",
@@ -321,6 +325,8 @@ var (
 		` projections.idp_templates6_jwt.keys_endpoint,` +
 		` projections.idp_templates6_jwt.header_name,` +
 		` projections.idp_templates6_jwt.audience,` +
+		` projections.idp_templates6_jwt.clock_skew,` +
+		` projections.idp_templates6_jwt.max_age,` +
 		// azure
 		` projections.idp_templates6_azure.idp_id,` +
 		` projections.idp_templates6_azure.client_id,` +
@@ -462,6 +468,8 @@ var (
 		"keys_endpoint",
 		"header_name",
 		"audience",
+		"clock_skew",
+		"max_age",
 		// azure
 		"idp_id",
 		"client_id",
@@ -623,6 +631,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						// jwt
+						nil,
+						nil,
 						nil,
 						nil,
 						nil,
@@ -793,6 +803,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil,
+						nil,
 						// azure
 						nil,
 						nil,
@@ -955,6 +967,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						"keys",
 						"header",
 						"audience",
+						int64(5 * time.Second),
+						int64(30 * time.Minute),
 						// azure
 						nil,
 						nil,
@@ -1066,6 +1080,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 					KeysEndpoint: "keys",
 					HeaderName:   "header",
 					Audience:     "audience",
+					ClockSkew:    5 * time.Second,
+					MaxAge:       30 * time.Minute,
 				},
 			},
 		},
@@ -1110,6 +1126,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						// jwt
+						nil,
+						nil,
 						nil,
 						nil,
 						nil,
@@ -1275,6 +1293,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil,
+						nil,
 						// azure
 						nil,
 						nil,
@@ -1428,6 +1448,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						// jwt
+						nil,
+						nil,
 						nil,
 						nil,
 						nil,
@@ -1594,6 +1616,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil,
+						nil,
 						// azure
 						nil,
 						nil,
@@ -1747,6 +1771,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						// jwt
+						nil,
+						nil,
 						nil,
 						nil,
 						nil,
@@ -1912,6 +1938,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						// jwt
+						nil,
+						nil,
 						nil,
 						nil,
 						nil,
@@ -2098,6 +2126,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						nil,
+						nil,
+						nil,
 						// azure
 						nil,
 						nil,
@@ -2253,6 +2283,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						// jwt
+						nil,
+						nil,
 						nil,
 						nil,
 						nil,
@@ -2419,6 +2451,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 						nil,
 						nil,
 						// jwt
+						nil,
+						nil,
 						nil,
 						nil,
 						nil,
@@ -2614,6 +2648,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							nil,
+							nil,
 							// azure
 							nil,
 							nil,
@@ -2803,6 +2839,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							nil,
+							nil,
 							// azure
 							nil,
 							nil,
@@ -2965,6 +3003,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							nil,
+							nil,
 							// azure
 							nil,
 							nil,
@@ -3086,6 +3126,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							// jwt
+							nil,
+							nil,
 							nil,
 							nil,
 							nil,
@@ -3219,6 +3261,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							nil,
+							nil,
 							// azure
 							nil,
 							nil,
@@ -3340,6 +3384,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							// jwt
+							nil,
+							nil,
 							nil,
 							nil,
 							nil,
@@ -3473,6 +3519,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							nil,
+							nil,
+							nil,
 							// azure
 							nil,
 							nil,
@@ -3600,6 +3648,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							"keys",
 							"header",
 							"audience",
+							int64(5 * time.Second),
+							int64(30 * time.Minute),
 							// azure
 							nil,
 							nil,
@@ -3721,6 +3771,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							nil,
 							nil,
 							// jwt
+							nil,
+							nil,
 							nil,
 							nil,
 							nil,
@@ -3989,6 +4041,8 @@ func Test_IDPTemplateTemplatesPrepares(t *testing.T) {
 							KeysEndpoint: "keys",
 							HeaderName:   "header",
 							Audience:     "audience",
+							ClockSkew:    5 * time.Second,
+							MaxAge:       30 * time.Minute,
 						},
 					},
 					{
