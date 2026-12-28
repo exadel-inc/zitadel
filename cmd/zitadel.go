@@ -6,7 +6,9 @@ import (
 	"crypto/fips140"
 	_ "embed"
 	"errors"
+	"fmt"
 	"io"
+	"os"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -100,4 +102,25 @@ func initConfig() {
 		err := viper.MergeInConfig()
 		logging.OnError(context.Background(), err).Warn("unable to read config file", "file", file)
 	}
+	err := applyFileEnvs(viper.GetViper())
+	logging.OnError(context.Background(), err).Fatal("unable to read config from file referenced by environment variable")
+}
+
+// applyFileEnvs sets each config key whose environment variable is suffixed with _FILE
+// (e.g. ZITADEL_DATABASE_POSTGRES_USER_PASSWORD_FILE) to the content of the referenced file.
+// This allows passing secrets like docker secrets.
+func applyFileEnvs(v *viper.Viper) error {
+	for _, key := range v.AllKeys() {
+		env := "ZITADEL_" + strings.ToUpper(strings.ReplaceAll(key, ".", "_")) + "_FILE"
+		path, ok := os.LookupEnv(env)
+		if !ok {
+			continue
+		}
+		content, err := os.ReadFile(path)
+		if err != nil {
+			return fmt.Errorf("reading file of %s: %w", env, err)
+		}
+		v.Set(key, strings.TrimRight(string(content), "\r\n"))
+	}
+	return nil
 }
