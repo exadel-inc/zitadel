@@ -96,6 +96,10 @@ func (p *idpUserLinkProjection) Reducers() []handler.AggregateReducer {
 					Reduce: p.reduceIDPConfigRemoved,
 				},
 				{
+					Event:  org.IDPRemovedEventType,
+					Reduce: p.reduceIDPRemoved,
+				},
+				{
 					Event:  org.OrgRemovedEventType,
 					Reduce: p.reduceOwnerRemoved,
 				},
@@ -107,6 +111,10 @@ func (p *idpUserLinkProjection) Reducers() []handler.AggregateReducer {
 				{
 					Event:  instance.IDPConfigRemovedEventType,
 					Reduce: p.reduceIDPConfigRemoved,
+				},
+				{
+					Event:  instance.IDPRemovedEventType,
+					Reduce: p.reduceIDPRemoved,
 				},
 				{
 					Event:  instance.InstanceRemovedEventType,
@@ -257,6 +265,27 @@ func (p *idpUserLinkProjection) reduceIDPConfigRemoved(event eventstore.Event) (
 		[]handler.Condition{
 			handler.NewCond(IDPUserLinkIDPIDCol, idpID),
 			handler.NewCond(IDPUserLinkResourceOwnerCol, event.Aggregate().ResourceOwner),
+			handler.NewCond(IDPUserLinkInstanceIDCol, event.Aggregate().InstanceID),
+		},
+	), nil
+}
+
+func (p *idpUserLinkProjection) reduceIDPRemoved(event eventstore.Event) (*handler.Statement, error) {
+	var idpID string
+
+	switch e := event.(type) {
+	case *org.IDPRemovedEvent:
+		idpID = e.ID
+	case *instance.IDPRemovedEvent:
+		idpID = e.ID
+	default:
+		return nil, zerrors.ThrowInvalidArgumentf(nil, "HANDL-Rk3Xq", "reduce.wrong.event.type %v", []eventstore.EventType{org.IDPRemovedEventType, instance.IDPRemovedEventType})
+	}
+
+	// links are owned by the user's organization, so they are matched by idp and instance only
+	return handler.NewDeleteStatement(event,
+		[]handler.Condition{
+			handler.NewCond(IDPUserLinkIDPIDCol, idpID),
 			handler.NewCond(IDPUserLinkInstanceIDCol, event.Aggregate().InstanceID),
 		},
 	), nil
