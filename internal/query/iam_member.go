@@ -3,10 +3,12 @@ package query
 import (
 	"context"
 	"database/sql"
+	"slices"
 
 	sq "github.com/Masterminds/squirrel"
 
 	"github.com/zitadel/zitadel/internal/api/authz"
+	"github.com/zitadel/zitadel/internal/database"
 	"github.com/zitadel/zitadel/internal/domain"
 	"github.com/zitadel/zitadel/internal/query/projection"
 	"github.com/zitadel/zitadel/internal/telemetry/tracing"
@@ -90,7 +92,55 @@ func (q *Queries) IAMMembers(ctx context.Context, queries *IAMMembersQuery) (mem
 		return nil, zerrors.ThrowInternal(err, "QUERY-Pdg1I", "Errors.Internal")
 	}
 	members.State = currentSequence
+	if queries.Offset == 0 {
+		systemMembers := q.systemAPIUserMembers(authz.GetInstance(ctx).InstanceID(), queries.Queries)
+		members.Members = append(members.Members, systemMembers...)
+		members.Count += uint64(len(systemMembers))
+	}
 	return members, err
+}
+
+// systemAPIUserMembers returns the system API users (configured in the runtime configuration)
+// with system memberships or IAM memberships on the given instance, so they show up in access reviews.
+// As they have no email or name, they are only returned if the queries are empty or filter for their user id.
+func (q *Queries) systemAPIUserMembers(instanceID string, queries []SearchQuery) []*Member {
+	userIDs := make([]string, 0, len(q.systemAPIUsers))
+	for userID := range q.systemAPIUsers {
+		if systemAPIUserMatchesQueries(userID, queries) {
+			userIDs = append(userIDs, userID)
+		}
+	}
+	slices.Sort(userIDs)
+	members := make([]*Member, 0, len(userIDs))
+	for _, userID := range userIDs {
+		var roles database.TextArray[string]
+		for _, membership := range q.systemAPIUsers[userID].GetMemberships() {
+			if membership.MemberType == authz.MemberTypeSystem ||
+				membership.MemberType == authz.MemberTypeIAM && membership.AggregateID == instanceID {
+				roles = append(roles, membership.Roles...)
+			}
+		}
+		if len(roles) == 0 {
+			continue
+		}
+		members = append(members, &Member{
+			UserID:             userID,
+			Roles:              roles,
+			PreferredLoginName: userID,
+			DisplayName:        userID,
+		})
+	}
+	return members
+}
+
+func systemAPIUserMatchesQueries(userID string, queries []SearchQuery) bool {
+	for _, query := range queries {
+		text, ok := query.(*textQuery)
+		if !ok || text.Column.identifier() != MembershipUserID.identifier() || text.Compare != TextEquals || text.Text != userID {
+			return false
+		}
+	}
+	return true
 }
 
 func prepareInstanceMembersQuery() (sq.SelectBuilder, func(*sql.Rows) (*Members, error)) {

@@ -44,6 +44,7 @@ type Queries struct {
 	NotificationTranslationFileContents map[string][]byte
 	supportedLangs                      []language.Tag
 	zitadelRoles                        []authz.RoleMapping
+	systemAPIUsers                      map[string]*authz.SystemAPIUser
 	multifactors                        domain.MultifactorConfigs
 	defaultAuditLogRetention            time.Duration
 	defaultSecretGenerators             map[domain.SecretGeneratorType]*crypto.GeneratorConfig
@@ -74,6 +75,7 @@ func StartQueries(
 		LoginTranslationFileContents:        make(map[string][]byte),
 		NotificationTranslationFileContents: make(map[string][]byte),
 		zitadelRoles:                        zitadelRoles,
+		systemAPIUsers:                      systemAPIUsers,
 		keyEncryptionAlgorithm:              keyEncryptionAlgorithm,
 		idpConfigEncryption:                 idpConfigEncryption,
 		targetEncryptionAlgorithm:           targetEncryptionAlgorithm,
