@@ -266,8 +266,8 @@
             "DESCRIPTION": "Je gebruikers worden in deze perioden omgeleid naar hun externe identiteitsproviders."
           },
           "MULTI_FACTOR_INIT": {
-            "TITLE": "Multifactor Init Controle",
-            "DESCRIPTION": "Je gebruikers worden gevraagd om een tweede factor of een Multifactor in te stellen in deze perioden, als ze dat nog niet gedaan hebben. Een levensduur van 0 deactiveert deze prompt."
+            "TITLE": "Multifactor-instellingsprompt",
+            "DESCRIPTION": "Gebruikers zonder tweede factor of Multifactor worden bij het inloggen gevraagd er een in te stellen. Als ze de prompt overslaan, wordt deze pas opnieuw getoond nadat deze periode is verstreken. Een levensduur van 0 deactiveert deze prompt. Als MFA verplicht is, kunnen gebruikers de prompt niet overslaan."
           },
           "SECOND_FACTOR_CHECK": {
             "TITLE": "Tweede Factor Controle",

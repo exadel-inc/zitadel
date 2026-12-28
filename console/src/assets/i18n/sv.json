@@ -266,8 +266,8 @@
             "DESCRIPTION": "Dina användare omdirigeras till sina externa identitetsleverantörer under dessa perioder."
           },
           "MULTI_FACTOR_INIT": {
-            "TITLE": "Multifaktor initieringskontroll",
-            "DESCRIPTION": "Dina användare kommer att uppmanas att ställa in en andra faktor eller en tvåfaktor under dessa perioder, om de inte redan har gjort det. En livslängd på 0 inaktiverar denna prompt."
+            "TITLE": "Uppmaning att konfigurera multifaktor",
+            "DESCRIPTION": "Användare utan en andra faktor eller multifaktor uppmanas att konfigurera en vid inloggning. Om de hoppar över uppmaningen visas den igen när denna period har passerat. En livslängd på 0 inaktiverar denna uppmaning. Om MFA är obligatoriskt kan användarna inte hoppa över den."
           },
           "SECOND_FACTOR_CHECK": {
             "TITLE": "Andra faktorkontroll",

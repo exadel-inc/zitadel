@@ -210,7 +210,7 @@ Configure the different lifetimes checks for the login process:
 
 - **Password Check Lifetime** specifies after which period a user has to reenter his password during the login process
 - **External Login Check Lifetime** specifies after which period a user will be redirected to the IDP during the login process
-- **Multi-factor Init Lifetime** specifies after which period a user will be prompted to setup a 2-Factor / Multi-factor during the login process (value 0 will deactivate the prompt)
+- **Multifactor Setup Prompt** (Multi-factor Init Lifetime) specifies how long a skipped prompt to set up a 2-Factor / Multi-factor stays hidden. Users without a 2-Factor or Multi-factor are prompted immediately during the login process; if they skip the prompt, it is shown again once this period has passed (value 0 will deactivate the prompt). If multi-factor is enforced, the prompt cannot be skipped and this setting has no effect
 - **Second Factor Check Lifetime** specifies after which period a user has to revalidate the 2-Factor during the login process
 - **Multi-factor Login Check Lifetime** specifies after which period a user has to revalidate the Multi-factor during the login process
 

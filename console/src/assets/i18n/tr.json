@@ -266,8 +266,8 @@
             "DESCRIPTION": "Kullanıcılarınız bu süre sonra harici kimlik sağlayıcılarına yönlendirilir."
           },
           "MULTI_FACTOR_INIT": {
-            "TITLE": "Çoklu Faktör Başlatma Kontrolü",
-            "DESCRIPTION": "Kullanıcılarınız henüz yapmadılarsa bu süre sonra ikinci bir faktör veya Çoklu faktör kurmaları için uyarılacaktır. 0 yaşam süresi bu uyarıyı devre dışı bırakır."
+            "TITLE": "Çoklu Faktör Kurulum Uyarısı",
+            "DESCRIPTION": "İkinci faktörü veya Çoklu faktörü olmayan kullanıcılardan oturum açarken bir tane kurmaları istenir. Uyarıyı atlarlarsa, bu süre dolduktan sonra yeniden gösterilir. 0 yaşam süresi bu uyarıyı devre dışı bırakır. MFA zorunluysa kullanıcılar uyarıyı atlayamaz."
           },
           "SECOND_FACTOR_CHECK": {
             "TITLE": "İkinci Faktör Kontrolü",

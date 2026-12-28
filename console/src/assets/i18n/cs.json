@@ -266,8 +266,8 @@
             "DESCRIPTION": "Tví uživatelé budou v těchto obdobích přesměrováni na své externí poskytovatele identity."
           },
           "MULTI_FACTOR_INIT": {
-            "TITLE": "Kontrola zavedení vícefaktorové autentizace",
-            "DESCRIPTION": "Tví uživatelé budou v těchto obdobích vyzváni k nastavení druhého faktoru nebo vícefaktorové autentizace, pokud tak již neučinili. Životnost 0 tuto výzvu deaktivuje."
+            "TITLE": "Výzva k nastavení vícefaktorové autentizace",
+            "DESCRIPTION": "Uživatelé bez druhého faktoru nebo vícefaktorové autentizace jsou při přihlášení vyzváni k jejímu nastavení. Pokud výzvu přeskočí, zobrazí se znovu až po uplynutí tohoto období. Životnost 0 tuto výzvu deaktivuje. Pokud je MFA vynucena, uživatelé ji nemohou přeskočit."
           },
           "SECOND_FACTOR_CHECK": {
             "TITLE": "Kontrola druhého faktoru",

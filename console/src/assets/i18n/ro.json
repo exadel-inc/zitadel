@@ -266,8 +266,8 @@
             "DESCRIPTION": "Utilizatorii dvs. sunt redirecționați către furnizorii lor de identitate externi după aceste perioade."
           },
           "MULTI_FACTOR_INIT": {
-            "TITLE": "Verificare inițializare multifactor",
-            "DESCRIPTION": "Utilizatorii dvs. vor fi solicitați să configureze un al doilea factor sau un Multifactor după aceste perioade, dacă nu au făcut-o deja. O durată de viață de 0 dezactivează această solicitare."
+            "TITLE": "Solicitare de configurare multifactor",
+            "DESCRIPTION": "Utilizatorilor fără un al doilea factor sau un Multifactor li se solicită să configureze unul la autentificare. Dacă omit solicitarea, aceasta este afișată din nou după trecerea acestei perioade. O durată de viață de 0 dezactivează această solicitare. Dacă MFA este impus, utilizatorii nu o pot omite."
           },
           "SECOND_FACTOR_CHECK": {
             "TITLE": "Verificare al doilea factor",
