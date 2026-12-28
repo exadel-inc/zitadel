@@ -41,6 +41,9 @@ type OrgSetup struct {
 	CustomDomainVerified bool
 	Admins               []*OrgSetupAdmin
 	OrgID                string
+	// PrimaryDomain is added as verified and set as primary domain instead of the generated default domain.
+	// It requires the [domain.PermissionOrgDomainVerify] permission.
+	PrimaryDomain string
 }
 
 // OrgSetupAdmin describes a user to be created (Human / Machine) or an existing (ID) to be used for an org setup.
@@ -104,6 +107,7 @@ func (c *Commands) setUpOrgWithIDs(ctx context.Context, o *OrgSetup, orgID strin
 			return nil, err
 		}
 	}
+	cmds.addPrimaryDomain(o.PrimaryDomain, userIDs)
 	if err = cmds.addCustomDomain(o.CustomDomain, o.CustomDomainVerified, userIDs); err != nil {
 		return nil, err
 	}
@@ -114,7 +118,7 @@ func (c *Commands) setUpOrgWithIDs(ctx context.Context, o *OrgSetup, orgID strin
 func (c *Commands) newOrgSetupCommands(ctx context.Context, orgID string, orgSetup *OrgSetup) *orgSetupCommands {
 	orgAgg := org.NewAggregate(orgID)
 	validations := []preparation.Validation{
-		AddOrgCommand(ctx, orgAgg, orgSetup.Name),
+		AddOrgCommand(ctx, orgAgg, orgSetup.Name, orgSetup.PrimaryDomain),
 	}
 	return &orgSetupCommands{
 		validations: validations,
@@ -187,6 +191,20 @@ func (c *orgSetupCommands) addCustomDomain(domain string, isVerified bool, userI
 		c.validations = append(c.validations, c.commands.prepareAddOrgDomain(c.aggregate, domain, userIDs, isVerified, nil))
 	}
 	return nil
+}
+
+func (c *orgSetupCommands) addPrimaryDomain(primaryDomain string, userIDs []string) {
+	if primaryDomain = strings.TrimSpace(primaryDomain); primaryDomain == "" {
+		return
+	}
+	c.validations = append(c.validations,
+		c.commands.prepareAddOrgDomain(c.aggregate, primaryDomain, userIDs, true, nil),
+		func() (preparation.CreateCommands, error) {
+			return func(ctx context.Context, _ preparation.FilterToQueryReducer) ([]eventstore.Command, error) {
+				return []eventstore.Command{org.NewDomainPrimarySetEvent(ctx, &c.aggregate.Aggregate, primaryDomain)}, nil
+			}, nil
+		},
+	)
 }
 
 func orgAdminRoles(roles []string) []string {
@@ -298,11 +316,17 @@ func (c *Commands) SetUpOrg(ctx context.Context, o *OrgSetup, allowInitialMail b
 }
 
 // AddOrgCommand defines the commands to create a new org,
-// this includes the verified default domain
-func AddOrgCommand(ctx context.Context, a *org.Aggregate, name string) preparation.Validation {
+// this includes the verified default domain unless a primaryDomain is provided,
+// in which case the caller is responsible for adding the primary domain.
+func AddOrgCommand(ctx context.Context, a *org.Aggregate, name, primaryDomain string) preparation.Validation {
 	return func() (preparation.CreateCommands, error) {
 		if name = strings.TrimSpace(name); name == "" {
 			return nil, zerrors.ThrowInvalidArgument(nil, "ORG-mruNY", "Errors.Invalid.Argument")
+		}
+		if strings.TrimSpace(primaryDomain) != "" {
+			return func(ctx context.Context, _ preparation.FilterToQueryReducer) ([]eventstore.Command, error) {
+				return []eventstore.Command{org.NewOrgAddedEvent(ctx, &a.Aggregate, name)}, nil
+			}, nil
 		}
 		defaultDomain, err := domain.NewIAMDomainName(name, http_util.DomainContext(ctx).RequestedDomain())
 		if err != nil {

@@ -147,10 +147,11 @@ func addOrganizationRequestToCommand(request *org.AddOrganizationRequest) (*comm
 		id = request.GetOrgId() //nolint:staticcheck
 	}
 	return &command.OrgSetup{
-		Name:         request.GetName(),
-		CustomDomain: "",
-		Admins:       admins,
-		OrgID:        id,
+		Name:          request.GetName(),
+		CustomDomain:  "",
+		Admins:        admins,
+		OrgID:         id,
+		PrimaryDomain: request.GetPrimaryDomain(),
 	}, nil
 }
 

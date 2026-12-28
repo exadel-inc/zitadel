@@ -590,6 +590,19 @@ message AddOrganizationRequest{
       example: "\"d654e6ba-70a3-48ef-a95d-37c8d8a7901a\"";
     }
   ];
+
+  // PrimaryDomain is the primary domain of the organization. This field is optional.
+  // If omitted, the primary domain is generated from the organization name and the instance domain.
+  // If set, the domain is added as verified and set as primary domain instead of the generated one.
+  // This requires the permission "org.domain.verify".
+  optional string primary_domain = 5 [
+    (validate.rules).string = {min_len: 1, max_len: 200},
+    (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+      min_length: 1;
+      max_length: 200;
+      example: "\"zitadel.com\"";
+    }
+  ];
 }
 
 message AddOrganizationResponse{

@@ -618,7 +618,7 @@ func setupDefaultOrg(ctx context.Context,
 
 	*validations = append(
 		*validations,
-		AddOrgCommand(ctx, orgAgg, name),
+		AddOrgCommand(ctx, orgAgg, name, ""),
 		commands.prepareSetDefaultOrg(instanceAgg, ids.orgID),
 	)
 

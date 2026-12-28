@@ -86,6 +86,21 @@ func Test_addOrganizationRequestToCommand(t *testing.T) {
 			},
 		},
 		{
+			name: "primary domain",
+			args: args{
+				request: &org.AddOrganizationRequest{
+					Name:          "name",
+					PrimaryDomain: gu.Ptr("primary.example.com"),
+				},
+			},
+			want: &command.OrgSetup{
+				Name:          "name",
+				CustomDomain:  "",
+				Admins:        []*command.OrgSetupAdmin{},
+				PrimaryDomain: "primary.example.com",
+			},
+		},
+		{
 			name: "user ID",
 			args: args{
 				request: &org.AddOrganizationRequest{
