@@ -16,6 +16,7 @@ func (s *Server) CreateAuthorization(ctx context.Context, req *connect.Request[a
 		UserID:    req.Msg.UserId,
 		ProjectID: req.Msg.ProjectId,
 		RoleKeys:  req.Msg.RoleKeys,
+		State:     domain.UserGrantState(req.Msg.GetState()),
 		ObjectRoot: models.ObjectRoot{
 			ResourceOwner: req.Msg.GetOrganizationId(),
 		},

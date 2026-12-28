@@ -208,6 +208,16 @@ message CreateAuthorizationRequest {
       example: "[\"user\",\"admin\"]";
     }
   ];
+
+  // State is the initial state of the authorization.
+  // If not set or set to STATE_UNSPECIFIED, the authorization will be created as active.
+  // Set it to STATE_INACTIVE to create an authorization, which does not grant access until it is activated.
+  State state = 5 [
+    (validate.rules).enum.defined_only = true,
+    (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+      example: "\"STATE_INACTIVE\"";
+    }
+  ];
 }
 
 message CreateAuthorizationResponse {

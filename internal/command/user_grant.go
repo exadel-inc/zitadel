@@ -18,15 +18,19 @@ import (
 // AddUserGrant authorizes a user for a project with the given role keys.
 // The project must be owned by or granted to the resourceOwner.
 // If the resourceOwner is nil, the project must be owned by the project that belongs to usergrant.ProjectID.
-func (c *Commands) AddUserGrant(ctx context.Context, usergrant *domain.UserGrant, check UserGrantPermissionCheck) (_ *domain.UserGrant, err error) {
+func (c *Commands) AddUserGrant(ctx context.Context, userGrant *domain.UserGrant, check UserGrantPermissionCheck) (_ *domain.UserGrant, err error) {
 	ctx, span := tracing.NewSpan(ctx)
 	defer func() { span.EndWithError(err) }()
 
-	event, addedUserGrant, err := c.addUserGrant(ctx, usergrant, check)
+	event, addedUserGrant, err := c.addUserGrant(ctx, userGrant, check)
 	if err != nil {
 		return nil, err
 	}
-	pushedEvents, err := c.eventstore.Push(ctx, event)
+	events := []eventstore.Command{event}
+	if userGrant.State == domain.UserGrantStateInactive {
+		events = append(events, usergrant.NewUserGrantDeactivatedEvent(ctx, event.Aggregate()))
+	}
+	pushedEvents, err := c.eventstore.Push(ctx, events...)
 	if err != nil {
 		return nil, err
 	}
