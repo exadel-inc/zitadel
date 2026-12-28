@@ -45,6 +45,19 @@ func Test_customPasswordComplexityPolicy(t *testing.T) {
 			wantErr: false,
 		},
 		{
+			name: "policy of target org queried, not of ctx org",
+			args: args{
+				filter: func(_ context.Context, query *eventstore.SearchQueryBuilder) ([]eventstore.Event, error) {
+					if query.GetResourceOwner() != "id" {
+						return nil, zerrors.ThrowInternal(nil, "USER-Tg7Ql", "wrong resource owner queried")
+					}
+					return nil, nil
+				},
+			},
+			want:    nil,
+			wantErr: false,
+		},
+		{
 			name: "policy found",
 			args: args{
 				filter: func(_ context.Context, _ *eventstore.SearchQueryBuilder) ([]eventstore.Event, error) {
@@ -79,7 +92,7 @@ func Test_customPasswordComplexityPolicy(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := customPasswordComplexityPolicy(context.Background(), tt.args.filter)
+			got, err := customPasswordComplexityPolicy(authz.SetCtxData(context.Background(), authz.CtxData{OrgID: "caller"}), tt.args.filter, "id")
 			if (err != nil) != tt.wantErr {
 				t.Errorf("customPasswordComplexityPolicy() error = %v, wantErr %v", err, tt.wantErr)
 				return
@@ -287,7 +300,7 @@ func Test_passwordComplexityPolicy(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got, err := passwordComplexityPolicyWriteModel(authz.WithInstanceID(context.Background(), "INSTANCE"), tt.args.filter)
+			got, err := passwordComplexityPolicyWriteModel(authz.WithInstanceID(context.Background(), "INSTANCE"), tt.args.filter, "id")
 			if (err != nil) != tt.wantErr {
 				t.Errorf("defaultPasswordComplexityPolicy() error = %v, wantErr %v", err, tt.wantErr)
 				return

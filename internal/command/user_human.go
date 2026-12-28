@@ -240,7 +240,7 @@ func (c *Commands) AddHumanCommand(human *AddHuman, orgID string, hasher *crypto
 				createCmd.AddPhoneData(human.Phone.Number)
 			}
 
-			if err := addHumanCommandPassword(ctx, filter, createCmd, human, hasher); err != nil {
+			if err := addHumanCommandPassword(ctx, filter, createCmd, human, hasher, a.ResourceOwner); err != nil {
 				return nil, err
 			}
 
@@ -357,9 +357,9 @@ func (c *Commands) addHumanCommandCheckID(ctx context.Context, filter preparatio
 	return nil
 }
 
-func addHumanCommandPassword(ctx context.Context, filter preparation.FilterToQueryReducer, createCmd humanCreationCommand, human *AddHuman, hasher *crypto.Hasher) (err error) {
+func addHumanCommandPassword(ctx context.Context, filter preparation.FilterToQueryReducer, createCmd humanCreationCommand, human *AddHuman, hasher *crypto.Hasher, resourceOwner string) (err error) {
 	if human.Password != "" {
-		if err = humanValidatePassword(ctx, filter, human.Password); err != nil {
+		if err = humanValidatePassword(ctx, filter, human.Password, resourceOwner); err != nil {
 			return err
 		}
 
@@ -404,8 +404,8 @@ func (c *Commands) userValidateDomain(ctx context.Context, resourceOwner string,
 	return nil
 }
 
-func humanValidatePassword(ctx context.Context, filter preparation.FilterToQueryReducer, password string) error {
-	passwordComplexity, err := passwordComplexityPolicyWriteModel(ctx, filter)
+func humanValidatePassword(ctx context.Context, filter preparation.FilterToQueryReducer, password, resourceOwner string) error {
+	passwordComplexity, err := passwordComplexityPolicyWriteModel(ctx, filter, resourceOwner)
 	if err != nil {
 		return err
 	}
