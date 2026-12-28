@@ -23,8 +23,9 @@ import (
 )
 
 const (
-	Code = "Code"
-	OTP  = "OTP"
+	Code        = "Code"
+	OTP         = "OTP"
+	ProjectName = "ProjectName"
 )
 
 type NotificationWorker struct {
@@ -174,8 +175,15 @@ func (w *NotificationWorker) sendNotificationQueue(ctx context.Context, request 
 		notify = types.SendSMS(ctx, w.channels, translator, notifyUser, colors, request.EventType, request.Aggregate.InstanceID, jobID, generatorInfo)
 	}
 
+	instance, err := w.queries.Instance(ctx, false)
+	if err != nil {
+		return err
+	}
+
 	args := request.Args.ToMap()
 	args[Code] = code
+	// the instance represents the identity system / product the user is notified about
+	args[ProjectName] = instance.Name
 	// existing notifications use `OTP` as argument for the code
 	if request.IsOTP {
 		args[OTP] = code
