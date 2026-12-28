@@ -95,6 +95,17 @@ describe("fingerprint", () => {
       expect(callArgs.secure).toBe(true);
     });
 
+    it("should not set secure in production when ZITADEL_COOKIE_SECURE is false", async () => {
+      const mockSet = vi.fn();
+      vi.mocked(cookies).mockResolvedValue({ get: vi.fn().mockReturnValue(undefined), set: mockSet } as any);
+      vi.stubEnv("NODE_ENV", "production");
+      vi.stubEnv("ZITADEL_COOKIE_SECURE", "false");
+
+      await getOrSetFingerprintId();
+
+      expect(mockSet.mock.calls[0][0].secure).toBe(false);
+    });
+
     it("should use sameSite lax when iframe embedding is disabled", async () => {
       const mockSet = vi.fn();
       vi.mocked(cookies).mockResolvedValue({ get: vi.fn().mockReturnValue(undefined), set: mockSet } as any);

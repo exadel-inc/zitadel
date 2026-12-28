@@ -65,6 +65,7 @@ describe("cookies", () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   describe("setLanguageCookie", () => {
@@ -251,6 +252,28 @@ describe("cookies", () => {
           secure: true,
         }),
       );
+    });
+
+    it("should derive the secure flag from ZITADEL_COOKIE_SECURE, falling back to NODE_ENV", async () => {
+      mockCookies.get.mockReturnValue(undefined);
+      vi.stubEnv("NODE_ENV", "production");
+
+      await addSessionToCookie({ session: mockSession });
+      expect(mockCookies.set).toHaveBeenLastCalledWith(expect.objectContaining({ secure: true }));
+
+      // plain-HTTP deployment (ExternalSecure: false): browsers drop Secure cookies on http origins
+      vi.stubEnv("ZITADEL_COOKIE_SECURE", "false");
+      await addSessionToCookie({ session: mockSession });
+      expect(mockCookies.set).toHaveBeenLastCalledWith(expect.objectContaining({ sameSite: "lax", secure: false }));
+
+      // sameSite "none" is only accepted together with secure
+      await addSessionToCookie({ session: mockSession, iFrameEnabled: true });
+      expect(mockCookies.set).toHaveBeenLastCalledWith(expect.objectContaining({ sameSite: "none", secure: true }));
+
+      vi.stubEnv("NODE_ENV", "development");
+      vi.stubEnv("ZITADEL_COOKIE_SECURE", "true");
+      await addSessionToCookie({ session: mockSession });
+      expect(mockCookies.set).toHaveBeenLastCalledWith(expect.objectContaining({ secure: true }));
     });
 
     it("should set sameSite to 'lax' when iFrameEnabled is false or undefined", async () => {

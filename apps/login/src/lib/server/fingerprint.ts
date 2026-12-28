@@ -5,6 +5,7 @@ import { UserAgent, UserAgentSchema } from "@zitadel/proto/zitadel/session/v2/se
 import { cookies, headers } from "next/headers";
 import { userAgent } from "next/server";
 import { v4 as uuidv4 } from "uuid";
+import { secureCookiesEnabled } from "./cookies";
 import { createIdpFlowProof } from "./idp-flow-proof";
 import { createLogger } from "./logger";
 import { getServiceConfig } from "./service-url";
@@ -36,7 +37,7 @@ export async function setBrowserCookie(name: string, value: string, maxAge: numb
     // "none" is required for iframe embedding (with secure flag), "lax" allows cookies during top-level navigation
     sameSite: iFrameEnabled ? "none" : "lax",
     // "none" is only accepted by browsers together with "secure", otherwise the cookie is silently dropped
-    secure: process.env.NODE_ENV === "production" || iFrameEnabled,
+    secure: secureCookiesEnabled() || iFrameEnabled,
   });
 }
 
