@@ -431,6 +431,8 @@
       "couldNotResendEmail": "Could not resend email",
       "couldNotVerifyUser": "Could not verify user",
       "couldNotVerifyInvite": "Could not verify invite",
+      "inviteCodeInvalid": "The invitation code is invalid",
+      "inviteCodeExpired": "The invitation code has expired. Please request a new one.",
       "couldNotVerifyEmail": "Could not verify email",
       "couldNotVerify": "Could not verify",
       "couldNotLoadUser": "Could not load user",

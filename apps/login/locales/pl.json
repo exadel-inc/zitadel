@@ -431,6 +431,8 @@
       "couldNotResendEmail": "Nie udało się ponownie wysłać wiadomości e-mail",
       "couldNotVerifyUser": "Nie udało się zweryfikować użytkownika",
       "couldNotVerifyInvite": "Nie udało się zweryfikować zaproszenia",
+      "inviteCodeInvalid": "Kod zaproszenia jest nieprawidłowy",
+      "inviteCodeExpired": "Kod zaproszenia wygasł. Poproś o nowy.",
       "couldNotVerifyEmail": "Nie udało się zweryfikować adresu e-mail",
       "couldNotVerify": "Nie udało się zweryfikować",
       "couldNotLoadUser": "Nie udało się załadować użytkownika",

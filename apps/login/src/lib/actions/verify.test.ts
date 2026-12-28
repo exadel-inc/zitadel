@@ -1,5 +1,7 @@
 import { resendVerification, sendVerification, verifyTOTP } from "@/lib/actions/verify";
+import { ClassifiedConnectError } from "@/lib/server/grpc/interceptors/error-classification";
 import { trySendVerification } from "@/lib/server/verification-email";
+import { Code, ConnectError } from "@connectrpc/connect";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
 import { getSessionCookieByLoginName } from "@/lib/server/cookies";
@@ -10,6 +12,7 @@ import {
   getUserByID,
   listAuthenticationMethodTypes,
   verifyEmail,
+  verifyInviteCode,
   sendEmailCode as zitadelSendEmailCode,
 } from "@/lib/server/zitadel";
 import { cookies } from "next/headers";
@@ -229,6 +232,18 @@ describe("sendVerification", () => {
       loginName: "test@example.com",
       organization: undefined,
     });
+  });
+
+  test.each([
+    [Code.InvalidArgument, "errors.inviteCodeInvalid"],
+    [Code.FailedPrecondition, "errors.inviteCodeExpired"],
+    [Code.Internal, "errors.couldNotVerifyInvite"],
+  ])("should map invite verification error code %s to %s", async (code, message) => {
+    vi.mocked(verifyInviteCode).mockRejectedValue(new ClassifiedConnectError(new ConnectError("failed", code)));
+
+    const result = await sendVerification({ userId: "user-1", code: "123456", isInvite: true });
+
+    expect(result).toEqual({ error: message });
   });
 });
 

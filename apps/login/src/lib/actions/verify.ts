@@ -14,12 +14,14 @@ import {
 import { completeFlowOrGetUrl } from "@/lib/actions/flow";
 import { getSessionCookieByLoginName } from "@/lib/server/cookies";
 import { getSetupAuthorizationError } from "@/lib/server/enrollment-guard";
+import { isClassifiedError } from "@/lib/server/grpc/interceptors/error-classification";
 import { checkMFAFactors } from "@/lib/server/mfa-helper";
 import { getServiceConfig } from "@/lib/server/service-url";
 import { loadMostRecentSession } from "@/lib/server/session";
 import { createSessionAndUpdateCookie } from "@/lib/server/session-cookie";
 import { setUserVerificationCheckCookie } from "@/lib/server/verification-check";
 import { trySendVerification } from "@/lib/server/verification-email";
+import { Code } from "@connectrpc/connect";
 import { create } from "@zitadel/client";
 import { Session } from "@zitadel/proto/zitadel/session/v2/session_pb";
 import { ChecksSchema } from "@zitadel/proto/zitadel/session/v2/session_service_pb";
@@ -77,6 +79,12 @@ export async function sendVerification(command: VerifyUserByEmailCommand) {
   const verifyResponse = command.isInvite
     ? await verifyInviteCode({ serviceConfig, userId: command.userId, verificationCode: command.code }).catch((error) => {
         logger.warn("Could not verify invite:", { error });
+        if (isClassifiedError(error) && error.code === Code.FailedPrecondition) {
+          return { error: t("errors.inviteCodeExpired") };
+        }
+        if (isClassifiedError(error) && error.code === Code.InvalidArgument) {
+          return { error: t("errors.inviteCodeInvalid") };
+        }
         return { error: t("errors.couldNotVerifyInvite") };
       })
     : await verifyEmail({ serviceConfig, userId: command.userId, verificationCode: command.code }).catch((error) => {

@@ -431,6 +431,8 @@
       "couldNotResendEmail": "Kon e-mail niet opnieuw versturen",
       "couldNotVerifyUser": "Kon gebruiker niet verifiëren",
       "couldNotVerifyInvite": "Kon uitnodiging niet verifiëren",
+      "inviteCodeInvalid": "De uitnodigingscode is ongeldig",
+      "inviteCodeExpired": "De uitnodigingscode is verlopen. Vraag een nieuwe aan.",
       "couldNotVerifyEmail": "Kon e-mail niet verifiëren",
       "couldNotVerify": "Kon niet verifiëren",
       "couldNotLoadUser": "Kon gebruiker niet laden",

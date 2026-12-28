@@ -431,6 +431,8 @@
       "couldNotResendEmail": "تعذر إعادة إرسال البريد الإلكتروني",
       "couldNotVerifyUser": "تعذر التحقق من المستخدم",
       "couldNotVerifyInvite": "تعذر التحقق من الدعوة",
+      "inviteCodeInvalid": "رمز الدعوة غير صالح",
+      "inviteCodeExpired": "انتهت صلاحية رمز الدعوة. يرجى طلب رمز جديد.",
       "couldNotVerifyEmail": "تعذر التحقق من البريد الإلكتروني",
       "couldNotVerify": "تعذر التحقق",
       "couldNotLoadUser": "تعذر تحميل المستخدم",

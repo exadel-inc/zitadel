@@ -1647,6 +1647,61 @@ func TestCommands_VerifyInviteCodeSetPassword(t *testing.T) {
 			},
 		},
 		{
+			"expired code",
+			fields{
+				eventstore: expectEventstore(
+					expectFilter(
+						eventFromEventPusher(
+							user.NewHumanAddedEvent(context.Background(),
+								&user.NewAggregate("userID", "org1").Aggregate,
+								"username", "firstName",
+								"lastName",
+								"nickName",
+								"displayName",
+								language.Afrikaans,
+								domain.GenderUnspecified,
+								"email",
+								false,
+							),
+						),
+						eventFromEventPusherWithCreationDate(
+							user.NewHumanInviteCodeAddedEvent(context.Background(),
+								&user.NewAggregate("userID", "org1").Aggregate,
+								&crypto.CryptoValue{
+									CryptoType: crypto.TypeEncryption,
+									Algorithm:  "enc",
+									KeyID:      "id",
+									Crypted:    []byte("code"),
+								},
+								time.Hour,
+								"",
+								false,
+								"",
+								"authRequestID",
+							),
+							time.Now().Add(-2*time.Hour),
+						),
+					),
+					expectPush(
+						eventFromEventPusher(
+							user.NewHumanInviteCheckFailedEvent(context.Background(),
+								&user.NewAggregate("userID", "org1").Aggregate,
+							),
+						),
+					),
+				),
+				userEncryption: crypto.CreateMockEncryptionAlg(gomock.NewController(t)),
+			},
+			args{
+				ctx:    context.Background(),
+				userID: "userID",
+				code:   "code",
+			},
+			want{
+				err: zerrors.ThrowPreconditionFailed(nil, "COMMAND-Wgn5q", "Errors.User.Code.Expired"),
+			},
+		},
+		{
 			"code ok",
 			fields{
 				eventstore: expectEventstore(
