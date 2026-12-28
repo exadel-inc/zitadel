@@ -3,13 +3,17 @@ package oidc
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"github.com/zitadel/oidc/v3/pkg/oidc"
 	"github.com/zitadel/oidc/v3/pkg/op"
 	"golang.org/x/text/language"
 
 	"github.com/zitadel/zitadel/internal/api/authz"
+	http_util "github.com/zitadel/zitadel/internal/api/http"
+	"github.com/zitadel/zitadel/internal/i18n"
 )
 
 func TestServer_createDiscoveryConfig(t *testing.T) {
@@ -159,6 +163,46 @@ func TestServer_createDiscoveryConfig_registrationEndpoint(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			got := s.createDiscoveryConfig(tt.ctx, nil)
 			assert.Equal(t, tt.want, got.RegistrationEndpoint)
+		})
+	}
+}
+
+func TestServer_Discovery_cacheControl(t *testing.T) {
+	i18n.SupportLanguages(language.English)
+	tests := []struct {
+		name   string
+		maxAge time.Duration
+		want   string
+	}{
+		{
+			name:   "max age not set, no header",
+			maxAge: 0,
+			want:   "",
+		},
+		{
+			name:   "max age set",
+			maxAge: 5 * time.Minute,
+			want:   "max-age=300, must-revalidate",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			s := &Server{
+				LegacyServer: op.NewLegacyServer(
+					func() *op.Provider {
+						//nolint:staticcheck
+						provider, _ := op.NewForwardedOpenIDProvider("path", &op.Config{}, nil)
+						return provider
+					}(),
+					op.Endpoints{},
+				),
+				registrationEndpoint:        op.NewEndpoint("register"),
+				discoveryCacheControlMaxAge: tt.maxAge,
+			}
+			ctx := op.ContextWithIssuer(authz.NewMockContext("instance", "org", ""), "https://issuer.com")
+			resp, err := s.Discovery(ctx, &op.Request[struct{}]{})
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, resp.Header.Get(http_util.CacheControl))
 		})
 	}
 }

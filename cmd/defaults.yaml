@@ -721,6 +721,9 @@ OIDC:
   # HTTP Cache-Control max-age header value to set on the jwks endpoint.
   # Only used when the web keys feature is enabled.  0 sets a no-store value.
   JWKSCacheControlMaxAge: 5m # ZITADEL_OIDC_JWKSCACHECONTROLMAXAGE
+  # HTTP Cache-Control max-age header value to set on the OpenID Connect discovery endpoint
+  # (/.well-known/openid-configuration). 0 sets a no-store value.
+  DiscoveryCacheControlMaxAge: 5m # ZITADEL_OIDC_DISCOVERYCACHECONTROLMAXAGE
   CustomEndpoints:
     Auth:
       Path: /oauth/v2/authorize # ZITADEL_OIDC_CUSTOMENDPOINTS_AUTH_PATH
