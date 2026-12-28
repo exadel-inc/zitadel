@@ -1073,6 +1073,11 @@ func (p *relationalTablesProjection) reducePasskeyAdded(event eventstore.Event) 
 		return nil, zerrors.ThrowInvalidArgumentf(nil, "HANDL-nd7f3", "reduce.wrong.event.type for passkey %s", event.Type())
 	}
 	return handler.NewStatement(&e, func(ctx context.Context, ex handler.Executer, _ string) error {
+		// historical events and legacy v1 commands emit tokens without a relying party ID,
+		// which can never validate a WebAuthn assertion, so they are not projected
+		if e.RPID == "" {
+			return nil
+		}
 		tx, ok := ex.(*sql.Tx)
 		if !ok {
 			return zerrors.ThrowInvalidArgumentf(nil, "HANDL-iZGH3", "reduce.wrong.db.pool %T", ex)
