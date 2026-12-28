@@ -248,12 +248,24 @@ export async function registerUserAndLinkToIDP(
     return { error: t("errors.couldNotLinkIDP") };
   }
 
+  // Keep the verification an action set on the intent, but only for the email it was set for:
+  // the user may have edited the prefilled email in the form.
+  const intentEmail =
+    intent?.userAction?.case === "createUser" && intent.userAction.value.userType?.case === "human"
+      ? intent.userAction.value.userType.value.email
+      : intent?.addHumanUser?.email;
+  const emailVerified =
+    intentEmail?.verification?.case === "isVerified" &&
+    intentEmail.verification.value &&
+    intentEmail.email === command.email;
+
   const addUserResponse = await addHumanUser({
     serviceConfig,
     email: command.email,
     firstName: command.firstName,
     lastName: command.lastName,
     organization: command.organization,
+    emailVerified,
   });
 
   const idpLink = await addIDPLink({

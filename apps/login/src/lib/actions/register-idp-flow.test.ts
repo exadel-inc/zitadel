@@ -126,4 +126,42 @@ describe("registerUserAndLinkToIDP", () => {
     expect(addHumanUser).toHaveBeenCalled();
     expect(result).toEqual({ redirect: "https://app.example.com/success" });
   });
+
+  test.each([
+    ["verified for the submitted email", { email: "test@example.com", verified: true }, true],
+    ["verified for another email", { email: "other@example.com", verified: true }, false],
+    ["not verified", { email: "test@example.com", verified: false }, false],
+  ])("should keep the intent's email verification when it is %s", async (_name, intentEmail, expected) => {
+    const { addHumanUser, retrieveIDPIntent } = await import("@/lib/server/zitadel");
+    vi.mocked(retrieveIDPIntent).mockResolvedValueOnce({
+      idpInformation: { idpId: "idp123", userId: "idp-user-123", userName: "testuser" },
+      addHumanUser: {
+        email: { email: intentEmail.email, verification: { case: "isVerified", value: intentEmail.verified } },
+      },
+    } as any);
+
+    await registerUserAndLinkToIDP({ ...command, flowFingerprint: createIdpFlowProof("fp123") });
+
+    expect(addHumanUser).toHaveBeenCalledWith(expect.objectContaining({ emailVerified: expected }));
+  });
+
+  test("should keep the email verification set on the intent's createUser action", async () => {
+    const { addHumanUser, retrieveIDPIntent } = await import("@/lib/server/zitadel");
+    vi.mocked(retrieveIDPIntent).mockResolvedValueOnce({
+      idpInformation: { idpId: "idp123", userId: "idp-user-123", userName: "testuser" },
+      userAction: {
+        case: "createUser",
+        value: {
+          userType: {
+            case: "human",
+            value: { email: { email: "test@example.com", verification: { case: "isVerified", value: true } } },
+          },
+        },
+      },
+    } as any);
+
+    await registerUserAndLinkToIDP({ ...command, flowFingerprint: createIdpFlowProof("fp123") });
+
+    expect(addHumanUser).toHaveBeenCalledWith(expect.objectContaining({ emailVerified: true }));
+  });
 });
