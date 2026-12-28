@@ -179,6 +179,10 @@ func NewOrgMetadataKeySearchQuery(value string, comparison TextComparison) (Sear
 	return NewTextQuery(OrgMetadataKeyCol, value, comparison)
 }
 
+func NewOrgMetadataValueSearchQuery(value []byte, comparison BytesComparison) (SearchQuery, error) {
+	return NewBytesQuery(OrgMetadataValueCol, value, comparison)
+}
+
 func prepareOrgMetadataQuery() (sq.SelectBuilder, func(*sql.Row) (*OrgMetadata, error)) {
 	return sq.Select(
 			OrgMetadataCreationDateCol.identifier(),

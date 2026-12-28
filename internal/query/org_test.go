@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/DATA-DOG/go-sqlmock"
+	sq "github.com/Masterminds/squirrel"
 	"github.com/stretchr/testify/require"
 
 	"github.com/zitadel/zitadel/internal/database"
@@ -563,4 +564,31 @@ func TestOrg_orgsCheckPermission(t *testing.T) {
 			require.Equal(t, tt.want.orgs, tt.orgs.Orgs)
 		})
 	}
+}
+
+func TestNewOrgMetadataSearchQuery(t *testing.T) {
+	keyQuery, err := NewOrgMetadataKeySearchQuery("key", TextEquals)
+	require.NoError(t, err)
+	valueQuery, err := NewOrgMetadataValueSearchQuery([]byte("value"), BytesEquals)
+	require.NoError(t, err)
+
+	t.Run("no metadata queries", func(t *testing.T) {
+		_, err := NewOrgMetadataSearchQuery()
+		require.ErrorIs(t, err, ErrNothingSelected)
+	})
+	t.Run("key and value match the same entry", func(t *testing.T) {
+		qry, err := NewOrgMetadataSearchQuery(keyQuery, valueQuery)
+		require.NoError(t, err)
+
+		stmt, args, err := qry.toQuery(sq.Select(OrgColumnID.identifier()).From(orgsTable.identifier())).ToSql()
+		require.NoError(t, err)
+		require.Equal(t,
+			"SELECT projections.orgs1.id FROM projections.orgs1 WHERE projections.orgs1.id IN ( "+
+				"SELECT projections.org_metadata2.org_id FROM projections.org_metadata2"+
+				" WHERE projections.org_metadata2.instance_id = projections.orgs1.instance_id"+
+				" AND projections.org_metadata2.key = ? AND sha256(projections.org_metadata2.value) = sha256(?) )",
+			stmt,
+		)
+		require.Equal(t, []any{"key", []byte("value")}, args)
+	})
 }
