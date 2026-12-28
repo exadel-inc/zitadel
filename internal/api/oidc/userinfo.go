@@ -123,7 +123,7 @@ func (s *Server) userInfo(
 			Address:         rawUserInfo.Address,
 			Claims:          maps.Clone(rawUserInfo.Claims),
 		}
-		assertRoles(projectID, qu, roleAudience, requestedRoles, roleAssertion, userInfo)
+		assertRoles(projectID, qu, roleAudience, requestedRoles, projectRoleAssertion, roleAssertion, userInfo)
 		return userInfo, s.userinfoFlows(ctx, qu, userInfo, triggerType, clientID, actor)
 	}
 }
@@ -209,13 +209,13 @@ func userInfoToOIDC(user *query.OIDCUserInfo, userInfoAssertion bool, scope []st
 	return out
 }
 
-func assertRoles(projectID string, user *query.OIDCUserInfo, roleAudience, requestedRoles []string, assertion bool, info *oidc.UserInfo) {
+func assertRoles(projectID string, user *query.OIDCUserInfo, roleAudience, requestedRoles []string, projectRoleAssertion, assertion bool, info *oidc.UserInfo) {
 	if !assertion {
 		return
 	}
 	// prevent returning obtained grants if none where requested
 	if (projectID != "" && len(requestedRoles) > 0) || len(roleAudience) > 0 {
-		setUserInfoRoleClaims(info, newProjectRoles(projectID, user.UserGrants, requestedRoles))
+		setUserInfoRoleClaims(info, newProjectRoles(projectID, user.UserGrants, requestedRoles, projectRoleAssertion))
 	}
 }
 
