@@ -9,6 +9,8 @@ import (
 	"github.com/gorilla/mux"
 )
 
+// The request headers ZITADEL accepts are documented in apps/docs/content/self-hosting/manage/http-headers.mdx,
+// keep it in sync when adding or changing headers that influence request handling.
 const (
 	Authorization          = "authorization"
 	Accept                 = "accept"

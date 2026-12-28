@@ -471,3 +471,65 @@ func TestWithOrigin(t *testing.T) {
 		})
 	}
 }
+
+// TestWithOrigin_headerPrecedence pins the precedence documented in the HTTP headers reference
+// (apps/docs/content/self-hosting/manage/http-headers.mdx) for the default configuration.
+func TestWithOrigin_headerPrecedence(t *testing.T) {
+	tests := []struct {
+		name   string
+		header http.Header
+		want   *http_util.DomainCtx
+	}{
+		{
+			name: "x-zitadel-instance-host wins over all forwarded headers",
+			header: http.Header{
+				"X-Zitadel-Instance-Host": {"instance.host"},
+				"Forwarded":               {"host=forwarded.host;proto=https"},
+				"X-Zitadel-Forwarded":     {"host=zitadel-forwarded.host"},
+				"X-Forwarded-Host":        {"x-forwarded.host"},
+			},
+			want: http_util.NewDomainCtx("instance.host", "", "https"),
+		},
+		{
+			name: "forwarded wins over x-zitadel-forwarded and x-forwarded-host",
+			header: http.Header{
+				"Forwarded":           {"host=forwarded.host"},
+				"X-Zitadel-Forwarded": {"host=zitadel-forwarded.host"},
+				"X-Forwarded-Host":    {"x-forwarded.host"},
+			},
+			want: http_util.NewDomainCtx("forwarded.host", "", "http"),
+		},
+		{
+			name: "x-zitadel-forwarded wins over x-forwarded-host",
+			header: http.Header{
+				"X-Zitadel-Forwarded": {"host=zitadel-forwarded.host"},
+				"X-Forwarded-Host":    {"x-forwarded.host"},
+				"X-Forwarded-Proto":   {"https"},
+			},
+			want: http_util.NewDomainCtx("zitadel-forwarded.host", "", "https"),
+		},
+		{
+			name: "public host sets the requested host and its protocol wins",
+			header: http.Header{
+				"X-Zitadel-Public-Host": {"public.host"},
+				"X-Forwarded-Host":      {"x-forwarded.host"},
+				"X-Forwarded-Proto":     {"https"},
+			},
+			want: http_util.NewDomainCtx("x-forwarded.host", "public.host", "https"),
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var got *http_util.DomainCtx
+			handler := WithOrigin(false, "host", ":authority", []string{"x-zitadel-instance-host"}, []string{"x-zitadel-public-host"})(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				got = http_util.DomainContext(r.Context())
+			}))
+			req := httptest.NewRequest(http.MethodGet, "http://host.header/", nil)
+			req.Header = tt.header
+
+			handler.ServeHTTP(httptest.NewRecorder(), req)
+
+			assert.Equal(t, tt.want, got)
+		})
+	}
+}

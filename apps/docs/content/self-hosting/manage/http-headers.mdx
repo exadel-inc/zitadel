@@ -1,0 +1,120 @@
+---
+title: HTTP Headers Reference
+description: "Reference of the HTTP request headers ZITADEL accepts to determine the instance, the public host and the protocol, and how they influence issuer, links and instance matching."
+sidebar_label: HTTP Headers
+---
+
+ZITADEL reads a small set of request headers to decide **which instance** handles a request and **under which origin** (protocol and host) the request was made.
+The origin is used everywhere ZITADEL builds absolute URLs: the OIDC/OAuth issuer, discovery and JWKS URLs, redirects to the login UI, links in emails (for example password reset or email verification) and SAML metadata.
+
+This page lists those headers, their precedence and how they affect ZITADEL's behavior.
+For how to configure your proxy, see [External ZITADEL Access](/self-hosting/manage/custom-domain#running-zitadel-behind-a-reverse-proxy) and the [reverse proxy configuration examples](/self-hosting/manage/reverseproxy/reverse_proxy).
+
+## Instance host, public host and protocol
+
+For every request, ZITADEL determines three values:
+
+| Value             | Used for                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Instance host** | Finding the instance. The hostname must match one of the instance's [custom domains](/self-hosting/manage/custom-domain).      |
+| **Public host**   | Optional. The host the client actually sees, for example a separate login UI domain. Must be one of the instance's trusted domains. |
+| **Protocol**      | `http` or `https`. Always `https` if `ExternalSecure` is `true`.                                                               |
+
+The **requested origin** is `<protocol>://<public host>`, or `<protocol>://<instance host>` if no public host was sent.
+It is the value used as the token `iss` (issuer) claim and as the base of all generated links.
+
+## Instance host headers
+
+The first header in the following list that contains a valid host is used as the instance host.
+If none of them does, the request's own `Host` header (`:authority` for HTTP/2 and gRPC) is used.
+
+| Order | Header                                                          | Format                                                                                                    |
+| ----- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| 1     | `x-zitadel-instance-host` (configurable via `InstanceHostHeaders`) | Plain host, for example `auth.example.com` or `auth.example.com:8443`                                     |
+| 2     | Headers configured in `HTTP1HostHeader` / `HTTP2HostHeader` (deprecated) | Plain host. The defaults `host` and `:authority` are the request host itself.                     |
+| 3     | `forwarded`                                                     | [RFC 7239](https://datatracker.ietf.org/doc/html/rfc7239), for example `host=auth.example.com;proto=https` |
+| 4     | `x-zitadel-forwarded`                                           | Same format as `forwarded`. Useful if an intermediate proxy overwrites or strips `forwarded`.             |
+| 5     | `x-forwarded-host`                                              | Plain host                                                                                                |
+| 6     | `x-forwarded-proto`                                             | `http` or `https`. Only sets the protocol, never the host.                                                |
+
+Notes:
+
+- `x-forwarded-for` never contributes a host. It is only used to determine the client IP address (first entry), for example for logs and actions.
+- For `forwarded` and `x-zitadel-forwarded`, every proxy hop appends an element. ZITADEL uses the **first** (client-facing) `host` and `proto` values.
+- A plain host header with multiple values uses the first value for the instance host.
+- An invalid instance host header (for example one containing user info like `user@host`) is ignored and the next header is checked.
+
+## Public host headers
+
+The first header in `PublicHostHeaders` (default: `x-zitadel-public-host`) that contains a valid host is used as the public host.
+
+- If the public host differs from the instance host, it must be registered as a [trusted domain](/apis/resources/admin/admin-service-add-instance-trusted-domain) of the instance. Otherwise the request fails with "instance not found".
+- Unlike instance host headers, an invalid or ambiguous public host (for example multiple values, or a value with user info) is **rejected** with `400 Bad Request`, because the public host is used to build links.
+- `forwarded` style headers can be configured as public host headers as well; their `host` and `proto` directives are read the same way as described above.
+
+## Protocol
+
+The protocol is determined in the following order:
+
+1. `https` if `ExternalSecure` is `true`.
+2. The protocol from the public host headers (only `forwarded` style headers carry one).
+3. The first protocol found in the instance host headers (`proto` of `forwarded` / `x-zitadel-forwarded`, or `x-forwarded-proto`), in the order of the table above.
+4. `http`.
+
+## Configuration
+
+The header names are configured in the [runtime configuration](/self-hosting/manage/configure):
+
+```yaml
+# Ordered header name list, which will be used to match the instance
+InstanceHostHeaders: # ZITADEL_INSTANCEHOSTHEADERS
+  - "x-zitadel-instance-host"
+# Ordered header name list, which will be used as the public host
+PublicHostHeaders: # ZITADEL_PUBLICHOSTHEADERS
+  - "x-zitadel-public-host"
+```
+
+`forwarded`, `x-zitadel-forwarded`, `x-forwarded-host` and `x-forwarded-proto` are always evaluated after the configured `InstanceHostHeaders`.
+
+<Callout type="warn">
+ZITADEL trusts these headers as sent. Make sure that your reverse proxy overwrites or removes them for requests coming from the public internet, so that clients cannot choose the instance or the origin used for links.
+</Callout>
+
+## Other request headers
+
+| Header                                   | Purpose                                                                                                                  |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `authorization`                          | `Bearer <token>` for API calls, or `Basic` credentials on OAuth endpoints.                                               |
+| `x-zitadel-orgid`                        | Organization context of a management API call. An organization ID in the URL path takes precedence.                    |
+| `accept-language`                        | Preferred language for translated texts and error messages.                                                              |
+| `x-forwarded-for`                        | Client IP address (first entry), used for logs, access records and actions.                                              |
+| `user-agent`, `x-user-agent`             | Client user agent, for example stored with sessions. `x-user-agent` is used by gRPC-web clients.                         |
+| `origin`                                 | Checked by CORS and for allowed origins of applications.                                                                 |
+| `x-grpc-web`, `connect-protocol-version` | Select the gRPC-web and Connect protocols.                                                                              |
+
+## Example: calling ZITADEL over an internal network
+
+A common setup is:
+
+1. An **application** obtains a token from ZITADEL through a reverse proxy at `https://auth.example.com`. The token's issuer is `https://auth.example.com`.
+2. An **API** in the private network validates the token by calling ZITADEL directly at `http://zitadel.internal:8080`, for example the [introspection endpoint](/apis/openidoauth/endpoints#introspection-endpoint).
+
+Without additional headers, ZITADEL sees the instance host `zitadel.internal:8080` and the issuer `http://zitadel.internal:8080`.
+The instance is not found, or the issuer does not match the token's issuer.
+
+Let the API send the public origin with its internal requests, for example:
+
+```
+Forwarded: host=auth.example.com;proto=https
+```
+
+or
+
+```
+x-zitadel-instance-host: auth.example.com
+x-forwarded-proto: https
+```
+
+ZITADEL then matches the instance by `auth.example.com` and uses `https://auth.example.com` as issuer, the same as for the public request.
+
+The [login UI](/guides/integrate/login-ui/login-app) uses the same mechanism: it sends `x-zitadel-instance-host` with the instance's domain and `x-zitadel-public-host` with its own domain, so that ZITADEL builds links and issuers for the login domain.
