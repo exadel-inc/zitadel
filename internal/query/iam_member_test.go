@@ -1,6 +1,7 @@
 package query
 
 import (
+	"context"
 	"database/sql"
 	"database/sql/driver"
 	"errors"
@@ -8,7 +9,13 @@ import (
 	"regexp"
 	"testing"
 
+	"github.com/DATA-DOG/go-sqlmock"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/zitadel/zitadel/internal/api/authz"
 	"github.com/zitadel/zitadel/internal/database"
+	db_mock "github.com/zitadel/zitadel/internal/database/mock"
 	"github.com/zitadel/zitadel/internal/domain"
 )
 
@@ -295,6 +302,70 @@ func Test_IAMMemberPrepares(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			assertPrepare(t, tt.prepare, tt.object, tt.want.sqlExpectations, tt.want.err)
+		})
+	}
+}
+
+func TestQueries_IAMMembers_SystemAPIUsers(t *testing.T) {
+	systemAPIUsers := map[string]*authz.SystemAPIUser{
+		"default-system-user": {},
+		"instance-user": {Memberships: authz.Memberships{
+			{MemberType: authz.MemberTypeIAM, AggregateID: "instance-id", Roles: []string{"IAM_OWNER"}},
+			{MemberType: authz.MemberTypeOrganization, AggregateID: "org-id", Roles: []string{"ORG_OWNER"}},
+		}},
+		"other-instance-user": {Memberships: authz.Memberships{
+			{MemberType: authz.MemberTypeIAM, AggregateID: "other-instance-id", Roles: []string{"IAM_OWNER"}},
+		}},
+	}
+	defaultSystemMember := &Member{UserID: "default-system-user", PreferredLoginName: "default-system-user", DisplayName: "default-system-user", Roles: database.TextArray[string]{"SYSTEM_OWNER"}}
+	instanceMember := &Member{UserID: "instance-user", PreferredLoginName: "instance-user", DisplayName: "instance-user", Roles: database.TextArray[string]{"IAM_OWNER"}}
+	userIDQuery, err := NewMemberUserIDSearchQuery("instance-user")
+	require.NoError(t, err)
+	emailQuery, err := NewMemberEmailSearchQuery(TextEquals, "instance-user")
+	require.NoError(t, err)
+
+	tests := []struct {
+		name  string
+		query *IAMMembersQuery
+		want  []*Member
+	}{
+		{
+			name:  "system and instance memberships",
+			query: &IAMMembersQuery{},
+			want:  []*Member{defaultSystemMember, instanceMember},
+		},
+		{
+			name:  "user id query",
+			query: &IAMMembersQuery{MembersQuery: MembersQuery{Queries: []SearchQuery{userIDQuery}}},
+			want:  []*Member{instanceMember},
+		},
+		{
+			name:  "other query",
+			query: &IAMMembersQuery{MembersQuery: MembersQuery{Queries: []SearchQuery{emailQuery}}},
+			want:  []*Member{},
+		},
+		{
+			name:  "offset",
+			query: &IAMMembersQuery{MembersQuery: MembersQuery{SearchRequest: SearchRequest{Offset: 1}}},
+			want:  []*Member{},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			client, mock, err := sqlmock.New(sqlmock.ValueConverterOption(new(db_mock.TypeConverter)))
+			require.NoError(t, err)
+			mock.ExpectQuery("current_states").WillReturnRows(sqlmock.NewRows([]string{"event_date", "position", "last_updated"}))
+			mock.ExpectQuery("instance_members4").WillReturnRows(sqlmock.NewRows(instanceMembersColumns))
+			q := &Queries{
+				client:         &database.DB{DB: client},
+				systemAPIUsers: systemAPIUsers,
+			}
+
+			got, err := q.IAMMembers(authz.WithInstanceID(context.Background(), "instance-id"), tt.query)
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, got.Members)
+			assert.Equal(t, uint64(len(tt.want)), got.Count)
+			require.NoError(t, mock.ExpectationsWereMet())
 		})
 	}
 }

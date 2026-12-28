@@ -28,14 +28,10 @@ type SystemTokenVerifierFromConfig struct {
 func StartSystemTokenVerifierFromConfig(issuer string, keys map[string]*SystemAPIUser) (*SystemTokenVerifierFromConfig, error) {
 	systemUsers := make(map[string]Memberships, len(keys))
 	for userID, key := range keys {
-		if len(key.Memberships) == 0 {
-			systemUsers[userID] = Memberships{{MemberType: MemberTypeSystem, Roles: []string{"SYSTEM_OWNER"}}}
-			continue
-		}
-		for _, membership := range key.Memberships {
+		for _, membership := range key.GetMemberships() {
 			switch membership.MemberType {
 			case MemberTypeSystem, MemberTypeIAM, MemberTypeOrganization:
-				systemUsers[userID] = key.Memberships
+				systemUsers[userID] = key.GetMemberships()
 			case MemberTypeUnspecified, MemberTypeProject, MemberTypeProjectGrant:
 				return nil, errors.New("for system users, only the membership types System, IAM and Organization are supported")
 			default:
@@ -87,6 +83,15 @@ type SystemAPIUser struct {
 	Path        string // if a path is specified, the key/cert will be read from that path
 	KeyData     []byte // else you can also specify the data directly in the KeyData
 	Memberships Memberships
+}
+
+// GetMemberships returns the configured memberships
+// or the default SYSTEM_OWNER membership if none are configured.
+func (s *SystemAPIUser) GetMemberships() Memberships {
+	if len(s.Memberships) == 0 {
+		return Memberships{{MemberType: MemberTypeSystem, Roles: []string{"SYSTEM_OWNER"}}}
+	}
+	return s.Memberships
 }
 
 type SystemAPIPublicKey struct {
