@@ -431,6 +431,7 @@ describe("sendPassword", () => {
         {
           userId: "user123",
           preferredLoginName: "jackson@example.com",
+          loginNames: ["jackson@example.com"],
           type: { case: "human", value: {} },
           state: 1,
         },
@@ -462,6 +463,7 @@ describe("sendPassword", () => {
         {
           userId: "user123",
           preferredLoginName: "jackson",
+          loginNames: ["jackson"],
           type: { case: "human", value: { phone: { phone: "+41791234567" } } },
           state: 1,
         },
@@ -492,6 +494,7 @@ describe("sendPassword", () => {
         {
           userId: "user123",
           preferredLoginName: "jackson@example.com",
+          loginNames: ["jackson@example.com"],
           type: { case: "human", value: {} },
           state: 1,
         },
@@ -593,6 +596,7 @@ describe("sendPassword", () => {
           },
           state: 1, // Active
           preferredLoginName: "user@example.com",
+          loginNames: ["user@example.com"],
         },
       ],
     });
@@ -674,6 +678,7 @@ describe("resetPassword", () => {
     const knownUser = {
       userId: "user123",
       preferredLoginName: "user@example.com",
+      loginNames: ["user@example.com"],
       details: { resourceOwner: "org123" },
       type: { case: "human", value: {} },
     };
@@ -714,6 +719,7 @@ describe("resetPassword", () => {
     const userInOrgD = {
       userId: "user123",
       preferredLoginName: "DEC1234",
+      loginNames: ["DEC1234"],
       details: { resourceOwner: "orgD" },
       type: { case: "human", value: {} },
     };
@@ -763,6 +769,7 @@ describe("resetPassword", () => {
         {
           userId: "user123",
           preferredLoginName: "user@example.com",
+          loginNames: ["user@example.com"],
           details: { resourceOwner: "org123" },
           type: { case: "human", value: {} },
         },
@@ -783,7 +790,14 @@ describe("resetPassword", () => {
   test("should return an error when sending the link fails and ignoreUnknownUsernames is false", async () => {
     mockGetLoginSettings.mockResolvedValue({ ignoreUnknownUsernames: false });
     mockSearchUsers.mockResolvedValue({
-      result: [{ userId: "user123", preferredLoginName: "user@example.com", type: { case: "human", value: {} } }],
+      result: [
+        {
+          userId: "user123",
+          preferredLoginName: "user@example.com",
+          loginNames: ["user@example.com"],
+          type: { case: "human", value: {} },
+        },
+      ],
     });
     mockPasswordReset.mockRejectedValue(new Error("user has no email"));
 
@@ -806,7 +820,14 @@ describe("resetPassword", () => {
   // See the equivalent sendPassword tests above; the same post-discovery check guards the reset link.
   test("should send the reset link for a differently cased login name when login with email and phone are disabled", async () => {
     mockSearchUsers.mockResolvedValue({
-      result: [{ userId: "user123", preferredLoginName: "jackson@example.com", type: { case: "human", value: {} } }],
+      result: [
+        {
+          userId: "user123",
+          preferredLoginName: "jackson@example.com",
+          loginNames: ["jackson@example.com"],
+          type: { case: "human", value: {} },
+        },
+      ],
     });
     mockGetLoginSettings.mockResolvedValue({
       disableLoginWithEmail: true,
@@ -828,6 +849,7 @@ describe("resetPassword", () => {
         {
           userId: "user123",
           preferredLoginName: "jackson",
+          loginNames: ["jackson"],
           type: { case: "human", value: { email: { email: "jackson@example.com" } } },
         },
       ],
@@ -845,7 +867,14 @@ describe("resetPassword", () => {
 
   test("should still reject a login name that does not match the discovered user", async () => {
     mockSearchUsers.mockResolvedValue({
-      result: [{ userId: "user123", preferredLoginName: "jackson@example.com", type: { case: "human", value: {} } }],
+      result: [
+        {
+          userId: "user123",
+          preferredLoginName: "jackson@example.com",
+          loginNames: ["jackson@example.com"],
+          type: { case: "human", value: {} },
+        },
+      ],
     });
     mockGetLoginSettings.mockResolvedValue({
       disableLoginWithEmail: true,

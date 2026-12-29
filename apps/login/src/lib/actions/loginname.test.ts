@@ -195,6 +195,7 @@ describe("sendLoginname", () => {
     const mockUser = {
       userId: "user123",
       preferredLoginName: "user@example.com",
+      loginNames: ["user@example.com"],
       details: { resourceOwner: "org123" },
       type: { case: "human", value: { email: { email: "user@example.com" } } },
       state: UserState.ACTIVE,
@@ -1152,6 +1153,7 @@ describe("sendLoginname", () => {
       const mockUser = {
         userId: "user123",
         preferredLoginName: "user",
+        loginNames: ["user"],
         details: { resourceOwner: "org123" },
         type: { case: "human", value: { email: { email: "user@example.com" }, phone: { phone: "123456" } } },
         state: UserState.ACTIVE,
@@ -1179,6 +1181,7 @@ describe("sendLoginname", () => {
       const mockUser = {
         userId: "user123",
         preferredLoginName: "user@orgdomain.com", // org-domain scoped login name
+        loginNames: ["user@orgdomain.com"],
         details: { resourceOwner: "org123" },
         type: {
           case: "human",
@@ -1223,6 +1226,7 @@ describe("sendLoginname", () => {
       const mockUser = {
         userId: "user123",
         preferredLoginName: "jackson@example.com",
+        loginNames: ["jackson@example.com"],
         details: { resourceOwner: "org123" },
         type: { case: "human", value: { email: { email: "jackson@example.com" } } },
         state: UserState.ACTIVE,
@@ -1256,6 +1260,7 @@ describe("sendLoginname", () => {
       const mockUser = {
         userId: "user123",
         preferredLoginName: "jackson@orgdomain.com",
+        loginNames: ["jackson@orgdomain.com"],
         details: { resourceOwner: "org123" },
         type: {
           case: "human",
@@ -1290,6 +1295,7 @@ describe("sendLoginname", () => {
       const mockUser = {
         userId: "user123",
         preferredLoginName: "user@orgdomain.com",
+        loginNames: ["user@orgdomain.com"],
         details: { resourceOwner: "org123" },
         type: {
           case: "human",
@@ -1338,6 +1344,7 @@ describe("sendLoginname", () => {
             userId: "user1",
             state: UserState.ACTIVE,
             preferredLoginName: "user1",
+            loginNames: ["user1"],
             type: { case: "human", value: { email: { isVerified: true } } },
           },
         ],
@@ -1368,6 +1375,7 @@ describe("sendLoginname", () => {
             userId: "user1",
             state: UserState.ACTIVE,
             preferredLoginName: "user1",
+            loginNames: ["user1"],
             type: { case: "human", value: { email: { isVerified: true } } },
           },
         ],
@@ -1390,6 +1398,7 @@ describe("sendLoginname", () => {
       const mockUser = {
         userId: "user123",
         preferredLoginName: "user@example.com",
+        loginNames: ["user@example.com"],
         details: { resourceOwner: "org123" },
         type: { case: "human", value: { email: { email: "user@example.com" } } },
         state: UserState.ACTIVE,
@@ -1431,6 +1440,7 @@ describe("sendLoginname", () => {
       const mockUser = {
         userId: "user123",
         preferredLoginName: "user@example.com",
+        loginNames: ["user@example.com"],
         details: { resourceOwner: "org123" },
         type: { case: "human", value: { email: { email: "user@example.com" } } },
         state: UserState.ACTIVE,
@@ -1472,6 +1482,7 @@ describe("sendLoginname", () => {
       const mockUser = {
         userId: "user123",
         preferredLoginName: "user@example.com",
+        loginNames: ["user@example.com"],
         details: { resourceOwner: "org123" },
         type: { case: "human", value: { email: { email: "user@example.com" } } },
         state: UserState.INITIAL,
@@ -1503,6 +1514,7 @@ describe("sendLoginname", () => {
       const mockUser = {
         userId: "user123",
         preferredLoginName: "user@example.com",
+        loginNames: ["user@example.com"],
         details: { resourceOwner: "org123" },
         type: { case: "human", value: { email: { email: "user@example.com" } } },
         state: UserState.ACTIVE,
@@ -1541,6 +1553,7 @@ describe("sendLoginname", () => {
       const mockUser = {
         userId: "user123",
         preferredLoginName: "user@example.com",
+        loginNames: ["user@example.com"],
         details: { resourceOwner: "org123" },
         type: { case: "human", value: { email: { email: "user@example.com" } } },
         state: UserState.ACTIVE,
@@ -1583,6 +1596,7 @@ describe("sendLoginname", () => {
       const mockUser = {
         userId: "user123",
         preferredLoginName: "user@example.com",
+        loginNames: ["user@example.com"],
         details: { resourceOwner: "org123" },
         type: { case: "human", value: { email: { email: "user@example.com" } } },
         state: UserState.ACTIVE,
@@ -1626,6 +1640,7 @@ describe("sendLoginname", () => {
       const mockUser = {
         userId: "user123",
         preferredLoginName: "user@example.com",
+        loginNames: ["user@example.com"],
         details: { resourceOwner: "org123" },
         type: { case: "human", value: { email: { email: "user@example.com" } } },
         state: UserState.ACTIVE,
@@ -1668,6 +1683,7 @@ describe("sendLoginname", () => {
       const knownUser = {
         userId: "user123",
         preferredLoginName: "user@example.com",
+        loginNames: ["user@example.com"],
         details: { resourceOwner: "org123" },
         type: { case: "human", value: { email: { email: "user@example.com", isVerified: true } } },
         state: UserState.ACTIVE,
@@ -1739,6 +1755,7 @@ describe("sendLoginname", () => {
       const mockUser = {
         userId: "user123",
         preferredLoginName: "user@example.com",
+        loginNames: ["user@example.com"],
         details: { resourceOwner: "user-org" },
         type: { case: "human", value: { email: { email: "user@example.com" } } },
         state: UserState.ACTIVE,
@@ -1787,6 +1804,7 @@ describe("sendLoginname", () => {
       const mockUser = {
         userId: "user123",
         preferredLoginName: "user@example.com",
+        loginNames: ["user@example.com"],
         details: { resourceOwner: "user-org" },
         type: { case: "human", value: { email: { email: "user@example.com" } } },
         state: UserState.ACTIVE,
