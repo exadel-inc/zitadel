@@ -194,3 +194,33 @@ func TestServer_ClientCredentialsExchange(t *testing.T) {
 		})
 	}
 }
+
+func TestServer_ClientCredentials_RevokeToken(t *testing.T) {
+	machine, _, clientID, clientSecret, err := Instance.CreateOIDCCredentialsClient(CTX)
+	require.NoError(t, err)
+	_, _, otherClientID, otherClientSecret, err := Instance.CreateOIDCCredentialsClient(CTX)
+	require.NoError(t, err)
+
+	provider, err := rp.NewRelyingPartyOIDC(CTX, Instance.OIDCIssuer(), clientID, clientSecret, redirectURI, []string{oidc.ScopeOpenID})
+	require.NoError(t, err)
+	tokens, err := rp.ClientCredentials(CTX, provider, nil)
+	require.NoError(t, err)
+
+	// other service account must not be able to revoke the token
+	otherProvider, err := rp.NewRelyingPartyOIDC(CTX, Instance.OIDCIssuer(), otherClientID, otherClientSecret, redirectURI, []string{oidc.ScopeOpenID})
+	require.NoError(t, err)
+	require.Error(t, rp.RevokeToken(CTX, otherProvider, tokens.AccessToken, "access_token"))
+
+	// invalid secret must not be able to revoke the token
+	invalidProvider, err := rp.NewRelyingPartyOIDC(CTX, Instance.OIDCIssuer(), clientID, "invalid", redirectURI, []string{oidc.ScopeOpenID})
+	require.NoError(t, err)
+	require.Error(t, rp.RevokeToken(CTX, invalidProvider, tokens.AccessToken, "access_token"))
+
+	_, err = rp.Userinfo[*oidc.UserInfo](CTX, tokens.AccessToken, oidc.BearerToken, machine.GetUserId(), provider)
+	require.NoError(t, err)
+
+	require.NoError(t, rp.RevokeToken(CTX, provider, tokens.AccessToken, "access_token"))
+
+	_, err = rp.Userinfo[*oidc.UserInfo](CTX, tokens.AccessToken, oidc.BearerToken, machine.GetUserId(), provider)
+	require.Error(t, err)
+}

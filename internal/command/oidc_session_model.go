@@ -171,6 +171,10 @@ func (wm *OIDCSessionWriteModel) CheckAccessToken(accessTokenID string) error {
 }
 
 func (wm *OIDCSessionWriteModel) CheckClient(clientID string) error {
+	// sessions of service accounts (JWT Profile / Client Credentials) do not have the client in their audience
+	if wm.ClientID == clientID {
+		return nil
+	}
 	for _, aud := range wm.Audience {
 		if aud == clientID {
 			return nil

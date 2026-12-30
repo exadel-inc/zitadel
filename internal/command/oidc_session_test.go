@@ -2613,6 +2613,37 @@ func TestCommands_RevokeOIDCSessionToken(t *testing.T) {
 				err: nil,
 			},
 		},
+		{
+			"access_token revoked, service account (client not in audience)",
+			fields{
+				eventstore: expectEventstore(
+					expectFilter(
+						eventFromEventPusher(
+							oidcsession.NewAddedEvent(context.Background(), &oidcsession.NewAggregate("V2_oidcSessionID", "org1").Aggregate,
+								"userID", "org1", "", "username", nil, []string{"openid"},
+								[]domain.UserAuthMethodType{domain.UserAuthMethodTypePrivateKey}, testNow, "", nil, nil,
+							),
+						),
+						eventFromEventPusherWithCreationDateNow(
+							oidcsession.NewAccessTokenAddedEvent(context.Background(), &oidcsession.NewAggregate("V2_oidcSessionID", "org1").Aggregate,
+								"at_accessTokenID", []string{"openid"}, time.Hour, domain.TokenReasonJWTProfile, nil),
+						),
+					),
+					expectPush(
+						oidcsession.NewAccessTokenRevokedEvent(context.Background(), &oidcsession.NewAggregate("V2_oidcSessionID", "org1").Aggregate),
+					),
+				),
+				keyAlgorithm: crypto.CreateMockEncryptionAlg(gomock.NewController(t)),
+			},
+			args{
+				ctx:      authz.WithInstanceID(context.Background(), "instanceID"),
+				token:    "V2_oidcSessionID-at_accessTokenID",
+				clientID: "username",
+			},
+			res{
+				err: nil,
+			},
+		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

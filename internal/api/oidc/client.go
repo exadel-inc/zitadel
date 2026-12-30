@@ -199,6 +199,10 @@ func (s *Server) VerifyClient(ctx context.Context, r *op.Request[op.ClientCreden
 		return nil, err
 	}
 	client, err := s.query.ActiveOIDCClientByID(ctx, clientID, assertion)
+	if zerrors.IsNotFound(err) && r.URL != nil && r.URL.Path == s.Endpoints().Revocation.Relative() {
+		// service accounts are allowed to revoke their own tokens (issued by JWT Profile or Client Credentials grant)
+		return s.serviceAccountAuth(ctx, r.Data)
+	}
 	if zerrors.IsNotFound(err) {
 		return nil, oidc.ErrInvalidClient().WithParent(err).WithReturnParentToClient(authz.GetFeatures(ctx).DebugOIDCParentError).WithDescription("no active client not found")
 	}

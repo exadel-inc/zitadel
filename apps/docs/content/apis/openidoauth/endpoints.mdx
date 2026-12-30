@@ -557,6 +557,10 @@ If the token is invalid or expired, an HTTP 401 will be returned.
 
 This endpoint enables clients to revoke an `access_token` or `refresh_token` they have been granted.
 
+Service accounts can also revoke their own tokens issued by the JWT Profile or Client Credentials grant.
+They authenticate with their client credentials (`client_secret_basic` or `client_secret_post`, using their username as `client_id`)
+or with a `client_assertion` (`private_key_jwt`) signed with their key, where `iss` and `sub` are the user ID of the service account.
+
 <Callout>
 If you revoke an `access_token` only the specific token will be revoked. When revoking a `refresh_token`,
 the corresponding `access_token` will be revoked as well.
