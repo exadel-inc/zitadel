@@ -34,6 +34,7 @@ message SearchQuery {
         PhoneQuery phone_query = 16;
         zitadel.metadata.v2.MetadataKeyFilter metadata_key_filter = 17;
         zitadel.metadata.v2.MetadataValueFilter metadata_value_filter = 18;
+        IDPLinkQuery idp_link_query = 19;
     }
 }
 
@@ -260,6 +261,17 @@ message InUserEmailsQuery {
 }
 
 // Query for users under a specific organization as resource owner.
+// Query for users having or not having at least one linked identity provider.
+message IDPLinkQuery {
+    // If true, only users with at least one IDP link are returned.
+    // If false, only users without any IDP link are returned.
+    bool has_idp_link = 1 [
+        (grpc.gateway.protoc_gen_openapiv2.options.openapiv2_field) = {
+            example: "true"
+        }
+    ];
+}
+
 message OrganizationIdQuery {
     string organization_id = 1 [
         (validate.rules).string = {min_len: 1, max_len: 200},

@@ -882,6 +882,20 @@ func newLoginNameExistsViewQuery(value string, comparison TextComparison) (Searc
 	)
 }
 
+// NewUserIDPLinkSearchQuery filters users having (hasLink) or not having any linked identity provider.
+func NewUserIDPLinkSearchQuery(hasLink bool) (SearchQuery, error) {
+	if hasLink {
+		return NewNotNullQuery(IDPUserLinkIDPIDCol)
+	}
+	return NewIsNullQuery(IDPUserLinkIDPIDCol)
+}
+
+func (q *UserSearchQueries) hasIDPLinkFilter() bool {
+	return searchQueriesUse(q.Queries, func(col Column) bool {
+		return col.table.name == idpUserLinkTable.name
+	})
+}
+
 func (q *UserSearchQueries) hasMetadataFilter() bool {
 	return searchQueriesUse(q.Queries, func(col Column) bool {
 		return col.table.name == userMetadataTable.name
@@ -1336,6 +1350,7 @@ type userSearchPlan struct {
 	loginEqualitySeeks     []loginEqualitySeek
 	loginEqualityExtracted bool
 	needsMetadataJoin      bool
+	needsIDPLinkJoin       bool
 	needsHumanJoin         bool
 	needsMachineJoin       bool
 	needsLoginNamesJoin    bool
@@ -1358,6 +1373,7 @@ func (q *UserSearchQueries) planUserSearch(ctx context.Context, permissionCheckV
 		loginEqualitySeeks:     seeks,
 		loginEqualityExtracted: extracted,
 		needsMetadataJoin:      q.hasMetadataFilter(),
+		needsIDPLinkJoin:       q.hasIDPLinkFilter(),
 		needsHumanJoin: searchQueriesUse(filters, func(col Column) bool {
 			return col.table.name == humanTable.name
 		}),
@@ -1373,6 +1389,11 @@ func (q *UserSearchQueries) planUserSearch(ctx context.Context, permissionCheckV
 	}
 }
 
+// needsDistinct reports whether a joined one-to-many table can return a user more than once.
+func (p userSearchPlan) needsDistinct() bool {
+	return p.needsMetadataJoin || p.needsIDPLinkJoin
+}
+
 func (p userSearchPlan) applyConstraints(ctx context.Context, query sq.SelectBuilder, forPage bool) sq.SelectBuilder {
 	query = query.
 		From(userTable.identifier()).
@@ -1383,6 +1404,9 @@ func (p userSearchPlan) applyConstraints(ctx context.Context, query sq.SelectBui
 	}
 	if p.needsMetadataJoin {
 		query = query.LeftJoin(join(UserMetadataUserIDCol, UserIDCol))
+	}
+	if p.needsIDPLinkJoin {
+		query = query.LeftJoin(join(IDPUserLinkUserIDCol, UserIDCol))
 	}
 	needsHumanJoin := p.needsHumanJoin || (forPage && p.sortTableName == humanTable.name)
 	needsMachineJoin := p.needsMachineJoin || (forPage && p.sortTableName == machineTable.name)
@@ -1427,7 +1451,7 @@ func (q *UserSearchQueries) prepareUsersCountQuery(ctx context.Context, permissi
 
 func (p userSearchPlan) matchingCountSelect(ctx context.Context) sq.SelectBuilder {
 	countExpr := "COUNT(*)"
-	if p.needsMetadataJoin {
+	if p.needsDistinct() {
 		countExpr = "COUNT(DISTINCT " + UserIDCol.identifier() + ")"
 	}
 	return p.applyConstraints(ctx, sq.Select(countExpr), false)
@@ -1435,7 +1459,7 @@ func (p userSearchPlan) matchingCountSelect(ctx context.Context) sq.SelectBuilde
 
 // prepareUsersQuery creates the select query for searching users and returns a matching scan function.
 // Matching IDs are selected first with filters, permissions and LIMIT/OFFSET.
-// A scalar COUNT(*) (COUNT(DISTINCT id) with a metadata filter) supplies the total.
+// A scalar COUNT(*) (COUNT(DISTINCT id) with a metadata or IDP link filter) supplies the total.
 // Humans, machines and login_names are joined afterwards so the login_names3 view
 // is expanded only for the returned page, except when a remaining filter or the
 // sort column needs those joins before LIMIT.
@@ -1451,7 +1475,7 @@ func (q *UserSearchQueries) prepareUsersQuery(ctx context.Context, permissionChe
 
 	pageQuery := plan.applyConstraints(ctx, sq.Select(idCols...), true)
 	idExpr := UserIDCol.identifier()
-	if plan.needsMetadataJoin {
+	if plan.needsDistinct() {
 		pageQuery = sq.Select(
 			"id",
 			"sort_col",

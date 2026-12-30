@@ -5,6 +5,7 @@ package user_test
 import (
 	"context"
 	"encoding/base64"
+	"fmt"
 	"slices"
 	"testing"
 	"time"
@@ -1307,6 +1308,74 @@ func TestServer_ListUsers_UsernameAndOr(t *testing.T) {
 				assert.ElementsMatch(ttt, tt.wantUsernames, gotUsernames)
 			}, retryDuration, tick, "timeout waiting for expected user result")
 		})
+	}
+}
+
+func TestServer_ListUsers_IDPLink(t *testing.T) {
+	iamOwnerCtx := InstancePermissionV2.WithAuthorizationToken(OrgCTX, integration.UserTypeIAMOwner)
+	orgResp := InstancePermissionV2.CreateOrganization(iamOwnerCtx, integration.OrganizationName(), integration.Email())
+	linked := createUser(iamOwnerCtx, InstancePermissionV2, orgResp.OrganizationId, false)
+	unlinked := createUser(iamOwnerCtx, InstancePermissionV2, orgResp.OrganizationId, false)
+	// two links must not return the linked user twice
+	for i := range 2 {
+		idpID := InstancePermissionV2.AddGenericOAuthProvider(iamOwnerCtx, integration.IDPName()).GetId()
+		_, err := InstancePermissionV2.Client.UserV2.AddIDPLink(iamOwnerCtx, &user.AddIDPLinkRequest{
+			UserId: linked.UserID,
+			IdpLink: &user.IDPLink{
+				IdpId:    idpID,
+				UserId:   fmt.Sprintf("external-%d", i),
+				UserName: linked.Username,
+			},
+		})
+		require.NoError(t, err)
+	}
+	orgQuery := OrganizationIdQuery(orgResp.OrganizationId)
+	// CreateOrganization also adds an admin without IDP link, so narrow the result to the users of this test
+	userIDsQuery := InUserIDsQuery([]string{linked.UserID, unlinked.UserID})
+
+	tests := []struct {
+		name          string
+		hasIDPLink    bool
+		wantUsernames []string
+	}{
+		{
+			name:          "with idp link",
+			hasIDPLink:    true,
+			wantUsernames: []string{linked.Username},
+		},
+		{
+			name:          "without idp link",
+			hasIDPLink:    false,
+			wantUsernames: []string{unlinked.Username},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			req := &user.ListUsersRequest{Queries: []*user.SearchQuery{orgQuery, userIDsQuery, IDPLinkQuery(tt.hasIDPLink)}}
+			retryDuration, tick := integration.WaitForAndTickWithMaxDuration(iamOwnerCtx, 20*time.Second)
+			require.EventuallyWithT(t, func(ttt *assert.CollectT) {
+				got, err := InstancePermissionV2.Client.UserV2.ListUsers(iamOwnerCtx, req)
+				require.NoError(ttt, err)
+
+				gotUsernames := make([]string, 0, len(got.GetResult()))
+				for _, u := range got.GetResult() {
+					gotUsernames = append(gotUsernames, u.GetUsername())
+				}
+				assert.ElementsMatch(ttt, tt.wantUsernames, gotUsernames)
+				assert.Equal(ttt, uint64(len(tt.wantUsernames)), got.GetDetails().GetTotalResult())
+			}, retryDuration, tick, "timeout waiting for expected user result")
+		})
+	}
+}
+
+func IDPLinkQuery(hasIDPLink bool) *user.SearchQuery {
+	return &user.SearchQuery{
+		Query: &user.SearchQuery_IdpLinkQuery{
+			IdpLinkQuery: &user.IDPLinkQuery{
+				HasIdpLink: hasIDPLink,
+			},
+		},
 	}
 }
 
