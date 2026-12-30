@@ -9,6 +9,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"github.com/zitadel/oidc/v3/pkg/client"
 	"github.com/zitadel/oidc/v3/pkg/client/profile"
 	"github.com/zitadel/oidc/v3/pkg/client/rp"
 	"github.com/zitadel/oidc/v3/pkg/oidc"
@@ -193,7 +194,7 @@ func TestServer_JWTProfile_RevokeToken(t *testing.T) {
 	// other service account must not be able to revoke the token
 	otherProvider, err := rp.NewRelyingPartyOIDC(CTX, Instance.OIDCIssuer(), otherUser.GetUserId(), "", redirectURI, []string{oidc.ScopeOpenID}, rp.WithJWTProfile(rp.SignerFromKeyFile(otherKeyData)))
 	require.NoError(t, err)
-	require.Error(t, rp.RevokeToken(CTX, otherProvider, tokens.AccessToken, "access_token"))
+	require.Error(t, revokeTokenWithJWTProfile(otherProvider, tokens.AccessToken))
 
 	provider, err := rp.NewRelyingPartyOIDC(CTX, Instance.OIDCIssuer(), user.GetUserId(), "", redirectURI, []string{oidc.ScopeOpenID}, rp.WithJWTProfile(rp.SignerFromKeyFile(keyData)))
 	require.NoError(t, err)
@@ -201,8 +202,28 @@ func TestServer_JWTProfile_RevokeToken(t *testing.T) {
 	_, err = rp.Userinfo[*oidc.UserInfo](CTX, tokens.AccessToken, oidc.BearerToken, user.GetUserId(), provider)
 	require.NoError(t, err)
 
-	require.NoError(t, rp.RevokeToken(CTX, provider, tokens.AccessToken, "access_token"))
+	require.NoError(t, revokeTokenWithJWTProfile(provider, tokens.AccessToken))
 
 	_, err = rp.Userinfo[*oidc.UserInfo](CTX, tokens.AccessToken, oidc.BearerToken, user.GetUserId(), provider)
 	require.Error(t, err)
+}
+
+// revokeTokenWithJWTProfile authenticates with a client_assertion, which [rp.RevokeToken] does not send.
+func revokeTokenWithJWTProfile(provider rp.RelyingParty, token string) error {
+	assertion, err := client.SignedJWTProfileAssertion(provider.OAuthConfig().ClientID, []string{provider.Issuer()}, time.Hour, provider.Signer())
+	if err != nil {
+		return err
+	}
+	request := struct {
+		Token               string `schema:"token"`
+		TokenTypeHint       string `schema:"token_type_hint"`
+		ClientAssertion     string `schema:"client_assertion"`
+		ClientAssertionType string `schema:"client_assertion_type"`
+	}{
+		Token:               token,
+		TokenTypeHint:       "access_token",
+		ClientAssertion:     assertion,
+		ClientAssertionType: oidc.ClientAssertionTypeJWTAssertion,
+	}
+	return client.CallRevokeEndpoint(CTX, request, nil, provider)
 }
