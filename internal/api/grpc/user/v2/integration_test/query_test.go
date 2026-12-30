@@ -1330,6 +1330,8 @@ func TestServer_ListUsers_IDPLink(t *testing.T) {
 		require.NoError(t, err)
 	}
 	orgQuery := OrganizationIdQuery(orgResp.OrganizationId)
+	// CreateOrganization also adds an admin without IDP link, so narrow the result to the users of this test
+	userIDsQuery := InUserIDsQuery([]string{linked.UserID, unlinked.UserID})
 
 	tests := []struct {
 		name          string
@@ -1350,7 +1352,7 @@ func TestServer_ListUsers_IDPLink(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			req := &user.ListUsersRequest{Queries: []*user.SearchQuery{orgQuery, IDPLinkQuery(tt.hasIDPLink)}}
+			req := &user.ListUsersRequest{Queries: []*user.SearchQuery{orgQuery, userIDsQuery, IDPLinkQuery(tt.hasIDPLink)}}
 			retryDuration, tick := integration.WaitForAndTickWithMaxDuration(iamOwnerCtx, 20*time.Second)
 			require.EventuallyWithT(t, func(ttt *assert.CollectT) {
 				got, err := InstancePermissionV2.Client.UserV2.ListUsers(iamOwnerCtx, req)
