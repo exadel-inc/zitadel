@@ -51,6 +51,7 @@ import (
 
 	"github.com/zitadel/zitadel/internal/api/ui/login"
 	"github.com/zitadel/zitadel/internal/integration"
+	"github.com/zitadel/zitadel/pkg/grpc/admin"
 	"github.com/zitadel/zitadel/pkg/grpc/app"
 	feature "github.com/zitadel/zitadel/pkg/grpc/feature/v2"
 	idp_pb "github.com/zitadel/zitadel/pkg/grpc/idp"
@@ -112,6 +113,10 @@ func TestExternalNotFoundOption_ForgedRegistration_IsRejected(t *testing.T) {
 	idpID := idpResp.GetId()
 	// The IDP must be enabled on the login policy to be selectable in the login UI.
 	Instance.AddProviderToDefaultLoginPolicy(CTX, idpID)
+	require.EventuallyWithT(t, func(tt *assert.CollectT) {
+		_, err := Instance.Client.Admin.GetProviderByID(CTX, &admin.GetProviderByIDRequest{Id: idpID})
+		assert.NoError(tt, err)
+	}, time.Minute, time.Second, "IDP %s not readable", idpID)
 
 	// --- Attacker HTTP client -------------------------------------------------------------------
 
