@@ -571,3 +571,35 @@ func TestSendEmail(t *testing.T) {
 		})
 	}
 }
+
+func TestSendEmail_defaultTemplateAccessibility(t *testing.T) {
+	mailTemplate, err := os.ReadFile("../static/templates/template.html")
+	require.NoError(t, err)
+	translator := i18n.NewNotificationTranslator(language.English, nil)
+	require.NoError(t, translator.AddMessages(language.English,
+		i18n.Message{ID: "InviteUser.Title", Text: "Invitation to {{.ApplicationName}}"},
+	))
+	user := &query.NotifyUser{
+		ID:            "user1",
+		ResourceOwner: "org1",
+		OrgName:       `ACME "Corp" <b>`,
+		LastEmail:     "user@example.ch",
+		// not supported, so the text is in the default language
+		PreferredLanguage: language.French,
+	}
+	channels := &testChannels{emailConfig: &email.Config{
+		ProviderConfig: &email.Provider{ID: "smtpProvider"},
+		SMTPConfig:     &smtp.Config{SMTP: smtp.SMTP{Host: "smtp.example.com:587"}},
+	}}
+	policy := &query.LabelPolicy{ID: "policy1", Light: query.Theme{LogoURL: "logo.svg"}}
+
+	notify := SendEmail(t.Context(), channels, string(mailTemplate), translator, user, policy, "user.human.invite.code.added", nil)
+	err = notify("https://login.example.com", map[string]any{"ApplicationName": "App"}, domain.InviteUserMessageType, true)
+
+	require.NoError(t, err)
+	require.Len(t, channels.messages, 1)
+	content := channels.messages[0].(*messages.Email).Content
+	assert.Contains(t, content, `<html lang="en" `)
+	assert.Contains(t, content, `<title>Invitation to App</title>`)
+	assert.Contains(t, content, `alt="ACME &#34;Corp&#34; &lt;b&gt;"`)
+}

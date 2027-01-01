@@ -23,6 +23,7 @@ SELECT
   , n.last_phone
   , n.verified_phone
   , n.password_set
+  , o.name
   , count(*) OVER ()
 FROM projections.users14 u
 LEFT JOIN
@@ -35,6 +36,11 @@ LEFT JOIN
   ON
     u.id = n.user_id
     AND u.instance_id = n.instance_id
+LEFT JOIN
+  projections.orgs1 o
+  ON
+    u.resource_owner = o.id
+    AND u.instance_id = o.instance_id
 LEFT JOIN LATERAL (
     SELECT
         ARRAY_AGG(ln.login_name ORDER BY ln.login_name) AS login_names,

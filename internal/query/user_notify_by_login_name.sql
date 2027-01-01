@@ -75,6 +75,7 @@ SELECT
   , n.last_phone
   , n.verified_phone
   , n.password_set
+  , o.name
   , count(*) OVER ()
 FROM found_users fu
 JOIN
@@ -92,6 +93,11 @@ LEFT JOIN
   ON
     fu.id = n.user_id
     AND fu.instance_id = n.instance_id
+LEFT JOIN
+  projections.orgs1 o
+  ON
+    fu.resource_owner = o.id
+    AND fu.instance_id = o.instance_id
 WHERE
   u.instance_id = $4
 ;

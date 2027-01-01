@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -305,8 +306,13 @@ func TestServer_UserInfo_Issue6662(t *testing.T) {
 	tokens, err := rp.ClientCredentials(CTX, provider, nil)
 	require.NoError(t, err)
 
-	userinfo, err := rp.Userinfo[*oidc.UserInfo](CTX, tokens.AccessToken, tokens.TokenType, user.GetUserId(), provider)
-	require.NoError(t, err)
+	var userinfo *oidc.UserInfo
+	require.EventuallyWithT(t, func(tt *assert.CollectT) {
+		var err error
+		userinfo, err = rp.Userinfo[*oidc.UserInfo](CTX, tokens.AccessToken, tokens.TokenType, user.GetUserId(), provider)
+		require.NoError(tt, err)
+		assert.Contains(tt, userinfo.Claims, fmt.Sprintf(oidc_api.ClaimProjectRolesFormat, projectID))
+	}, time.Minute, time.Second)
 	assertProjectRoleClaims(t, projectID, userinfo.Claims, false, []string{roleFoo}, []string{Instance.DefaultOrg.Id})
 }
 
